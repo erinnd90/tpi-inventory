@@ -116,7 +116,7 @@ textarea{min-height:120px}
 <label class="l">What are you doing?</label>
 <div class="acts" id="acts"></div>
 <div id="truckWrap"><label class="l" id="truckLbl">Truck</label><div class="chips" id="trucks"></div><p class="muted" id="truckNote" hidden></p></div>
-<label class="l" for="q">Items</label>
+<label class="l" for="q">Items <span class="muted" style="font-weight:400">(search, tap an item, then set how many with − / +)</span></label>
 <div class="search"><input id="q" type="search" placeholder="Search by name or part number" autocomplete="off"><div class="res" id="res" hidden></div></div>
 <div class="cart" id="cart"></div>
 <div id="custWrap" hidden><label class="l" for="cust">Customer or job</label><input id="cust" type="text" placeholder="Customer name or address"></div>
@@ -219,13 +219,15 @@ async function load(quiet){
  if(!quiet)status('Loading…');
  try{D=await call('getState',token);P={};for(const p of D.products)P[p.id]=p;
   $('#nav').hidden=false;$('#who').textContent='Signed in as '+D.me.name;$('#accName').textContent=D.me.name;$('#adminHint').hidden=D.me.role!=='admin';
+  for(const a of document.querySelectorAll('#nav a'))a.hidden=!canSee(a.getAttribute('href').slice(1));
   status('');route()}catch(e){fail(e)}
 }
 const pname=id=>(P[id]&&P[id].name)||'Removed item';
 
 const VIEWS=['log','trucks','stock','history','account'];
+const canSee=v=>D&&(D.me.role==='admin'||!['stock','history'].includes(v)); // techs: no shop stock or history
 function show(v){for(const n of ['login',...VIEWS])document.getElementById(n+'-sec').classList.toggle('on',n===v);for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)}
-function route(){if(!D){show('login');return}let v=location.hash.slice(1);if(!VIEWS.includes(v))v='log';show(v);render(v)}
+function route(){if(!D){show('login');return}let v=location.hash.slice(1);if(!VIEWS.includes(v)||!canSee(v))v='log';show(v);render(v)}
 addEventListener('hashchange',route);
 function render(v){v=v||location.hash.slice(1)||'log';if(v==='trucks')renderTrucks();else if(v==='stock')renderStock();else if(v==='history')renderHistory();else if(v==='log')renderLog();else if(v==='account')renderAccount()}
 
@@ -293,9 +295,11 @@ $('#save').addEventListener('click',async()=>{
 
 /* trucks */
 function renderTrucks(){
- if(!D.trucks.includes(S.tview))S.tview=(D.me.role!=='admin'&&D.trucks.includes(D.me.truck))?D.me.truck:(D.trucks[0]||'');
+ if(D.me.role!=='admin'&&D.me.truck!==undefined)S.tview=D.me.truck||'';
+ else if(!D.trucks.includes(S.tview))S.tview=D.trucks[0]||'';
  $('#tcount').hidden=D.me.role!=='admin'&&D.me.truck!==undefined&&S.tview!==D.me.truck;
- $('#tpick').innerHTML=D.trucks.map(t=>`<button class="chip" data-tv="${esc(t)}" aria-pressed="${S.tview===t}">${esc(t)}</button>`).join('');
+ const tlist=D.me.role==='admin'||D.me.truck===undefined?D.trucks:D.trucks.filter(t=>t===D.me.truck);
+ $('#tpick').innerHTML=tlist.map(t=>`<button class="chip" data-tv="${esc(t)}" aria-pressed="${S.tview===t}">${esc(t)}</button>`).join('');
  const T=D.truck[S.tview]||{};
  const rows=Object.entries(T).filter(([,q])=>Math.abs(q)>1e-9).map(([p,q])=>({p,q,n:pname(p),c:((P[p]&&P[p].cost)||0)*q}));
  const val=rows.reduce((s,r)=>s+Math.max(0,r.c),0);
