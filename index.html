@@ -226,6 +226,10 @@ async function load(quiet){
 const QUARTER=/^(acid|liquid chlorine)$/i,WHOLE=/spin ?disk/i;
 const stepOf=id=>{const n=(P[id]&&P[id].name)||'';return QUARTER.test(n.trim())?0.25:1};
 const fixQ=(id,q)=>{q=Math.max(0,+q||0);const n=(P[id]&&P[id].name)||'';return WHOLE.test(n)?Math.round(q):q};
+// Spin disks are stocked in boxes of 10 bags; techs log whole bags (1 bag = 0.1 box).
+const isBag=id=>WHOLE.test((P[id]&&P[id].name)||'');
+const toUnits=(id,q)=>isBag(id)?q/10:q;
+const bagsTxt=(id,u)=>isBag(id)?` (${fmt(u*10)} bags)`:'';
 const galNote=(id,q)=>QUARTER.test(((P[id]&&P[id].name)||'').trim())?` · ${fmt(q*4)} gal`:'';
 const pname=id=>(P[id]&&P[id].name)||'Removed item';
 
@@ -261,8 +265,9 @@ function renderLog(){
 function renderCart(){
  const T=(S.truck&&D.truck[S.truck])||{};
  $('#cart').innerHTML=S.cart.map((c,i)=>{
-  const have=(S.act==='grab'||S.act==='receive'||!S.truck||S.truck==='Shop')?`Shop has ${fmt(D.shop[c.p])}`:`${esc(S.truck)} has ${fmt(T[c.p]||0)}`;
-  return `<div class="ci"><div><div>${esc(pname(c.p))}</div><small class="muted">${have}${galNote(c.p,+c.q)}</small> <button class="x" data-rm="${i}">Remove</button></div><div class="step"><button data-dec="${i}" aria-label="Less">−</button><input type="number" step="${stepOf(c.p)}" min="0" inputmode="decimal" data-qty="${i}" value="${esc(c.q)}" aria-label="Quantity"><button data-inc="${i}" aria-label="More">+</button></div></div>`}).join('');
+  const hv=u=>isBag(c.p)?fmt(u*10)+' bags':fmt(u);
+  const have=(S.act==='grab'||S.act==='receive'||!S.truck||S.truck==='Shop')?`Shop has ${hv(D.shop[c.p]||0)}`:`${esc(S.truck)} has ${hv(T[c.p]||0)}`;
+  return `<div class="ci"><div><div>${esc(pname(c.p))}</div><small class="muted">${have}${galNote(c.p,+c.q)}${isBag(c.p)?' · enter bags, 10 per box':''}</small> <button class="x" data-rm="${i}">Remove</button></div><div class="step"><button data-dec="${i}" aria-label="Less">−</button><input type="number" step="${stepOf(c.p)}" min="0" inputmode="decimal" data-qty="${i}" value="${esc(c.q)}" aria-label="Quantity"><button data-inc="${i}" aria-label="More">+</button></div></div>`}).join('');
  updSave();
 }
 function updSave(){
@@ -289,7 +294,7 @@ $('#log-sec').addEventListener('click',e=>{
 $('#cart').addEventListener('change',e=>{const i=e.target.dataset.qty;if(i!=null){const c=S.cart[+i];c.q=fmt(fixQ(c.p,c.q));renderCart()}});
 $('#cart').addEventListener('input',e=>{const i=e.target.dataset.qty;if(i!=null){S.cart[+i].q=e.target.value;updSave()}});
 $('#save').addEventListener('click',async()=>{
- const items=S.cart.map(c=>({p:c.p,q:fixQ(c.p,c.q)})).filter(c=>c.q>0);
+ const items=S.cart.map(c=>({p:c.p,q:toUnits(c.p,fixQ(c.p,c.q))})).filter(c=>c.q>0);
  const b=$('#save');b.disabled=true;b.textContent='Saving…';
  try{
   const r=await call('addEntry',token,{action:S.act,truck:S.truck,items,customer:$('#cust').value,note:$('#note').value});
@@ -314,7 +319,7 @@ function renderTrucks(){
  $('#tfigs').innerHTML=`<div><b>${rows.filter(r=>r.q>0).length}</b><span class="muted">Items on truck</span></div>${adm?`<div><b>${money(val)}</b><span class="muted">Value at cost</span></div>`:''}<div><b>${last?esc(last.tech):'—'}</b><span class="muted">${last?'Last logged '+esc(last.date):'Nothing logged yet'}</span></div>`;
  const q=$('#tq').value.trim().toLowerCase();
  const list=rows.filter(r=>!q||r.n.toLowerCase().includes(q)).sort((a,b)=>a.n.localeCompare(b.n));
- $('#tlist').innerHTML=list.length?`<table class="stack"><thead><tr><th>Item</th><th class="n">On truck</th>${adm?'<th class="n">Value</th>':''}</tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.n)}</td><td class="n ${r.q<0?'neg':''}">${fmt(r.q)}</td>${adm?`<td class="n">${r.c>0?'$'+r.c.toFixed(2):''}</td>`:''}</tr>`).join('')}</tbody></table>`:`<div class="empty">Nothing logged on this truck yet. Use "Count this truck" to record what is on it today.</div>`;
+ $('#tlist').innerHTML=list.length?`<table class="stack"><thead><tr><th>Item</th><th class="n">On truck</th>${adm?'<th class="n">Value</th>':''}</tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.n)}</td><td class="n ${r.q<0?'neg':''}">${fmt(r.q)}${bagsTxt(r.p,r.q)}</td>${adm?`<td class="n">${r.c>0?'$'+r.c.toFixed(2):''}</td>`:''}</tr>`).join('')}</tbody></table>`:`<div class="empty">Nothing logged on this truck yet. Use "Count this truck" to record what is on it today.</div>`;
 }
 $('#tpick').addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(b){S.tview=b.dataset.tv;ls.set('tview',S.tview);renderTrucks()}});
 $('#tq').addEventListener('input',renderTrucks);
