@@ -444,17 +444,28 @@ $('#inspect-sec').addEventListener('click',e=>{const b=e.target.closest('button'
 $('#iList').addEventListener('change',async e=>{const s=e.target.closest('[data-ist]');if(!s)return;
  const note=s.value==='Resolved'||s.value==='Repair in Progress'?prompt('Optional note for this inspection (what was done):',''):null;
  try{await call('setInspectionStatus',token,s.dataset.ist,s.value,note);toast('Status: '+s.value);I=await call('getInspections',token);renderInsp()}catch(err){fail(err)}});
-function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
- img.onload=()=>{const m=1400,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};
- img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Could not read a photo. Try a different one.'))};img.src=u})}
+// Phone photos: shrink to ~1400px JPEG. Tries several decoders; if the phone's format
+// can't be decoded (some HEIC), sends the original file as long as it's not huge.
+function toCanvasJpeg(src,w,h){const m=1400,k=Math.min(1,m/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(src,0,0,c.width,c.height);return {data:c.toDataURL('image/jpeg',.72),mime:'image/jpeg'}}
+const loadImg=url=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+const readURL=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(f)});
+async function shrink(file){
+ try{if(window.createImageBitmap){const b=await createImageBitmap(file);const o=toCanvasJpeg(b,b.width,b.height);b.close&&b.close();return o}}catch(e){}
+ try{const u=URL.createObjectURL(file);try{const i=await loadImg(u);return toCanvasJpeg(i,i.naturalWidth,i.naturalHeight)}finally{URL.revokeObjectURL(u)}}catch(e){}
+ let d;try{d=await readURL(file)}catch(e){throw new Error('Could not open "'+(file.name||'photo')+'". If it is in Google Photos, download it to the phone first or take the picture with the camera.')}
+ try{const i=await loadImg(d);return toCanvasJpeg(i,i.naturalWidth,i.naturalHeight)}catch(e){}
+ if(file.size<=7e6)return {data:d,mime:file.type||'image/heic'};
+ throw new Error('"'+(file.name||'photo')+'" is in a format this phone browser can\'t shrink. Take the photo with the camera button instead.');
+}
 for(const [id,n] of [['#pExt','#nExt'],['#pInt','#nInt'],['#pIss','#nIss']])$(id).addEventListener('change',async e=>{const inp=e.target,k=inp.dataset.kind;
- $(n).textContent='Preparing photos…';try{iPhotos[k]=await Promise.all([...inp.files].slice(0,6).map(shrink));$(n).textContent=iPhotos[k].length?`${iPhotos[k].length} photo${iPhotos[k].length>1?'s':''} ready`:''}catch(err){iPhotos[k]=[];$(n).textContent='';fail(err)}});
+ $(n).textContent='Preparing photos…';try{const got=[],bad=[];for(const f of [...inp.files].slice(0,6)){try{got.push(await shrink(f))}catch(err){bad.push(err.message)}}
+ iPhotos[k]=got;$(n).textContent=got.length?`${got.length} photo${got.length>1?'s':''} ready`:'';if(bad.length)status(bad[0],true);else status('')}catch(err){iPhotos[k]=[];$(n).textContent='';fail(err)}});
 $('#iform').addEventListener('submit',async e=>{e.preventDefault();if(!I)return;
  const miss=I.checks.filter(([k])=>!IA[k]).map(c=>c[1]);
  if(D.me.role==='admin'&&!IT)return status('Pick a truck.',true);
  if(miss.length)return status('Answer: '+miss.join(', '),true);
  if(!iPhotos.exterior.length||!iPhotos.interior.length)return status('Add at least one exterior/bed photo and one interior photo.',true);
- const photos=[];for(const k in iPhotos)for(const d of iPhotos[k])photos.push({kind:k,data:d});
+ const photos=[];for(const k in iPhotos)for(const d of iPhotos[k])photos.push({kind:k,data:d.data,mime:d.mime});
  const b=$('#iSave');b.disabled=true;b.textContent='Uploading…';status('');
  try{const r=await call('addInspection',token,{truck:IT,miles:$('#iMiles').value,oilDue:$('#iOil').value,regDue:$('#iReg').value,checks:IA,notes:$('#iNotes').value},photos);
   IA={};for(const k in iPhotos)iPhotos[k]=[];for(const s of ['#pExt','#pInt','#pIss'])$(s).value='';for(const s of ['#nExt','#nInt','#nIss'])$(s).textContent='';$('#iMiles').value='';$('#iNotes').value='';
