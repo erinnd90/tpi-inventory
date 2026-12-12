@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TPI Inventory</title>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e8f3ed);--mute:light-dark(#5b6168,#9fb3a8);--line:light-dark(#e3e7e5,#1d3127);--mist:light-dark(#eafaf2,#0d2419);--g:#00a862;--gd:light-dark(#007a47,#3fd18f);--warn:light-dark(#b42318,#ff8a7a);--warnbg:light-dark(#fdecea,#3a1512);--card:light-dark(#fff,#0b1a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.top{background:var(--g);color:#fff}
+.top .in{max-width:1100px;margin:auto;padding:18px 16px 0}
+.top h1{font-size:clamp(28px,5vw,40px);color:#fff}
+.top p{margin:4px 0 14px;opacity:.9;font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px;min-height:44px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+main{max-width:1100px;margin:auto;padding:20px 16px 80px}
+.sec{display:none}.sec.on{display:block}
+label.l{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:18px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;min-height:44px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.act{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:12px 8px;text-align:center;min-height:64px}
+.act b{display:block;font-family:"Space Grotesk";font-size:17px}
+.act small{color:var(--mute);font-size:13px}
+.act[aria-pressed=true]{border-color:var(--g);background:var(--mist);box-shadow:inset 0 0 0 1.5px var(--g)}
+@media(max-width:560px){.acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+input[type=text],input[type=search],input[type=number],input[type=date],select,textarea{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:11px 12px;font-size:16px;min-height:46px}
+.search{position:relative}
+.res{border:1.5px solid var(--line);border-top:0;border-radius:0 0 10px 10px;max-height:320px;overflow:auto;background:var(--card)}
+.res button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:11px 12px;min-height:44px}
+.res button:hover{background:var(--mist)}
+.res small,.muted{color:var(--mute);font-size:13px}
+.cart{margin-top:12px;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.cart:empty{display:none}
+.ci{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.ci:last-child{border-bottom:0}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:20px}
+.step input{width:64px;text-align:center;padding:8px 4px}
+.x{border:0;background:none;color:var(--mute);padding:4px 0;font-size:13px;text-decoration:underline;min-height:0}
+.go{margin-top:20px;width:100%;background:var(--g);color:#fff;border:0;border-radius:12px;padding:16px;font-weight:600;font-size:17px;min-height:56px}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.btn{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;min-height:44px;font-weight:500}
+.btn.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.row2{grid-template-columns:1fr}}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px}
+.figs div{background:var(--card);padding:14px}
+.figs b{display:block;font-family:"Space Grotesk";font-size:clamp(22px,4vw,32px);line-height:1.1}
+.figs .w b{color:var(--warn)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.tools input{flex:1 1 220px}
+.tools select{flex:0 1 180px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--mute);text-align:left;font-weight:600;padding:8px 10px;border-bottom:1.5px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--mist)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--mist);color:var(--gd)}
+.tag.r{background:var(--warnbg);color:var(--warn)}
+.neg{color:var(--warn);font-weight:600}
+.hist li{list-style:none;border-bottom:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.hist{padding:0;margin:0}
+.hist .what{font-weight:600}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:12px}
+.status{font-size:14px;padding:10px 12px;border-radius:10px;background:var(--mist);margin-bottom:14px;display:none}
+.status.on{display:block}
+.status.bad{background:var(--warnbg);color:var(--warn)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;display:none;gap:14px;align-items:center;z-index:9;max-width:92vw}
+.toast.on{display:flex}
+.toast button{background:none;border:0;color:var(--g);font-weight:600;min-height:36px}
+dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:20px}
+dialog h3{font-size:22px;margin-bottom:6px}
+.drow{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.scroll{overflow-x:auto}
+textarea{min-height:120px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.sec{display:none}.sec.on{display:block}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+<h1>TPI Inventory</h1>
+<p id="who">Log what you grab, use and return.</p>
+<nav id="nav" hidden>
+<a href="#log">Log items</a><a href="#trucks">Trucks</a><a href="#stock">Shop stock</a><a href="#history">History</a><a href="#account">Account</a>
+</nav>
+</div></header>
+<main>
+<div id="status" class="status" role="status"></div>
+
+<section id="login-sec" class="sec">
+<form id="lform" style="max-width:380px">
+<h2 style="font-size:26px">Sign in</h2>
+<label class="l" for="lname">Your name</label><input id="lname" type="text" autocomplete="username" autocapitalize="words" required>
+<label class="l" for="lpw">Password</label><input id="lpw" type="password" autocomplete="current-password" required>
+<button class="go" id="lgo">Sign in</button>
+<p class="muted">Forgot your password? Ask the office to reset it.</p>
+</form>
+</section>
+
+<section id="log-sec" class="sec">
+<label class="l">What are you doing?</label>
+<div class="acts" id="acts"></div>
+<div id="truckWrap"><label class="l" id="truckLbl">Truck</label><div class="chips" id="trucks"></div></div>
+<label class="l" for="q">Items</label>
+<div class="search"><input id="q" type="search" placeholder="Search by name or part number" autocomplete="off"><div class="res" id="res" hidden></div></div>
+<div class="cart" id="cart"></div>
+<div id="custWrap" hidden><label class="l" for="cust">Customer or job</label><input id="cust" type="text" placeholder="Customer name or address"></div>
+<label class="l" for="note">Note (optional)</label><input id="note" type="text" placeholder="Anything the office should know">
+<button class="go" id="save" disabled>Add items to log</button>
+</section>
+
+<section id="trucks-sec" class="sec">
+<div class="chips" id="tpick" style="margin-bottom:16px"></div>
+<div class="figs" id="tfigs"></div>
+<div class="tools"><input type="search" id="tq" placeholder="Search this truck"><button class="btn" id="tcount">Count this truck</button></div>
+<div id="tlist"></div>
+<p class="muted">Truck stock = grabbed for the truck, minus used and returned, plus truck counts. A red number means something was used that was never logged as grabbed. A truck count fixes it.</p>
+</section>
+
+<section id="stock-sec" class="sec">
+<div class="figs" id="sfigs"></div>
+<div class="tools">
+<input type="search" id="sq" placeholder="Search products or part #">
+<select id="stype"><option value="">All types</option></select>
+<button class="chip" id="sreorder" aria-pressed="false">Needs reorder</button>
+</div>
+<div id="slist"></div>
+<p class="muted" id="adminHint" hidden>Tap a product to set its shop count after a physical count. Add or rename products in the Products tab of the Google Sheet.</p>
+</section>
+
+<section id="history-sec" class="sec">
+<div class="tools">
+<select id="hact"><option value="">All actions</option></select>
+<select id="htech"><option value="">All technicians</option></select>
+<select id="htruck"><option value="">All trucks</option></select>
+</div>
+<ul class="hist" id="hlist"></ul>
+<button class="btn" id="hmore" hidden>Show more</button>
+</section>
+
+<section id="account-sec" class="sec">
+<h2 style="font-size:26px" id="accName">Account</h2>
+<form id="pwform" style="max-width:380px">
+<label class="l" for="opw">Current password</label><input id="opw" type="password" autocomplete="current-password" required>
+<label class="l" for="npw">New password</label><input id="npw" type="password" autocomplete="new-password" minlength="4" required>
+<button class="btn p" style="margin-top:16px">Change password</button>
+</form>
+<button class="btn" id="signout" style="margin-top:32px">Sign out</button>
+</section>
+</main>
+
+<dialog id="cdlg"><form method="dialog">
+<h3 id="cttl">Count truck</h3>
+<p class="muted">Enter what is actually on the truck. Leave a line alone if it's right.</p>
+<div id="clist" style="max-height:50vh;overflow:auto"></div>
+<label class="l" for="cq">Add an item that's on the truck</label>
+<div class="search"><input id="cq" type="search" placeholder="Search products" autocomplete="off"><div class="res" id="cres" hidden></div></div>
+<div class="drow"><button class="btn" value="cancel">Cancel</button><button class="btn p" value="ok">Save count</button></div>
+</form></dialog>
+
+<dialog id="adlg"><form method="dialog">
+<h3 id="attl">Shop count</h3>
+<label class="l" for="acount">Count in the shop right now</label><input id="acount" type="number" step="any" inputmode="decimal">
+<div class="drow"><button class="btn" value="cancel">Cancel</button><button class="btn p" value="ok">Save</button></div>
+</form></dialog>
+
+<div class="toast" id="toast"><span id="tmsg"></span><button id="tundo" hidden>Undo</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>String(Math.round((+n||0)*100)/100);
+const money=n=>'$'+Math.round(n).toLocaleString();
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const API_URL='https://script.google.com/macros/s/AKfycby-NA4FJbWO-u7D_sFLycZxlvbr8E2k7bK_orwy8nsV9J-Ux6A84-sjP1maYfW3GiPbRQ/exec';
+const call=async(fn,...args)=>{
+ let r;
+ try{r=await fetch(API_URL,{method:'POST',body:JSON.stringify({fn,args}),headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',redirect:'follow'})}
+ catch(e){throw new Error('Could not reach the inventory server. Check your signal and try again.')}
+ let j;try{j=await r.json()}catch(e){throw new Error('The inventory server sent an unexpected answer.')}
+ if(!j.ok)throw new Error(j.error||'Something went wrong.');
+ return j.data;
+};
+
+const ACTS=[{id:'grab',name:'Grab',sub:'Shop to truck'},{id:'use',name:'Used',sub:'On a job'},{id:'return',name:'Return',sub:'Truck to shop'},{id:'receive',name:'Received',sub:'Delivery to shop'}];
+let token=ls.get('tok'),D=null;
+let S={act:ls.get('act')||'grab',truck:ls.get('truck')||'',cart:[],tview:ls.get('tview')||'',sre:false,hlim:60};
+let P={};
+
+function status(m,bad){const s=$('#status');s.textContent=m||'';s.className='status'+(m?' on':'')+(bad?' bad':'')}
+let tt;function toast(m,undo){$('#tmsg').textContent=m;const u=$('#tundo');u.hidden=!undo;u.onclick=undo?async()=>{$('#toast').classList.remove('on');await undo()}:null;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),undo?8000:3000)}
+function fail(e){const m=(e&&e.message)||String(e);if(/SIGNED_OUT/.test(m)){signedOut();status('Please sign in again.',true)}else status(m,true)}
+function signedOut(){token=null;ls.set('tok',null);D=null;$('#nav').hidden=true;$('#who').textContent='Log what you grab, use and return.';location.hash='';show('login')}
+
+async function load(quiet){
+ if(!token){show('login');return}
+ if(!quiet)status('Loading…');
+ try{D=await call('getState',token);P={};for(const p of D.products)P[p.id]=p;
+  $('#nav').hidden=false;$('#who').textContent='Signed in as '+D.me.name;$('#accName').textContent=D.me.name;$('#adminHint').hidden=D.me.role!=='admin';
+  status('');route()}catch(e){fail(e)}
+}
+const pname=id=>(P[id]&&P[id].name)||'Removed item';
+
+const VIEWS=['log','trucks','stock','history','account'];
+function show(v){for(const n of ['login',...VIEWS])document.getElementById(n+'-sec').classList.toggle('on',n===v);for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)}
+function route(){if(!D){show('login');return}let v=location.hash.slice(1);if(!VIEWS.includes(v))v='log';show(v);render(v)}
+addEventListener('hashchange',route);
+function render(v){v=v||location.hash.slice(1)||'log';if(v==='trucks')renderTrucks();else if(v==='stock')renderStock();else if(v==='history')renderHistory();else if(v==='log')renderLog()}
+
+/* login */
+$('#lform').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lgo');b.disabled=true;b.textContent='Signing in…';
+ try{const r=await call('login',$('#lname').value,$('#lpw').value);token=r.token;ls.set('tok',token);$('#lpw').value='';status('');await load()}catch(err){status((err&&err.message)||'Could not sign in.',true)}
+ b.disabled=false;b.textContent='Sign in'});
+$('#signout').addEventListener('click',async()=>{try{await call('logout',token)}catch(e){}signedOut();status('')});
+$('#pwform').addEventListener('submit',async e=>{e.preventDefault();try{await call('changePassword',token,$('#opw').value,$('#npw').value);$('#opw').value='';$('#npw').value='';toast('Password changed')}catch(err){fail(err)}});
+
+/* log */
+function renderLog(){
+ $('#acts').innerHTML=ACTS.map(a=>`<button class="act" data-a="${a.id}" aria-pressed="${S.act===a.id}"><b>${a.name}</b><small>${a.sub}</small></button>`).join('');
+ const trucks=[...D.trucks];if(S.act==='use')trucks.push('Shop');
+ if(S.truck&&!trucks.includes(S.truck))S.truck='';
+ $('#truckWrap').hidden=S.act==='receive';
+ $('#truckLbl').textContent=S.act==='use'?'Taken from':S.act==='return'?'Returning from truck':'Truck';
+ $('#trucks').innerHTML=trucks.map(t=>`<button class="chip" data-truck="${esc(t)}" aria-pressed="${S.truck===t}">${esc(t)}</button>`).join('');
+ $('#custWrap').hidden=S.act!=='use';
+ renderCart();
+}
+function renderCart(){
+ const T=(S.truck&&D.truck[S.truck])||{};
+ $('#cart').innerHTML=S.cart.map((c,i)=>{
+  const have=(S.act==='grab'||S.act==='receive'||!S.truck||S.truck==='Shop')?`Shop has ${fmt(D.shop[c.p])}`:`${esc(S.truck)} has ${fmt(T[c.p]||0)}`;
+  return `<div class="ci"><div><div>${esc(pname(c.p))}</div><small class="muted">${have}</small> <button class="x" data-rm="${i}">Remove</button></div><div class="step"><button data-dec="${i}" aria-label="Less">−</button><input type="number" step="any" inputmode="decimal" data-qty="${i}" value="${esc(c.q)}" aria-label="Quantity"><button data-inc="${i}" aria-label="More">+</button></div></div>`}).join('');
+ updSave();
+}
+function updSave(){
+ const n=S.cart.filter(c=>+c.q>0).length,need=S.act!=='receive',b=$('#save');
+ b.disabled=!(n&&(!need||S.truck));
+ const a=ACTS.find(a=>a.id===S.act);
+ b.textContent=(need&&!S.truck)?'Pick a truck':!n?'Add at least one item':`Log ${n} item${n>1?'s':''} as ${a.name.toLowerCase()}`;
+}
+function search(q){q=q.trim().toLowerCase();if(!q)return [];const w=q.split(/\s+/);return D.products.filter(p=>w.every(x=>(p.name+' '+p.part+' '+p.type).toLowerCase().includes(x))).slice(0,12)}
+function showRes(inp,box,pick){
+ const r=search(inp.value);box.hidden=!inp.value.trim();
+ box.innerHTML=r.length?r.map(p=>`<button type="button" data-pick="${esc(p.id)}"><span>${esc(p.name)}${p.part?` <small>#${esc(p.part)}</small>`:''}</span><small>Shop ${fmt(D.shop[p.id])}</small></button>`).join(''):'<div class="muted" style="padding:12px">No match. Ask the office to add it.</div>';
+ box.onclick=e=>{const b=e.target.closest('[data-pick]');if(b){pick(b.dataset.pick);inp.value='';box.hidden=true;inp.focus()}};
+}
+$('#q').addEventListener('input',()=>showRes($('#q'),$('#res'),id=>{const c=S.cart.find(c=>c.p===id);if(c)c.q=fmt(+c.q+1);else S.cart.push({p:id,q:1});renderCart()}));
+$('#log-sec').addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.a){S.act=t.dataset.a;ls.set('act',S.act);renderLog()}
+ else if(t.dataset.truck!=null){S.truck=t.dataset.truck;ls.set('truck',S.truck);renderLog()}
+ else if(t.dataset.rm!=null){S.cart.splice(+t.dataset.rm,1);renderCart()}
+ else if(t.dataset.inc!=null){const c=S.cart[+t.dataset.inc];c.q=fmt(+c.q+1);renderCart()}
+ else if(t.dataset.dec!=null){const c=S.cart[+t.dataset.dec];c.q=fmt(Math.max(0,+c.q-1));renderCart()}
+});
+$('#cart').addEventListener('input',e=>{const i=e.target.dataset.qty;if(i!=null){S.cart[+i].q=e.target.value;updSave()}});
+$('#save').addEventListener('click',async()=>{
+ const items=S.cart.filter(c=>+c.q>0).map(c=>({p:c.p,q:+c.q}));
+ const b=$('#save');b.disabled=true;b.textContent='Saving…';
+ try{
+  const r=await call('addEntry',token,{action:S.act,truck:S.truck,items,customer:$('#cust').value,note:$('#note').value});
+  S.cart=[];$('#note').value='';$('#cust').value='';
+  toast(`Logged ${items.length} item${items.length>1?'s':''}`,async()=>{try{await call('deleteEntry',token,r.id);toast('Removed');load(true)}catch(e){fail(e)}});
+  await load(true);
+ }catch(e){fail(e);updSave()}
+});
+
+/* trucks */
+function renderTrucks(){
+ if(!D.trucks.includes(S.tview))S.tview=D.trucks[0]||'';
+ $('#tpick').innerHTML=D.trucks.map(t=>`<button class="chip" data-tv="${esc(t)}" aria-pressed="${S.tview===t}">${esc(t)}</button>`).join('');
+ const T=D.truck[S.tview]||{};
+ const rows=Object.entries(T).filter(([,q])=>Math.abs(q)>1e-9).map(([p,q])=>({p,q,n:pname(p),c:((P[p]&&P[p].cost)||0)*q}));
+ const val=rows.reduce((s,r)=>s+Math.max(0,r.c),0);
+ const last=D.history.find(h=>h.truck===S.tview);
+ $('#tfigs').innerHTML=`<div><b>${rows.filter(r=>r.q>0).length}</b><span class="muted">Items on truck</span></div><div><b>${money(val)}</b><span class="muted">Value at cost</span></div><div><b>${last?esc(last.tech):'—'}</b><span class="muted">${last?'Last logged '+esc(last.date):'Nothing logged yet'}</span></div>`;
+ const q=$('#tq').value.trim().toLowerCase();
+ const list=rows.filter(r=>!q||r.n.toLowerCase().includes(q)).sort((a,b)=>a.n.localeCompare(b.n));
+ $('#tlist').innerHTML=list.length?`<table class="stack"><thead><tr><th>Item</th><th class="n">On truck</th><th class="n">Value</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.n)}</td><td class="n ${r.q<0?'neg':''}">${fmt(r.q)}</td><td class="n">${r.c>0?'$'+r.c.toFixed(2):''}</td></tr>`).join('')}</tbody></table>`:`<div class="empty">Nothing logged on this truck yet. Use "Count this truck" to record what is on it today.</div>`;
+}
+$('#tpick').addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(b){S.tview=b.dataset.tv;ls.set('tview',S.tview);renderTrucks()}});
+$('#tq').addEventListener('input',renderTrucks);
+let C={};
+$('#tcount').addEventListener('click',()=>{if(!S.tview)return;const T=D.truck[S.tview]||{};C={};for(const p in T)if(Math.abs(T[p])>1e-9)C[p]={was:T[p],now:fmt(T[p])};$('#cttl').textContent='Count '+S.tview;renderCount();$('#cdlg').showModal()});
+function renderCount(){const ids=Object.keys(C).sort((a,b)=>pname(a).localeCompare(pname(b)));
+ $('#clist').innerHTML=ids.length?ids.map(p=>`<div class="ci"><div>${esc(pname(p))}<br><small class="muted">App shows ${fmt(C[p].was)}</small></div><input type="number" step="any" inputmode="decimal" data-c="${esc(p)}" value="${esc(C[p].now)}" style="width:90px" aria-label="Count"></div>`).join(''):'<div class="empty">No items yet. Add what is on the truck below.</div>'}
+$('#clist').addEventListener('input',e=>{const p=e.target.dataset.c;if(p)C[p].now=e.target.value});
+$('#cq').addEventListener('input',()=>showRes($('#cq'),$('#cres'),id=>{if(!C[id])C[id]={was:(D.truck[S.tview]||{})[id]||0,now:'1'};renderCount()}));
+$('#cdlg').addEventListener('close',async()=>{
+ if($('#cdlg').returnValue!=='ok')return;
+ const counts={};for(const p in C)counts[p]=+C[p].now||0;
+ try{const r=await call('truckCount',token,S.tview,counts);toast(r.changed?`Saved count for ${S.tview}`:'No changes');load(true)}catch(e){fail(e)}
+});
+
+/* stock */
+function renderStock(){
+ const types=[...new Set(D.products.map(p=>p.type).filter(Boolean))].sort(),sel=$('#stype'),cur=sel.value;
+ sel.innerHTML='<option value="">All types</option>'+types.map(t=>`<option${t===cur?' selected':''}>${esc(t)}</option>`).join('');
+ const onT={};for(const t in D.truck)for(const p in D.truck[t])onT[p]=(onT[p]||0)+Math.max(0,D.truck[t][p]);
+ const all=D.products.map(p=>{const s=D.shop[p.id]||0;return {p,s,t:onT[p.id]||0,re:s<=p.min}});
+ const val=all.reduce((a,r)=>a+Math.max(0,r.s+r.t)*r.p.cost,0),nre=all.filter(r=>r.re).length;
+ $('#sfigs').innerHTML=`<div><b>${all.length}</b><span class="muted">Products</span></div><div class="${nre?'w':''}"><b>${nre}</b><span class="muted">Need reorder</span></div><div><b>${money(val)}</b><span class="muted">Shop + trucks at cost</span></div>`;
+ const q=$('#sq').value.trim().toLowerCase(),ty=sel.value,adm=D.me.role==='admin';
+ const list=all.filter(r=>(!ty||r.p.type===ty)&&(!S.sre||r.re)&&(!q||(r.p.name+' '+r.p.part).toLowerCase().includes(q))).sort((a,b)=>(b.re-a.re)||a.p.name.localeCompare(b.p.name));
+ $('#slist').innerHTML=list.length?`<table class="stack"><thead><tr><th>Product</th><th>Type</th><th class="n">In shop</th><th class="n">On trucks</th><th class="n">Min</th><th>Status</th></tr></thead><tbody>${list.map(r=>`<tr class="${adm?'click':''}" data-pid="${esc(r.p.id)}"><td>${esc(r.p.name)}${r.p.part?`<br><small class="muted">#${esc(r.p.part)}</small>`:''}</td><td>${esc(r.p.type)}</td><td class="n ${r.s<0?'neg':''}">${fmt(r.s)}</td><td class="n">${fmt(r.t)}</td><td class="n">${fmt(r.p.min)}</td><td>${r.re?'<span class="tag r">Reorder</span>':'<span class="tag">OK</span>'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No products match.</div>';
+}
+$('#sq').addEventListener('input',renderStock);$('#stype').addEventListener('change',renderStock);
+$('#sreorder').addEventListener('click',e=>{S.sre=!S.sre;e.currentTarget.setAttribute('aria-pressed',S.sre);renderStock()});
+let adjId=null;
+$('#slist').addEventListener('click',e=>{const r=e.target.closest('[data-pid]');if(!r||D.me.role!=='admin')return;adjId=r.dataset.pid;$('#attl').textContent=pname(adjId);$('#acount').value=fmt(D.shop[adjId]);$('#adlg').showModal()});
+$('#adlg').addEventListener('close',async()=>{if($('#adlg').returnValue!=='ok'||!adjId)return;try{await call('setShopCount',token,adjId,+$('#acount').value||0);toast('Count saved');load(true)}catch(e){fail(e)}});
+
+/* history */
+function renderHistory(){
+ const fill=(sel,opts,label)=>{const v=sel.value;sel.innerHTML=`<option value="">${label}</option>`+opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')};
+ const H=D.history;
+ fill($('#hact'),[...new Set(H.map(h=>h.action))],'All actions');
+ fill($('#htech'),[...new Set([...D.techs,...H.map(h=>h.tech)])].filter(Boolean),'All technicians');
+ fill($('#htruck'),[...new Set([...D.trucks,...H.map(h=>h.truck)])].filter(Boolean),'All trucks');
+ const a=$('#hact').value,te=$('#htech').value,tr=$('#htruck').value;
+ const list=H.filter(h=>(!a||h.action===a)&&(!te||h.tech===te)&&(!tr||h.truck===tr));
+ const now=Date.now();
+ $('#hlist').innerHTML=list.length?list.slice(0,S.hlim).map(h=>{
+  const can=D.me.role==='admin'||(h.tech===D.me.name&&now-h.ts<864e5);
+  return `<li><div><div class="what">${esc(h.action)}${h.truck?' · '+esc(h.truck):''} · ${esc(h.tech)}</div><div>${h.items.map(i=>`${fmt(i.q)} × ${esc(i.n)}`).join(', ')}</div><small class="muted">${esc(h.date)}${h.cust?' · '+esc(h.cust):''}${h.note?' · '+esc(h.note):''}</small></div>${can?`<button class="x" data-del="${esc(h.id)}">Delete</button>`:''}</li>`}).join(''):'<div class="empty">Nothing logged yet.</div>';
+ $('#hmore').hidden=list.length<=S.hlim;
+}
+['#hact','#htech','#htruck'].forEach(s=>$(s).addEventListener('change',()=>{S.hlim=60;renderHistory()}));
+$('#hmore').addEventListener('click',()=>{S.hlim+=100;renderHistory()});
+let pend=null;
+$('#hlist').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;
+ if(pend!==b.dataset.del){pend=b.dataset.del;b.textContent='Tap again to delete';return}
+ pend=null;try{await call('deleteEntry',token,b.dataset.del);toast('Entry deleted');load(true)}catch(err){fail(err)}});
+
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)load(true)});
+load();
+}
+</script>
+
+</body>
+</html>
