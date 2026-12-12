@@ -227,6 +227,7 @@ const QUARTER=/^(acid|liquid chlorine)$/i,WHOLE=/spin ?disk/i;
 const stepOf=id=>{const n=(P[id]&&P[id].name)||'';return QUARTER.test(n.trim())?0.25:1};
 const fixQ=(id,q)=>{q=Math.max(0,+q||0);const n=(P[id]&&P[id].name)||'';return WHOLE.test(n)?Math.round(q):q};
 // Spin disks are stocked in boxes of 10 bags; techs log whole bags (1 bag = 0.1 box).
+const onTruck=id=>!(P[id]&&P[id].onTruck===false);
 const isBag=id=>WHOLE.test((P[id]&&P[id].name)||'');
 const toUnits=(id,q)=>isBag(id)?q/10:q;
 const bagsTxt=(id,u)=>isBag(id)?` (${fmt(u*10)} bags)`:'';
@@ -266,8 +267,8 @@ function renderCart(){
  const T=(S.truck&&D.truck[S.truck])||{};
  $('#cart').innerHTML=S.cart.map((c,i)=>{
   const hv=u=>isBag(c.p)?fmt(u*10)+' bags':fmt(u);
-  const have=(S.act==='grab'||S.act==='receive'||!S.truck||S.truck==='Shop')?`Shop has ${hv(D.shop[c.p]||0)}`:`${esc(S.truck)} has ${hv(T[c.p]||0)}`;
-  return `<div class="ci"><div><div>${esc(pname(c.p))}</div><small class="muted">${have}${galNote(c.p,+c.q)}${isBag(c.p)?' · enter bags, 10 per box':''}</small> <button class="x" data-rm="${i}">Remove</button></div><div class="step"><button data-dec="${i}" aria-label="Less">−</button><input type="number" step="${stepOf(c.p)}" min="0" inputmode="decimal" data-qty="${i}" value="${esc(c.q)}" aria-label="Quantity"><button data-inc="${i}" aria-label="More">+</button></div></div>`}).join('');
+  const have=(S.act==='grab'||S.act==='receive'||!S.truck||S.truck==='Shop'||!onTruck(c.p))?`Shop has ${hv(D.shop[c.p]||0)}`:`${esc(S.truck)} has ${hv(T[c.p]||0)}`;
+  return `<div class="ci"><div><div>${esc(pname(c.p))}</div><small class="muted">${have}${galNote(c.p,+c.q)}${isBag(c.p)?' · enter bags, 10 per box':''}${onTruck(c.p)?'':' · not tracked on truck'}</small> <button class="x" data-rm="${i}">Remove</button></div><div class="step"><button data-dec="${i}" aria-label="Less">−</button><input type="number" step="${stepOf(c.p)}" min="0" inputmode="decimal" data-qty="${i}" value="${esc(c.q)}" aria-label="Quantity"><button data-inc="${i}" aria-label="More">+</button></div></div>`}).join('');
  updSave();
 }
 function updSave(){
@@ -312,7 +313,7 @@ function renderTrucks(){
  const tlist=D.me.role==='admin'||D.me.truck===undefined?D.trucks:D.trucks.filter(t=>t===D.me.truck);
  $('#tpick').innerHTML=tlist.map(t=>`<button class="chip" data-tv="${esc(t)}" aria-pressed="${S.tview===t}">${esc(t)}</button>`).join('');
  const T=D.truck[S.tview]||{};
- const rows=Object.entries(T).filter(([,q])=>Math.abs(q)>1e-9).map(([p,q])=>({p,q,n:pname(p),c:((P[p]&&P[p].cost)||0)*q}));
+ const rows=Object.entries(T).filter(([p,q])=>Math.abs(q)>1e-9&&onTruck(p)).map(([p,q])=>({p,q,n:pname(p),c:((P[p]&&P[p].cost)||0)*q}));
  const adm=D.me.role==='admin';
  const val=rows.reduce((s,r)=>s+Math.max(0,r.c),0);
  const last=D.history.find(h=>h.truck===S.tview);
@@ -324,11 +325,11 @@ function renderTrucks(){
 $('#tpick').addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(b){S.tview=b.dataset.tv;ls.set('tview',S.tview);renderTrucks()}});
 $('#tq').addEventListener('input',renderTrucks);
 let C={};
-$('#tcount').addEventListener('click',()=>{if(!S.tview)return;const T=D.truck[S.tview]||{};C={};for(const p in T)if(Math.abs(T[p])>1e-9)C[p]={was:T[p],now:fmt(T[p])};$('#cttl').textContent='Count '+S.tview;renderCount();$('#cdlg').showModal()});
+$('#tcount').addEventListener('click',()=>{if(!S.tview)return;const T=D.truck[S.tview]||{};C={};for(const p in T)if(Math.abs(T[p])>1e-9&&onTruck(p))C[p]={was:T[p],now:fmt(T[p])};$('#cttl').textContent='Count '+S.tview;renderCount();$('#cdlg').showModal()});
 function renderCount(){const ids=Object.keys(C).sort((a,b)=>pname(a).localeCompare(pname(b)));
  $('#clist').innerHTML=ids.length?ids.map(p=>`<div class="ci"><div>${esc(pname(p))}<br><small class="muted">App shows ${fmt(C[p].was)}</small></div><input type="number" step="${stepOf(p)}" inputmode="decimal" data-c="${esc(p)}" value="${esc(C[p].now)}" style="width:90px" aria-label="Count"></div>`).join(''):'<div class="empty">No items yet. Add what is on the truck below.</div>'}
 $('#clist').addEventListener('input',e=>{const p=e.target.dataset.c;if(p)C[p].now=e.target.value});
-$('#cq').addEventListener('input',()=>showRes($('#cq'),$('#cres'),id=>{if(!C[id])C[id]={was:(D.truck[S.tview]||{})[id]||0,now:'1'};renderCount()}));
+$('#cq').addEventListener('input',()=>showRes($('#cq'),$('#cres'),id=>{if(!onTruck(id)){toast('That item is shop-only, not counted on trucks');return}if(!C[id])C[id]={was:(D.truck[S.tview]||{})[id]||0,now:'1'};renderCount()}));
 $('#cdlg').addEventListener('close',async()=>{
  if($('#cdlg').returnValue!=='ok')return;
  const counts={};for(const p in C)counts[p]=+C[p].now||0;
