@@ -166,6 +166,7 @@ textarea{min-height:120px}
 <div id="team"></div>
 </div>
 <button class="btn" id="signout" style="margin-top:32px">Sign out</button>
+<p class="muted" id="ver" style="margin-top:24px"></p>
 </section>
 </main>
 
@@ -354,6 +355,7 @@ function renderHistory(){
 ['#hact','#htech','#htruck'].forEach(s=>$(s).addEventListener('change',()=>{S.hlim=60;renderHistory()}));
 /* account: admin assigns trucks */
 function renderAccount(){
+ $('#ver').textContent='Page version 3 · Server '+(D.me.truck===undefined?'old (needs New version)':'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
