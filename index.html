@@ -222,6 +222,11 @@ async function load(quiet){
   for(const a of document.querySelectorAll('#nav a'))a.hidden=!canSee(a.getAttribute('href').slice(1));
   status('');route()}catch(e){fail(e)}
 }
+// Quantity steps: liquid chlorine and acid in quarter cases (0.25 = 1 gal); spin disks whole boxes only.
+const QUARTER=/^(acid|liquid chlorine)$/i,WHOLE=/spin ?disk/i;
+const stepOf=id=>{const n=(P[id]&&P[id].name)||'';return QUARTER.test(n.trim())?0.25:1};
+const fixQ=(id,q)=>{q=Math.max(0,+q||0);const n=(P[id]&&P[id].name)||'';return WHOLE.test(n)?Math.round(q):q};
+const galNote=(id,q)=>QUARTER.test(((P[id]&&P[id].name)||'').trim())?` · ${fmt(q*4)} gal`:'';
 const pname=id=>(P[id]&&P[id].name)||'Removed item';
 
 const VIEWS=['log','trucks','stock','history','account'];
@@ -257,7 +262,7 @@ function renderCart(){
  const T=(S.truck&&D.truck[S.truck])||{};
  $('#cart').innerHTML=S.cart.map((c,i)=>{
   const have=(S.act==='grab'||S.act==='receive'||!S.truck||S.truck==='Shop')?`Shop has ${fmt(D.shop[c.p])}`:`${esc(S.truck)} has ${fmt(T[c.p]||0)}`;
-  return `<div class="ci"><div><div>${esc(pname(c.p))}</div><small class="muted">${have}</small> <button class="x" data-rm="${i}">Remove</button></div><div class="step"><button data-dec="${i}" aria-label="Less">−</button><input type="number" step="any" inputmode="decimal" data-qty="${i}" value="${esc(c.q)}" aria-label="Quantity"><button data-inc="${i}" aria-label="More">+</button></div></div>`}).join('');
+  return `<div class="ci"><div><div>${esc(pname(c.p))}</div><small class="muted">${have}${galNote(c.p,+c.q)}</small> <button class="x" data-rm="${i}">Remove</button></div><div class="step"><button data-dec="${i}" aria-label="Less">−</button><input type="number" step="${stepOf(c.p)}" min="0" inputmode="decimal" data-qty="${i}" value="${esc(c.q)}" aria-label="Quantity"><button data-inc="${i}" aria-label="More">+</button></div></div>`}).join('');
  updSave();
 }
 function updSave(){
@@ -272,18 +277,19 @@ function showRes(inp,box,pick){
  box.innerHTML=r.length?r.map(p=>`<button type="button" data-pick="${esc(p.id)}"><span>${esc(p.name)}${p.part?` <small>#${esc(p.part)}</small>`:''}</span><small>Shop ${fmt(D.shop[p.id])}</small></button>`).join(''):'<div class="muted" style="padding:12px">No match. Ask the office to add it.</div>';
  box.onclick=e=>{const b=e.target.closest('[data-pick]');if(b){pick(b.dataset.pick);inp.value='';box.hidden=true;inp.focus()}};
 }
-$('#q').addEventListener('input',()=>showRes($('#q'),$('#res'),id=>{const c=S.cart.find(c=>c.p===id);if(c)c.q=fmt(+c.q+1);else S.cart.push({p:id,q:1});renderCart()}));
+$('#q').addEventListener('input',()=>showRes($('#q'),$('#res'),id=>{const c=S.cart.find(c=>c.p===id);if(c)c.q=fmt(+c.q+stepOf(id));else S.cart.push({p:id,q:1});renderCart()}));
 $('#log-sec').addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
  if(t.dataset.a){S.act=t.dataset.a;ls.set('act',S.act);renderLog()}
  else if(t.dataset.truck!=null){S.truck=t.dataset.truck;ls.set('truck',S.truck);renderLog()}
  else if(t.dataset.rm!=null){S.cart.splice(+t.dataset.rm,1);renderCart()}
- else if(t.dataset.inc!=null){const c=S.cart[+t.dataset.inc];c.q=fmt(+c.q+1);renderCart()}
- else if(t.dataset.dec!=null){const c=S.cart[+t.dataset.dec];c.q=fmt(Math.max(0,+c.q-1));renderCart()}
+ else if(t.dataset.inc!=null){const c=S.cart[+t.dataset.inc];c.q=fmt(fixQ(c.p,+c.q+stepOf(c.p)));renderCart()}
+ else if(t.dataset.dec!=null){const c=S.cart[+t.dataset.dec];c.q=fmt(fixQ(c.p,+c.q-stepOf(c.p)));renderCart()}
 });
+$('#cart').addEventListener('change',e=>{const i=e.target.dataset.qty;if(i!=null){const c=S.cart[+i];c.q=fmt(fixQ(c.p,c.q));renderCart()}});
 $('#cart').addEventListener('input',e=>{const i=e.target.dataset.qty;if(i!=null){S.cart[+i].q=e.target.value;updSave()}});
 $('#save').addEventListener('click',async()=>{
- const items=S.cart.filter(c=>+c.q>0).map(c=>({p:c.p,q:+c.q}));
+ const items=S.cart.map(c=>({p:c.p,q:fixQ(c.p,c.q)})).filter(c=>c.q>0);
  const b=$('#save');b.disabled=true;b.textContent='Saving…';
  try{
   const r=await call('addEntry',token,{action:S.act,truck:S.truck,items,customer:$('#cust').value,note:$('#note').value});
@@ -315,7 +321,7 @@ $('#tq').addEventListener('input',renderTrucks);
 let C={};
 $('#tcount').addEventListener('click',()=>{if(!S.tview)return;const T=D.truck[S.tview]||{};C={};for(const p in T)if(Math.abs(T[p])>1e-9)C[p]={was:T[p],now:fmt(T[p])};$('#cttl').textContent='Count '+S.tview;renderCount();$('#cdlg').showModal()});
 function renderCount(){const ids=Object.keys(C).sort((a,b)=>pname(a).localeCompare(pname(b)));
- $('#clist').innerHTML=ids.length?ids.map(p=>`<div class="ci"><div>${esc(pname(p))}<br><small class="muted">App shows ${fmt(C[p].was)}</small></div><input type="number" step="any" inputmode="decimal" data-c="${esc(p)}" value="${esc(C[p].now)}" style="width:90px" aria-label="Count"></div>`).join(''):'<div class="empty">No items yet. Add what is on the truck below.</div>'}
+ $('#clist').innerHTML=ids.length?ids.map(p=>`<div class="ci"><div>${esc(pname(p))}<br><small class="muted">App shows ${fmt(C[p].was)}</small></div><input type="number" step="${stepOf(p)}" inputmode="decimal" data-c="${esc(p)}" value="${esc(C[p].now)}" style="width:90px" aria-label="Count"></div>`).join(''):'<div class="empty">No items yet. Add what is on the truck below.</div>'}
 $('#clist').addEventListener('input',e=>{const p=e.target.dataset.c;if(p)C[p].now=e.target.value});
 $('#cq').addEventListener('input',()=>showRes($('#cq'),$('#cres'),id=>{if(!C[id])C[id]={was:(D.truck[S.tview]||{})[id]||0,now:'1'};renderCount()}));
 $('#cdlg').addEventListener('close',async()=>{
