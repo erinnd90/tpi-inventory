@@ -89,6 +89,20 @@ textarea{min-height:120px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .sec{display:none}.sec.on{display:block}
+[hidden]{display:none!important}
+.icard{list-style:none;border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--card)}
+.icard.bad{border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+.ihead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ihead h4{margin:0;font:600 18px/1.2 "Space Grotesk",Inter,sans-serif}
+.igrp{margin-top:10px}
+.igrp b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-bottom:4px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--warnbg);color:var(--warn);font-weight:500}
+.pill.y{background:light-dark(#fff4d6,#3a2c0a);color:light-dark(#8a5a00,#ffcf66)}
+.iphotos{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.iphotos a{font-size:14px;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;text-decoration:none;color:inherit}
+.ifoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:12px}
+.ifoot select{width:auto;min-width:180px}
 </style>
 </head>
 <body>
@@ -172,7 +186,7 @@ textarea{min-height:120px}
 </form>
 <h3 style="margin-top:36px" id="iListTtl">Past inspections</h3>
 <div class="tools" id="iTools" hidden><select id="iFilt"><option value="open">Needs review</option><option value="">All</option></select><select id="iTruckF"><option value="">All trucks</option></select></div>
-<ul class="hist" id="iList"></ul>
+<ul id="iList" style="padding:0;margin:0"></ul>
 </section>
 
 <section id="account-sec" class="sec">
@@ -430,11 +444,27 @@ function renderInsp(){
  if(adm){const f=$('#iTruckF'),cur=f.value;f.innerHTML='<option value="">All trucks</option>'+D.trucks.map(t=>`<option${t===cur?' selected':''}>${esc(t)}</option>`).join('')}
  const fs=adm?$('#iFilt').value:'',ft=adm?$('#iTruckF').value:'';
  const list=I.list.filter(x=>(!ft||x.truck===ft)&&(!fs||['Flagged','Reviewed','Repair in Progress'].includes(x.status)));
- $('#iList').innerHTML=list.length?list.slice(0,60).map(x=>`<li><div><div class="what">${esc(x.truck)} · ${esc(x.date)} · ${esc(x.tech)} · ${x.miles.toLocaleString()} mi ${statusTag(x.status)}</div>
-  ${x.problems?`<div class="neg" style="font-weight:500">${esc(x.problems)}</div>`:'<div class="muted">Everything checked good</div>'}
-  ${x.notes?`<div>${esc(x.notes)}</div>`:''}${x.adminNotes?`<div class="muted">Office: ${esc(x.adminNotes)}</div>`:''}
-  <small>${x.photos.map((p,i)=>`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.kind)} photo ${i+1}</a>`).join(' · ')}</small></div>
-  ${adm?`<div><select data-ist="${esc(x.id)}" aria-label="Status">${I.statuses.map(st=>`<option${st===x.status?' selected':''}>${st}</option>`).join('')}</select></div>`:''}</li>`).join(''):'<div class="empty">'+(fs?'Nothing needs review.':'No inspections yet.')+'</div>';
+ $('#iList').innerHTML=list.length?list.slice(0,60).map(x=>inspCard(x,adm)).join(''):'<div class="empty">'+(fs?'Nothing needs review.':'No inspections yet.')+'</div>';
+}
+const shortName=l=>l.replace(/^Windshield wiper fluid$/,'Washer fluid').replace(/^Windshield condition$/,'Windshield').replace(/ level$/,'').replace(/ tire$/,'');
+function inspCard(x,adm){
+ // group checks that aren't good by their answer, e.g. "Needs attention: Front driver, Back driver"
+ const groups={};
+ for(const [k,label,ch] of I.checks){const v=x.checks[k];if(!v||v===ch[0])continue;
+  const g=k==='dash'?'Dash lights':v;(groups[g]=groups[g]||[]).push(k==='dash'?'On':label)}
+ const tires=['Front driver tire','Front passenger tire','Back passenger tire','Back driver tire'];
+ for(const g in groups){const t=groups[g].filter(l=>tires.includes(l));if(t.length===4)groups[g]=['All 4 tires',...groups[g].filter(l=>!tires.includes(l))]}
+ const due=[];if(/Oil change due/.test(x.problems))due.push(`Oil change (due at ${x.oilDue.toLocaleString()} mi)`);if(/Registration\/inspection due/.test(x.problems))due.push(`Registration / inspection (${esc(x.regDue)})`);
+ const order=['Needs attention','Low','Dash lights'];
+ const gHtml=Object.keys(groups).sort((a,b)=>order.indexOf(a)-order.indexOf(b)).map(g=>`<div class="igrp"><b>${esc(g)}</b><div class="pills">${groups[g].map(l=>`<span class="pill${g==='Low'?' y':''}">${esc(tires.includes(l)?l.replace(/ tire$/,''):shortName(l))}</span>`).join('')}</div></div>`).join('')
+  +(due.length?`<div class="igrp"><b>Due</b><div class="pills">${due.map(d=>`<span class="pill">${d}</span>`).join('')}</div></div>`:'');
+ const ok=!gHtml;
+ const pc={};const photos=x.photos.map(p=>{pc[p.kind]=(pc[p.kind]||0)+1;const nm={exterior:'Exterior',interior:'Interior',issue:'Problem'}[p.kind]||'Photo';return `<a href="${esc(p.url)}" target="_blank" rel="noopener">📷 ${nm} ${pc[p.kind]}</a>`}).join('');
+ return `<li class="icard${ok?'':' bad'}"><div class="ihead"><div><h4>${esc(x.truck)} · ${esc(x.date)}</h4><div class="muted">${esc(x.tech)} · ${x.miles.toLocaleString()} miles</div></div>${statusTag(x.status)}</div>
+ ${ok?'<div class="igrp" style="color:var(--gd);font-weight:500">✓ Everything checked good</div>':gHtml}
+ ${x.notes?`<div class="igrp"><b>Notes</b>${esc(x.notes)}</div>`:''}${x.adminNotes?`<div class="igrp"><b>Office</b>${esc(x.adminNotes)}</div>`:''}
+ ${photos?`<div class="iphotos">${photos}</div>`:''}
+ ${adm?`<div class="ifoot"><span class="muted">Status</span><select data-ist="${esc(x.id)}" aria-label="Status">${I.statuses.map(st=>`<option${st===x.status?' selected':''}>${st}</option>`).join('')}</select></div>`:''}</li>`;
 }
 const statusTag=st=>!st?'':st==='OK'||st==='Resolved'?`<span class="tag">${esc(st)}</span>`:`<span class="tag r">${esc(st)}</span>`;
 $('#inspect-sec').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
