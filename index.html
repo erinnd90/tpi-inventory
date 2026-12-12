@@ -232,7 +232,8 @@ $('#pwform').addEventListener('submit',async e=>{e.preventDefault();try{await ca
 
 /* log */
 function renderLog(){
- $('#acts').innerHTML=ACTS.map(a=>`<button class="act" data-a="${a.id}" aria-pressed="${S.act===a.id}"><b>${a.name}</b><small>${a.sub}</small></button>`).join('');
+ const acts=ACTS.filter(a=>a.id!=='receive'||D.me.role==='admin');if(!acts.some(a=>a.id===S.act))S.act='grab';
+ $('#acts').innerHTML=acts.map(a=>`<button class="act" data-a="${a.id}" aria-pressed="${S.act===a.id}"><b>${a.name}</b><small>${a.sub}</small></button>`).join('');
  const trucks=[...D.trucks];if(S.act==='use')trucks.push('Shop');
  if(S.truck&&!trucks.includes(S.truck))S.truck='';
  $('#truckWrap').hidden=S.act==='receive';
