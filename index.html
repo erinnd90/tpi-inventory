@@ -103,6 +103,15 @@ textarea{min-height:120px}
 .iphotos a{font-size:14px;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;text-decoration:none;color:inherit}
 .ifoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:12px}
 .ifoot select{width:auto;min-width:180px}
+.icard{cursor:pointer}.icard:hover{background:var(--mist)}
+.isum{margin-top:8px;font-size:14px}
+.irows{display:grid;grid-template-columns:minmax(0,1fr) auto;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:6px}
+.irows div{padding:9px 12px;border-bottom:1px solid var(--line)}
+.irows div:nth-last-child(-n+2){border-bottom:0}
+.ok{color:var(--gd);font-weight:600}.bd{color:var(--warn);font-weight:600}.lw{color:light-dark(#8a5a00,#ffcf66);font-weight:600}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px}
+.kv div{background:var(--card);padding:10px 12px}.kv small{display:block;color:var(--mute);font-size:12px}
+@media(max-width:480px){.kv{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -213,6 +222,15 @@ textarea{min-height:120px}
 <label class="l" for="cq">Add an item that's on the truck</label>
 <div class="search"><input id="cq" type="search" placeholder="Search products" autocomplete="off"><div class="res" id="cres" hidden></div></div>
 <div class="drow"><button class="btn" value="cancel">Cancel</button><button class="btn p" value="ok">Save count</button></div>
+</form></dialog>
+
+<dialog id="idlg" style="width:min(640px,96vw)"><form method="dialog" id="idform">
+<div id="ibody"></div>
+<div id="iadmin" hidden>
+<label class="l" for="istat">Status</label><select id="istat"></select>
+<label class="l" for="inote">Office notes (what was done, who's fixing it)</label><textarea id="inote" style="min-height:80px"></textarea>
+</div>
+<div class="drow"><button class="btn" value="cancel">Close</button><button class="btn p" value="save" id="isave" hidden>Save</button></div>
 </form></dialog>
 
 <dialog id="adlg"><form method="dialog">
@@ -459,21 +477,38 @@ function inspCard(x,adm){
  const gHtml=Object.keys(groups).sort((a,b)=>order.indexOf(a)-order.indexOf(b)).map(g=>`<div class="igrp"><b>${esc(g)}</b><div class="pills">${groups[g].map(l=>`<span class="pill${g==='Low'?' y':''}">${esc(tires.includes(l)?l.replace(/ tire$/,''):shortName(l))}</span>`).join('')}</div></div>`).join('')
   +(due.length?`<div class="igrp"><b>Due</b><div class="pills">${due.map(d=>`<span class="pill">${d}</span>`).join('')}</div></div>`:'');
  const ok=!gHtml;
- const pc={};const photos=x.photos.map(p=>{pc[p.kind]=(pc[p.kind]||0)+1;const nm={exterior:'Exterior',interior:'Interior',issue:'Problem'}[p.kind]||'Photo';return `<a href="${esc(p.url)}" target="_blank" rel="noopener">📷 ${nm} ${pc[p.kind]}</a>`}).join('');
- return `<li class="icard${ok?'':' bad'}"><div class="ihead"><div><h4>${esc(x.truck)} · ${esc(x.date)}</h4><div class="muted">${esc(x.tech)} · ${x.miles.toLocaleString()} miles</div></div>${statusTag(x.status)}</div>
- ${ok?'<div class="igrp" style="color:var(--gd);font-weight:500">✓ Everything checked good</div>':gHtml}
- ${x.notes?`<div class="igrp"><b>Notes</b>${esc(x.notes)}</div>`:''}${x.adminNotes?`<div class="igrp"><b>Office</b>${esc(x.adminNotes)}</div>`:''}
- ${photos?`<div class="iphotos">${photos}</div>`:''}
- ${adm?`<div class="ifoot"><span class="muted">Status</span><select data-ist="${esc(x.id)}" aria-label="Status">${I.statuses.map(st=>`<option${st===x.status?' selected':''}>${st}</option>`).join('')}</select></div>`:''}</li>`;
+ const nBad=Object.values(groups).reduce((n,a)=>n+a.length,0)+due.length;
+ const summary=ok?'<span class="ok">✓ Everything checked good</span>':`<span class="bd">${nBad} item${nBad>1?'s':''} flagged</span>: ${esc([].concat(...Object.values(groups)).slice(0,3).map(l=>shortName(l.replace(/ tire$/,' tire'))).join(', '))}${nBad>3?'…':''}`;
+ return `<li class="icard${ok?'':' bad'}" data-iopen="${esc(x.id)}" tabindex="0" role="button" aria-label="Open inspection ${esc(x.truck)} ${esc(x.date)}"><div class="ihead"><div><h4>${esc(x.truck)} · ${esc(x.date)}</h4><div class="muted">${esc(x.tech)} · ${x.miles.toLocaleString()} miles${x.photos.length?` · ${x.photos.length} photo${x.photos.length>1?'s':''}`:''}</div></div>${statusTag(x.status)}</div>
+ <div class="isum">${summary}</div>${x.adminNotes?`<div class="muted isum">Office: ${esc(x.adminNotes)}</div>`:''}</li>`;
 }
+let curI=null;
+function openInsp(id){
+ const x=I.list.find(v=>v.id===id);if(!x)return;curI=x;const adm=D.me.role==='admin';
+ const rows=I.checks.map(([k,label,ch])=>{const v=x.checks[k]||'—';const cls=v===ch[0]?'ok':v==='Low'?'lw':v==='—'?'muted':'bd';return `<div>${esc(label)}</div><div class="${cls}">${esc(v)}</div>`}).join('');
+ const oilLeft=x.oilDue?x.oilDue-x.miles:null;
+ const pc={};const photos=x.photos.map(p=>{pc[p.kind]=(pc[p.kind]||0)+1;const nm={exterior:'Exterior',interior:'Interior',issue:'Problem'}[p.kind]||'Photo';return `<a href="${esc(p.url)}" target="_blank" rel="noopener">📷 ${nm} ${pc[p.kind]}</a>`}).join('');
+ $('#ibody').innerHTML=`<div class="ihead"><div><h3>${esc(x.truck)} inspection</h3><div class="muted">${esc(x.date)} · ${esc(x.tech)}</div></div>${statusTag(x.status)}</div>
+ <div class="kv"><div><small>Mileage</small><b>${x.miles.toLocaleString()}</b></div>
+ <div><small>Oil change due at</small><b class="${oilLeft!=null&&oilLeft<=0?'bd':''}">${x.oilDue?x.oilDue.toLocaleString():'—'}</b>${oilLeft!=null?`<small>${oilLeft<=0?Math.abs(oilLeft).toLocaleString()+' mi overdue':oilLeft.toLocaleString()+' mi to go'}</small>`:''}</div>
+ <div><small>Registration due</small><b class="${/Registration/.test(x.problems)?'bd':''}">${esc(x.regDue)||'—'}</b></div></div>
+ <label class="l">Checks</label><div class="irows">${rows}</div>
+ ${x.notes?`<label class="l">Tech notes</label><div>${esc(x.notes)}</div>`:''}
+ ${photos?`<label class="l">Photos</label><div class="iphotos" style="margin-top:0">${photos}</div>`:''}
+ ${!adm&&x.adminNotes?`<label class="l">Office notes</label><div>${esc(x.adminNotes)}</div>`:''}`;
+ $('#iadmin').hidden=!adm;$('#isave').hidden=!adm;
+ if(adm){$('#istat').innerHTML=I.statuses.map(st=>`<option${st===x.status?' selected':''}>${st}</option>`).join('');$('#inote').value=x.adminNotes||''}
+ const dl=$('#idlg');dl.showModal();dl.scrollTop=0;$('#ibody h3').setAttribute('tabindex','-1');$('#ibody h3').focus();
+}
+$('#iList').addEventListener('click',e=>{const c=e.target.closest('[data-iopen]');if(c)openInsp(c.dataset.iopen)});
+$('#iList').addEventListener('keydown',e=>{const c=e.target.closest('[data-iopen]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openInsp(c.dataset.iopen)}});
+$('#idlg').addEventListener('close',async()=>{if($('#idlg').returnValue!=='save'||!curI)return;
+ try{await call('setInspectionStatus',token,curI.id,$('#istat').value,$('#inote').value);toast('Saved: '+$('#istat').value);I=await call('getInspections',token);renderInsp()}catch(err){fail(err)}});
 const statusTag=st=>!st?'':st==='OK'||st==='Resolved'?`<span class="tag">${esc(st)}</span>`:`<span class="tag r">${esc(st)}</span>`;
 $('#inspect-sec').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.it!=null){IT=b.dataset.it;renderInsp()}
  else if(b.dataset.ck){IA[b.dataset.ck]=b.dataset.v;for(const o of document.querySelectorAll(`[data-ck="${b.dataset.ck}"]`))o.setAttribute('aria-pressed',o===b)}});
 ['#iFilt','#iTruckF'].forEach(s=>$(s).addEventListener('change',renderInsp));
-$('#iList').addEventListener('change',async e=>{const s=e.target.closest('[data-ist]');if(!s)return;
- const note=s.value==='Resolved'||s.value==='Repair in Progress'?prompt('Optional note for this inspection (what was done):',''):null;
- try{await call('setInspectionStatus',token,s.dataset.ist,s.value,note);toast('Status: '+s.value);I=await call('getInspections',token);renderInsp()}catch(err){fail(err)}});
 // Phone photos: shrink to ~1400px JPEG. Tries several decoders; if the phone's format
 // can't be decoded (some HEIC), sends the original file as long as it's not huge.
 function toCanvasJpeg(src,w,h){const m=1400,k=Math.min(1,m/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(src,0,0,c.width,c.height);return {data:c.toDataURL('image/jpeg',.72),mime:'image/jpeg'}}
