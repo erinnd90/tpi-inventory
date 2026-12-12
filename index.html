@@ -302,12 +302,13 @@ function renderTrucks(){
  $('#tpick').innerHTML=tlist.map(t=>`<button class="chip" data-tv="${esc(t)}" aria-pressed="${S.tview===t}">${esc(t)}</button>`).join('');
  const T=D.truck[S.tview]||{};
  const rows=Object.entries(T).filter(([,q])=>Math.abs(q)>1e-9).map(([p,q])=>({p,q,n:pname(p),c:((P[p]&&P[p].cost)||0)*q}));
+ const adm=D.me.role==='admin';
  const val=rows.reduce((s,r)=>s+Math.max(0,r.c),0);
  const last=D.history.find(h=>h.truck===S.tview);
- $('#tfigs').innerHTML=`<div><b>${rows.filter(r=>r.q>0).length}</b><span class="muted">Items on truck</span></div><div><b>${money(val)}</b><span class="muted">Value at cost</span></div><div><b>${last?esc(last.tech):'—'}</b><span class="muted">${last?'Last logged '+esc(last.date):'Nothing logged yet'}</span></div>`;
+ $('#tfigs').innerHTML=`<div><b>${rows.filter(r=>r.q>0).length}</b><span class="muted">Items on truck</span></div>${adm?`<div><b>${money(val)}</b><span class="muted">Value at cost</span></div>`:''}<div><b>${last?esc(last.tech):'—'}</b><span class="muted">${last?'Last logged '+esc(last.date):'Nothing logged yet'}</span></div>`;
  const q=$('#tq').value.trim().toLowerCase();
  const list=rows.filter(r=>!q||r.n.toLowerCase().includes(q)).sort((a,b)=>a.n.localeCompare(b.n));
- $('#tlist').innerHTML=list.length?`<table class="stack"><thead><tr><th>Item</th><th class="n">On truck</th><th class="n">Value</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.n)}</td><td class="n ${r.q<0?'neg':''}">${fmt(r.q)}</td><td class="n">${r.c>0?'$'+r.c.toFixed(2):''}</td></tr>`).join('')}</tbody></table>`:`<div class="empty">Nothing logged on this truck yet. Use "Count this truck" to record what is on it today.</div>`;
+ $('#tlist').innerHTML=list.length?`<table class="stack"><thead><tr><th>Item</th><th class="n">On truck</th>${adm?'<th class="n">Value</th>':''}</tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.n)}</td><td class="n ${r.q<0?'neg':''}">${fmt(r.q)}</td>${adm?`<td class="n">${r.c>0?'$'+r.c.toFixed(2):''}</td>`:''}</tr>`).join('')}</tbody></table>`:`<div class="empty">Nothing logged on this truck yet. Use "Count this truck" to record what is on it today.</div>`;
 }
 $('#tpick').addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(b){S.tview=b.dataset.tv;ls.set('tview',S.tview);renderTrucks()}});
 $('#tq').addEventListener('input',renderTrucks);
