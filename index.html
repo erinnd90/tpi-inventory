@@ -5,6 +5,11 @@
 <title>TPI Inventory</title>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#042342">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TPI">
 <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#04182c);--ink:light-dark(#0b1f33,#e6eef6);--mute:light-dark(#5a6b7d,#9db0c4);--line:light-dark(#dbe4ee,#1a3a5e);--mist:light-dark(#eaf2fa,#0a2742);--g:#015eb8;--gd:light-dark(#015eb8,#7dbcff);--o:#e76f29;--okc:light-dark(#0f7a43,#4fd18f);--warn:light-dark(#b42318,#ff8a7a);--warnbg:light-dark(#fdecea,#3a1512);--card:light-dark(#fff,#071f38)}
@@ -304,6 +309,24 @@ dialog{border-top:3px solid var(--o);box-shadow:0 20px 60px rgba(0,0,0,.45)}
 <label class="l" for="npw">New password</label><input id="npw" type="password" autocomplete="new-password" minlength="4" required>
 <button class="btn p" style="margin-top:16px">Change password</button>
 </form>
+<div class="panel" id="alertsWrap" hidden style="margin-top:28px;max-width:560px">
+<h3><span>Phone alerts</span><span class="tag" id="alTag"></span></h3>
+<div style="padding:0 14px 14px">
+<p class="muted" style="margin:0 0 10px">Get an alert on this phone when a tech finishes a truck inspection.</p>
+<p id="alMsg" style="margin:0 0 12px;font-size:14px"></p>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<button type="button" class="btn p" id="alOn">Turn on alerts on this phone</button>
+<button type="button" class="btn" id="alTest" hidden>Send a test alert</button>
+<button type="button" class="btn" id="alOff" hidden>Turn off on this phone</button>
+</div>
+<details id="alSetup" style="margin-top:16px"><summary style="cursor:pointer;font-weight:600">One-time Firebase setup</summary>
+<p class="muted">Paste the three values from your Firebase project. Leave a box empty to keep what is already saved. The private key is stored on the server only and is never shown again.</p>
+<label class="l" for="alWeb">1. Firebase config (the whole firebaseConfig block)</label><textarea id="alWeb" spellcheck="false" autocomplete="off" style="min-height:90px;font:13px ui-monospace,monospace"></textarea>
+<label class="l" for="alVapid">2. Web Push key pair</label><input type="text" id="alVapid" spellcheck="false" autocomplete="off">
+<label class="l" for="alSa">3. Service account key (open the .json file and paste all of it)</label><textarea id="alSa" spellcheck="false" autocomplete="off" style="min-height:90px;font:13px ui-monospace,monospace"></textarea>
+<button type="button" class="btn p" id="alSave" style="margin-top:12px">Save setup</button>
+</details>
+</div></div>
 <button class="btn" id="signout" style="margin-top:32px">Sign out</button>
 <p class="muted" id="ver" style="margin-top:24px"></p>
 </section>
@@ -436,7 +459,7 @@ function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')rend
 $('#lform').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lgo');b.disabled=true;b.textContent='Signing in…';
  try{const r=await call('login',$('#lname').value,$('#lpw').value);token=r.token;ls.set('tok',token);$('#lpw').value='';status('');await load()}catch(err){status((err&&err.message)||'Could not sign in.',true)}
  b.disabled=false;b.textContent='Sign in'});
-$('#signout').addEventListener('click',async()=>{try{await call('logout',token)}catch(e){}signedOut();status('')});
+$('#signout').addEventListener('click',async()=>{try{if(ls.get('fcmTok')){await call('removePushToken',token,ls.get('fcmTok'));ls.set('fcmTok',null)}}catch(e){}try{await call('logout',token)}catch(e){}signedOut();status('')});
 $('#pwform').addEventListener('submit',async e=>{e.preventDefault();try{await call('changePassword',token,$('#opw').value,$('#npw').value);$('#opw').value='';$('#npw').value='';toast('Password changed')}catch(err){fail(err)}});
 
 /* log */
@@ -569,7 +592,8 @@ function renderHistory(){
 /* account: admin assigns trucks */
 function renderAccount(){
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 6 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ renderAlerts();
+ $('#ver').textContent='Page version 7 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -790,6 +814,56 @@ let pend=null;
 $('#hlist').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;
  if(pend!==b.dataset.del){pend=b.dataset.del;b.textContent='Tap again to delete';return}
  pend=null;try{await call('deleteEntry',token,b.dataset.del);toast('Entry deleted');load(true)}catch(err){fail(err)}});
+
+/* phone alerts (installable app + Firebase Cloud Messaging) */
+let swReg=null;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(()=>{});
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const devName=()=>{const u=navigator.userAgent;const os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)||isIOS?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'Device';
+ const br=/Edg\//.test(u)?'Edge':/SamsungBrowser/.test(u)?'Samsung':/Firefox|FxiOS/.test(u)?'Firefox':/Chrome|CriOS/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'';return os+(br?' · '+br:'')+(standalone?' (app)':'')};
+let PC=null,pcBusy=false;
+async function renderAlerts(force){const w=$('#alertsWrap');w.hidden=!isAdm();if(w.hidden)return;
+ if((!PC||force)&&!pcBusy){pcBusy=true;try{PC=await call('getPushConfig',token)}catch(e){PC={err:/Unknown request/.test(e.message)?'The server has not picked up the alerts update yet. Try again in 5 minutes.':e.message}}pcBusy=false}
+ if(!PC)return;
+ const st=PC.status||{},on=!!ls.get('fcmTok')&&typeof Notification!=='undefined'&&Notification.permission==='granted';
+ let m='';
+ if(PC.err)m=PC.err;
+ else if(!st.ready)m='Not set up yet. Open "One-time Firebase setup" below and paste the three values.'+(st.web||st.vapid||st.sa?` Saved so far: ${[st.web&&'config',st.vapid&&'Web Push key',st.sa&&'service account'].filter(Boolean).join(', ')}.`:'');
+ else if(st.sameProject===false)m='The config and the service account key come from different Firebase projects. Paste both from the same project.';
+ else if(isIOS&&!standalone)m='On iPhone, alerts only work from the home-screen app. In Safari tap Share, then "Add to Home Screen". Open TPI from your home screen, sign in, and turn alerts on there.';
+ else if(!pushOK())m='This browser cannot get alerts. Try Chrome on Android, or the home-screen app on iPhone.';
+ else if(typeof Notification!=='undefined'&&Notification.permission==='denied')m='Alerts are blocked for this app. Allow notifications for it in your phone settings, then try again.';
+ else if(on)m='Alerts are on for this phone.';
+ else m='Alerts are off for this phone.'+(PC.phones?` You have ${PC.phones} other phone${PC.phones>1?'s':''} or browser${PC.phones>1?'s':''} getting alerts.`:'');
+ $('#alMsg').textContent=m;
+ $('#alTag').textContent=on?'On':st.ready?'Off':'Not set up';
+ $('#alOn').hidden=on||!st.ready||PC.err||(isIOS&&!standalone)||!pushOK();
+ $('#alTest').hidden=!on;$('#alOff').hidden=!on;
+ $('#alSetup').open=!st.ready&&!PC.err;
+}
+async function fcm(){const f=await import('./firebase-push.js');const app=f.initializeApp(PC.web,'tpi');return{f,m:f.getMessaging(app)}}
+$('#alOn').addEventListener('click',async()=>{const b=$('#alOn');b.disabled=true;b.textContent='Turning on…';
+ try{
+  const perm=await Notification.requestPermission();
+  if(perm!=='granted')throw new Error('Alerts were not allowed. Allow notifications for this app in your phone settings, then try again.');
+  const reg=swReg||await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+  const {f,m}=await fcm();if(!(await f.isSupported()))throw new Error('This browser cannot get alerts.');
+  const t=await f.getToken(m,{vapidKey:PC.vapid,serviceWorkerRegistration:reg});
+  if(!t)throw new Error('Could not get an alert address for this phone.');
+  await call('savePushToken',token,t,devName());ls.set('fcmTok',t);toast('Alerts are on for this phone');
+ }catch(err){fail(err)}
+ b.disabled=false;b.textContent='Turn on alerts on this phone';renderAlerts()});
+$('#alTest').addEventListener('click',async()=>{const b=$('#alTest');b.disabled=true;try{const n=await call('testPush',token);toast(`Test sent to ${n} phone${n>1?'s':''}`)}catch(err){fail(err)}b.disabled=false});
+$('#alOff').addEventListener('click',async()=>{const t=ls.get('fcmTok');
+ try{await call('removePushToken',token,t)}catch(err){fail(err);return}
+ try{const {f,m}=await fcm();await f.deleteToken(m)}catch(e){}
+ ls.set('fcmTok',null);toast('Alerts are off for this phone');renderAlerts(true)});
+$('#alSave').addEventListener('click',async()=>{const b=$('#alSave');b.disabled=true;
+ try{const st=await call('savePushSetup',token,{web:$('#alWeb').value,vapid:$('#alVapid').value,sa:$('#alSa').value});
+  ['#alWeb','#alVapid','#alSa'].forEach(s=>$(s).value='');toast(st.ready?'Alerts setup saved':'Saved. Still missing some values.');await renderAlerts(true)}
+ catch(err){fail(err)}b.disabled=false});
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)load(true)});
 load();
