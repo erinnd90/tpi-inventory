@@ -258,7 +258,7 @@ textarea{min-height:120px}
 <section id="setTechs-sec" class="sec">
 <div style="max-width:640px">
 <h3>People and accounts</h3>
-<p class="muted">Add techs, reset passwords, change who's an admin, or turn off someone's access. Turned-off accounts can't sign in, but their history stays.</p>
+<p class="muted">Add techs, reset passwords, change who's an admin, or remove someone who's left. Removed people can't sign in anymore. Their past log entries and inspections keep their name, and whatever is on their truck stays on the truck.</p>
 <div id="people"></div>
 <h3 style="margin-top:28px">Add a person</h3>
 <form id="addForm">
@@ -518,14 +518,16 @@ function renderPeople(){
    <div><label class="l">Role</label><select data-f="role"${me?' disabled':''}><option value="tech"${u.role!=='admin'?' selected':''}>Tech</option><option value="admin"${u.role==='admin'?' selected':''}>Admin</option></select></div>
    <div><label class="l">Truck</label><select data-f="truck">${opts(u.truck)}</select></div></div>
    <label class="l">Reset password</label><div style="display:flex;gap:8px"><input type="text" data-f="pw" placeholder="New password" autocomplete="off" minlength="4"><button type="button" class="btn" data-act="pw">Set</button></div>
-   ${me?'':`<button type="button" class="btn" data-act="active" style="margin-top:12px">${on?'Turn off access':'Turn access back on'}</button>`}
+   ${me?'':`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button type="button" class="btn" data-act="active">${on?'Turn off access':'Turn access back on'}</button><button type="button" class="btn" data-act="delete" style="color:var(--warn)">Remove from system</button></div>`}
   </div></div>`}).join('')||'<div class="empty">No people yet.</div>';
 }
 async function savePerson(u,msg){try{await call('saveUser',token,u);toast(msg);await load(true)}catch(err){fail(/Unknown request/.test(err.message)?new Error('Managing accounts needs the new server code. Paste Code.gs and deploy a New version.'):err)}}
 $('#people').addEventListener('change',e=>{const c=e.target.closest('[data-person]'),f=e.target.dataset.f;if(!c||!f||f==='pw')return;const u=(D.team||[]).find(x=>x.name===c.dataset.person);
  savePerson({name:u.name,role:c.querySelector('[data-f=role]').value,truck:c.querySelector('[data-f=truck]').value},`Saved ${u.name}`)});
-$('#people').addEventListener('click',e=>{const b=e.target.closest('[data-act]'),c=e.target.closest('[data-person]');if(!b||!c)return;const u=(D.team||[]).find(x=>x.name===c.dataset.person);
+$('#people').addEventListener('click',async e=>{const b=e.target.closest('[data-act]'),c=e.target.closest('[data-person]');if(!b||!c)return;const u=(D.team||[]).find(x=>x.name===c.dataset.person);
  if(b.dataset.act==='pw'){const pw=c.querySelector('[data-f=pw]').value;if(pw.length<4)return status('Passwords need at least 4 characters.',true);savePerson({name:u.name,role:u.role,password:pw},`New password set for ${u.name}`)}
+ else if(b.dataset.act==='delete'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent=`Tap again to remove ${u.name}`;return}
+  b.disabled=true;try{await call('deleteUser',token,u.name);toast(`${u.name} removed`);await load(true)}catch(err){b.disabled=false;fail(/Unknown request/.test(err.message)?new Error('Removing people needs the new server code. Paste Code.gs and deploy a New version.'):err)}}
  else if(b.dataset.act==='active'){const on=u.active!==false;if(on&&!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to turn off';return}savePerson({name:u.name,role:u.role,active:!on},on?`${u.name} can no longer sign in`:`${u.name} can sign in again`)}});
 $('#addForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#apName').value.trim();
  savePerson({isNew:true,name:n,password:$('#apPw').value,role:$('#apRole').value,truck:$('#apTruck').value},`Added ${n}`).then(()=>{if(!$('#status').classList.contains('bad')){$('#apName').value='';$('#apPw').value=''}})});
