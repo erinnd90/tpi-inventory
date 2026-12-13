@@ -5,13 +5,13 @@
 <title>TPI Inventory</title>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e8f3ed);--mute:light-dark(#5b6168,#9fb3a8);--line:light-dark(#e3e7e5,#1d3127);--mist:light-dark(#eafaf2,#0d2419);--g:#00a862;--gd:light-dark(#007a47,#3fd18f);--warn:light-dark(#b42318,#ff8a7a);--warnbg:light-dark(#fdecea,#3a1512);--card:light-dark(#fff,#0b1a12)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04182c);--ink:light-dark(#0b1f33,#e6eef6);--mute:light-dark(#5a6b7d,#9db0c4);--line:light-dark(#dbe4ee,#1a3a5e);--mist:light-dark(#eaf2fa,#0a2742);--g:#015eb8;--gd:light-dark(#015eb8,#7dbcff);--o:#e76f29;--okc:light-dark(#0f7a43,#4fd18f);--warn:light-dark(#b42318,#ff8a7a);--warnbg:light-dark(#fdecea,#3a1512);--card:light-dark(#fff,#071f38)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Raleway,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Raleway,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--g);outline-offset:2px}
@@ -30,11 +30,11 @@ label.l{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:18
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .act{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:12px 8px;text-align:center;min-height:64px}
-.act b{display:block;font-family:"Space Grotesk";font-size:17px}
+.act b{display:block;font-family:Raleway;font-size:17px}
 .act small{color:var(--mute);font-size:13px}
 .act[aria-pressed=true]{border-color:var(--g);background:var(--mist);box-shadow:inset 0 0 0 1.5px var(--g)}
 @media(max-width:560px){.acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-input[type=text],input[type=search],input[type=number],input[type=date],select,textarea{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:11px 12px;font-size:16px;min-height:46px}
+input[type=text],input[type=password],input[type=search],input[type=number],input[type=date],select,textarea{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:11px 12px;font-size:16px;min-height:46px}
 .search{position:relative}
 .res{border:1.5px solid var(--line);border-top:0;border-radius:0 0 10px 10px;max-height:320px;overflow:auto;background:var(--card)}
 .res button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:11px 12px;min-height:44px}
@@ -56,7 +56,7 @@ input[type=text],input[type=search],input[type=number],input[type=date],select,t
 @media(max-width:560px){.row2{grid-template-columns:1fr}}
 .figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px}
 .figs div{background:var(--card);padding:14px}
-.figs b{display:block;font-family:"Space Grotesk";font-size:clamp(22px,4vw,32px);line-height:1.1}
+.figs b{display:block;font-family:Raleway;font-size:clamp(22px,4vw,32px);line-height:1.1}
 .figs .w b{color:var(--warn)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
 .tools input{flex:1 1 220px}
@@ -94,7 +94,7 @@ textarea{min-height:120px}
 .icard{list-style:none;border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--card)}
 .icard.bad{border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
 .ihead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.ihead h4{margin:0;font:600 18px/1.2 "Space Grotesk",Inter,sans-serif}
+.ihead h4{margin:0;font:600 18px/1.2 Raleway,system-ui,sans-serif}
 .igrp{margin-top:10px}
 .igrp b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-bottom:4px}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
@@ -116,7 +116,7 @@ textarea{min-height:120px}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
 @media(max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tile{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:14px;text-align:left;min-height:96px;display:flex;flex-direction:column;justify-content:space-between}
-.tile b{font:600 clamp(26px,5vw,34px)/1.05 "Space Grotesk",Inter,sans-serif}
+.tile b{font:600 clamp(26px,5vw,34px)/1.05 Raleway,system-ui,sans-serif}
 .tile span{color:var(--mute);font-size:13px;font-weight:500}
 .tile.w{border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}.tile.w b{color:var(--warn)}
 .tile:hover{background:var(--mist)}
@@ -124,7 +124,7 @@ textarea{min-height:120px}
 @media(max-width:760px){.panels{grid-template-columns:1fr}}
 .panel{border:1.5px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
 .panel h3{font-size:17px;padding:14px 14px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.panel h3 a{font:500 13px Inter,sans-serif;color:var(--gd)}
+.panel h3 a{font:500 13px Raleway,sans-serif;color:var(--gd)}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 14px;border-top:1px solid var(--line);align-items:center;cursor:pointer}
 .prow:hover{background:var(--mist)}
 .prow small{display:block;color:var(--mute);font-size:13px}
@@ -136,12 +136,71 @@ textarea{min-height:120px}
 .subnav{margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .subnav a{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .subnav a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* The Pool Initiative look (thepoolinitiative.com): navy gradient header, Raleway, brand blue, orange accents */
+body{font-variant-numeric:lining-nums}
+h1,h2,h3,h4{font-weight:700}
+.top{background:linear-gradient(180deg,#415970 0%,#183450 55%,#042342 100%)}
+.top .in{padding-top:16px}
+.brand{display:flex;align-items:center;gap:14px;padding-bottom:14px}
+.brand img{height:52px;width:auto;border-radius:8px;box-shadow:0 1px 0 rgba(255,255,255,.15),0 2px 8px rgba(0,0,0,.25)}
+.top h1{font-size:clamp(22px,4vw,30px);font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.top p{margin:2px 0 0;font-size:14px;opacity:.85}
+nav{gap:2px}
+nav a{border-radius:0;border-top:3px solid transparent;padding:10px 14px 12px;font-weight:500;letter-spacing:.02em;color:#fff}
+nav a:hover{border-top-color:rgba(231,111,41,.5)}
+nav a[aria-current]{background:none;color:#f2843f;border-top-color:var(--o)}
+h2{text-transform:uppercase;letter-spacing:.04em}
+.panel h3,dialog h3{letter-spacing:.01em}
+.go{background:var(--g);border-radius:6px;letter-spacing:.06em;text-transform:uppercase;font-size:16px}
+.go:hover{background:#004f9c}
+.btn{border-radius:6px}
+.btn.p{background:var(--g);color:#fff;border-color:var(--g);letter-spacing:.03em}
+.chip[aria-pressed=true],.subnav a[aria-current]{background:var(--g);color:#fff;border-color:var(--g)}
+.act[aria-pressed=true]{border-color:var(--g)}
+.ok{color:var(--okc)}
+.tag{background:var(--mist);color:var(--gd)}
+.toast{background:#042342;color:#fff}
+.toast button{color:#f2843f}
+.tile b,.figs b{font-weight:700}
+main{padding-top:22px}
+@media(max-width:600px){.brand img{height:42px}.top h1{letter-spacing:.06em}nav a{padding:10px 12px 12px}}
+/* more orange + depth */
+:root{--bg:light-dark(#eef3f8,#03162a);--card:light-dark(#fff,#08223d);--line:light-dark(#d9e3ee,#173a60);--ot:light-dark(#b84d12,#f59a5e);--shc:light-dark(rgba(4,35,66,.10),rgba(0,0,0,.42));--sh:0 1px 2px var(--shc),0 6px 18px var(--shc);--shl:0 2px 4px var(--shc),0 12px 28px var(--shc)}
+.top{border-bottom:3px solid var(--o);box-shadow:0 6px 20px rgba(2,18,36,.35);position:relative;z-index:1}
+.panel,.tile,.icard,.act,.cart,.figs,.kv,.irows,.res{box-shadow:var(--sh)}
+.panel,.tile,.icard,.act{background-image:linear-gradient(180deg,light-dark(rgba(255,255,255,0),rgba(255,255,255,.045)),rgba(255,255,255,0) 60%)}
+.panel{border-top:3px solid var(--o)}
+.panel h3{border-bottom:1px solid var(--line);padding-bottom:12px}
+.tile{position:relative;overflow:hidden;padding-left:18px}
+.tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#f2843f,#bf5115)}
+.tile.w::before{background:var(--warn)}
+.tile,.icard,.act,.prow,.btn,.go,.chip{transition:transform .12s ease,box-shadow .12s ease,background-color .12s ease}
+.tile:hover,.icard:hover{transform:translateY(-2px);box-shadow:var(--shl)}
+.act[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--g),var(--sh)}
+.go,.btn.p{background:linear-gradient(180deg,#e76f29,#bf5115);border:0;color:#fff;font-weight:700;text-shadow:0 1px 1px rgba(0,0,0,.25);box-shadow:0 2px 0 #9a3f0d,0 6px 16px rgba(231,111,41,.35)}
+.go:hover,.btn.p:hover{background:linear-gradient(180deg,#f07a33,#c85a1a);transform:translateY(-1px)}
+.go:active,.btn.p:active{transform:translateY(1px);box-shadow:0 1px 0 #9a3f0d,0 3px 8px rgba(231,111,41,.3)}
+.go:disabled{background:light-dark(#e7a27a,#6b3a1e);box-shadow:none;text-shadow:none;color:#fff;opacity:.75;transform:none}
+.btn{background:var(--card);box-shadow:0 1px 2px var(--shc)}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--sh)}
+.chip{box-shadow:0 1px 2px var(--shc)}
+.chip[aria-pressed=true],.subnav a[aria-current]{box-shadow:0 3px 10px rgba(1,94,184,.35)}
+input[type=text],input[type=password],input[type=search],input[type=number],input[type=date],select,textarea{box-shadow:inset 0 1px 2px var(--shc)}
+input:focus,select:focus,textarea:focus{border-color:var(--o);outline:none;box-shadow:0 0 0 3px rgba(231,111,41,.25)}
+:focus-visible{outline-color:var(--o)}
+.subnav{border-bottom:1px solid var(--line)}
+h2{color:var(--ink)}
+h2::after{content:"";display:block;width:44px;height:3px;background:var(--o);border-radius:2px;margin-top:8px}
+.panel h3 a{color:var(--ot)}
+#lform{background:var(--card);border-top:3px solid var(--o);border-radius:14px;padding:22px 20px 18px;box-shadow:var(--shl);margin:8px auto 0}
+dialog{border-top:3px solid var(--o);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.empty,.cart{background:var(--card)}
 </style>
 </head>
 <body>
 <header class="top"><div class="in">
-<h1>TPI Inventory</h1>
-<p id="who">Log what you grab, use and return.</p>
+<div class="brand"><img src="logo.png" alt="TPI, The Pool Initiative" width="113" height="52"><div><h1>Inventory</h1>
+<p id="who">Log what you grab, use and return.</p></div></div>
 <nav id="nav" hidden>
 <a href="#log">Log items</a><a href="#trucks" id="navTrucks">Trucks</a><a href="#stock">Shop stock</a><a href="#settings">Settings</a>
 </nav>
@@ -190,7 +249,7 @@ textarea{min-height:120px}
 
 <section id="stock-sec" class="sec">
 <div class="tiles" id="sfigs"></div>
-<div class="panel" id="prWrap" hidden style="margin-bottom:22px"><h3><span>Possible parts used <span class="tag r" id="prCount"></span></span><small class="muted" style="font:400 13px Inter">From Skimmer work order notes. Nothing comes off a truck until you confirm.</small></h3><div id="prList"></div></div>
+<div class="panel" id="prWrap" hidden style="margin-bottom:22px"><h3><span>Possible parts used <span class="tag r" id="prCount"></span></span><small class="muted" style="font:400 13px Raleway,sans-serif">From Skimmer work order notes. Nothing comes off a truck until you confirm.</small></h3><div id="prList"></div></div>
 <div class="panels" style="margin-bottom:22px">
 <div class="panel"><h3>Needs reorder <a href="#stock" id="dReAll">Show in list</a></h3><div id="dReorder"></div></div>
 <div class="panel"><h3>Recent activity <a href="#settings/history">Full history</a></h3><div id="dAct"></div></div>
@@ -510,7 +569,7 @@ function renderHistory(){
 /* account: admin assigns trucks */
 function renderAccount(){
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 4 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 5 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
