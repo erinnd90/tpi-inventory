@@ -326,6 +326,12 @@ dialog{border-top:3px solid var(--o);box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .dc-emo{position:absolute;right:14px;bottom:calc(100% - 6px);width:360px;height:420px;max-height:70vh;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shl);z-index:6;overflow:hidden}
 .dc-emo[hidden]{display:none}
 .em-top{padding:10px 10px 6px}
+.dc-quick{position:absolute;right:14px;bottom:calc(100% - 6px);display:flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shl);padding:4px 6px;z-index:6}
+.dc-quick[hidden]{display:none}
+.dc-quick button{-webkit-tap-highlight-color:transparent;border:0;background:none;font-size:26px;width:44px;height:44px;border-radius:50%;line-height:1;padding:0}
+.dc-quick button:hover{background:var(--mist)}
+.dc-more-e{font:700 13px Raleway,sans-serif!important;color:var(--gd)!important;width:auto!important;padding:0 10px!important;border-radius:999px!important}
+@media(max-width:819px){.dc-quick{left:8px;right:8px;justify-content:space-between}}
 .em-top input{min-height:40px;padding:8px 12px;font-size:15px}
 .em-tabs{display:flex;gap:2px;padding:0 6px 6px;border-bottom:1px solid var(--line);overflow-x:auto}
 .em-tabs button{flex:none;border:0;background:none;width:36px;height:36px;border-radius:8px;font-size:19px;opacity:.6}
@@ -333,7 +339,7 @@ dialog{border-top:3px solid var(--o);box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .em-grid{flex:1;overflow-y:auto;padding:0 6px 10px;overscroll-behavior:contain}
 .em-grid h5{margin:0;padding:10px 6px 4px;font:700 12px Raleway,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);position:sticky;top:0;background:var(--card);z-index:1}
 .em-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
-.em-g button{border:0;background:none;font-size:26px;line-height:1;height:44px;border-radius:8px;padding:0}
+.em-g button{-webkit-tap-highlight-color:transparent;border:0;background:none;font-size:26px;line-height:1;height:44px;border-radius:8px;padding:0}
 .em-g button:hover,.em-g button:focus-visible{background:var(--mist)}
 .em-foot{display:flex;align-items:center;gap:8px;padding:6px 12px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);min-height:40px}
 .em-foot b{font-size:24px}
@@ -555,6 +561,7 @@ dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bac
 <div class="dc-box" id="dcBox"><label class="dc-plus" title="Add photos, videos or files" aria-label="Add photos, videos or files">+<input type="file" id="dcFile" multiple hidden></label><textarea id="dcText" rows="1" placeholder="Message" aria-label="Message" enterkeyhint="send"></textarea><button type="button" class="dc-emb" id="dcEmb" aria-label="Emoji" aria-expanded="false" title="Emoji">😊</button><button type="button" class="dc-send" id="dcSend" aria-label="Send" disabled>➤</button></div>
 <div class="dc-ro" id="dcRO" hidden></div>
 <div class="dc-pop" id="dcPop" hidden></div>
+<div class="dc-quick" id="dcQuick" hidden></div>
 <div class="dc-emo" id="dcEmo" hidden role="dialog" aria-label="Emoji"><div class="em-top"><input type="search" id="emQ" placeholder="Search emoji" autocomplete="off" aria-label="Search emoji"></div><div class="em-tabs" id="emTabs"></div><div class="em-grid" id="emGrid"></div><div class="em-foot" id="emFoot"></div></div>
 </div>
 </div>
@@ -807,7 +814,7 @@ function renderHistory(){
 function renderAccount(){
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
  renderAlerts();
- $('#ver').textContent='Page version 13 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 14 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -1085,6 +1092,9 @@ $('#alSave').addEventListener('click',async()=>{const b=$('#alSave');b.disabled=
 /* ---------------- team messaging (Discord style) ---------------- */
 const CH={reads:{},ver:'',open:'',want:'',data:null,info:null,people:[],msgs:[],more:false,loadedFor:'',pend:[],timer:0,busy:false,again:0,reply:null,edit:null,files:[],src:{},media:{},local:{},sel:null,stick:true,keep:0,last:'',err:''};
 const EMO=['👍','❤️','😂','😮','😢','🙏','✅','🔥','👀','🎉','💯','🙌','👏','🤔','😎','💪','⚠️','🏊'];
+const emCount=()=>{try{return JSON.parse(ls.get('emoCount')||'{}')}catch(e){return {}}};
+function useEmo(e){const c=emCount();c[e]=(c[e]||0)+1;ls.set('emoCount',JSON.stringify(c))}
+function topEmo(n){const c=emCount(),used=Object.keys(c).sort((a,b)=>c[b]-c[a]);return [...new Set(used.concat(EMO))].slice(0,n)}
 const narrow=()=>matchMedia('(max-width:819px)').matches;
 const coarse=()=>matchMedia('(pointer:coarse)').matches;
 const AVC=['#015eb8','#e76f29','#0f7a43','#7b4bc4','#c2185b','#00838f','#a86b00','#415970'];
@@ -1222,7 +1232,7 @@ function msgHtml(m,cont){
  const at=m.att||[],att=at.length?`<div class="dc-att n${Math.min(at.length,4)}">${at.map((a,i)=>attHtml(a,i,at.length===1)).join('')}</div>`:'';
  const rk=Object.keys(m.react||{});
  const reacts=rk.length?`<div class="dc-reacts">${rk.map(e=>{const ns=m.react[e];return `<button type="button" class="dc-r${ns.some(isMe)?' me':''}" data-react="${esc(e)}" title="${esc(ns.join(', '))}">${esc(e)}<b>${ns.length}</b></button>`}).join('')}</div>`:'';
- const tools=m.pending?'':`<div class="dc-tools">${EMO.slice(0,3).map(e=>`<button type="button" data-react="${e}" aria-label="React ${e}">${e}</button>`).join('')}<button type="button" data-act="emoji" title="More reactions" aria-label="More reactions">😀</button><button type="button" data-act="reply" title="Reply" aria-label="Reply">↩</button>${mine&&m.text?'<button type="button" data-act="edit" title="Edit" aria-label="Edit">✎</button>':''}${mine||isAdm()?'<button type="button" data-act="del" title="Delete" aria-label="Delete">🗑</button>':''}</div>`;
+ const tools=m.pending?'':`<div class="dc-tools">${topEmo(coarse()?5:6).map(e=>`<button type="button" data-react="${e}" aria-label="React ${e}">${e}</button>`).join('')}<button type="button" data-act="emoji" class="dc-more-e" title="More reactions" aria-label="More reactions">More</button><button type="button" data-act="reply" title="Reply" aria-label="Reply">↩</button>${mine&&m.text?'<button type="button" data-act="edit" title="Edit" aria-label="Edit">✎</button>':''}${mine||isAdm()?'<button type="button" data-act="del" title="Delete" aria-label="Delete">🗑</button>':''}</div>`;
  const pend=m.pending?`<div class="dc-pend${m.failed?' bad':''}">${m.failed?`Not sent: ${esc(m.failed)} <button type="button" data-act="retry">Retry</button><button type="button" data-act="drop">Remove</button>`:esc(m.progress||'Sending…')}</div>`:'';
  const head=cont?'':`<div class="dc-meta"><b style="color:color-mix(in srgb,${avc(m.from)} 78%,var(--ink))">${esc(m.from)}</b>${role}<time>${esc(stamp(m.ts))}</time></div>`;
  return `<div class="dc-m${cont?' cont':''}${!mine&&mentionsMe(m.text)?' ment':''}${m.pending?' pending':''}${CH.sel===key?' sel':''}" data-id="${esc(key)}">${rep}${cont?`<time class="dc-gut">${esc(tm(m.ts))}</time>`:av(m.from)}<div class="dc-b">${head}${text}${att}${reacts}${pend}</div>${tools}</div>`;
@@ -1310,7 +1320,7 @@ async function uploadOne(f,prog){
  if(f.local)CH.local[done.id]=f.local;
  return {f:done.id,kind:f.kind,name:f.name,mime:f.mime,size:blob.size,w:f.w||0,h:f.h||0,thumb};
 }
-function chatSendNow(){
+function chatSendNow(){$('#dcQuick').hidden=true;
  const ta=$('#dcText'),text=ta.value.replace(/\s+$/,'');
  if(CH.edit){const id=CH.edit,m=CH.msgs.find(x=>x.id===id);CH.edit=null;ta.value='';fitTa();drawCompose();
   if(m&&text&&text!==m.text){m.text=text;m.edited=Date.now();CH.last='';drawMain();call('chatEdit',token,id,text).then(()=>chatTick(true)).catch(e=>{toast(e.message);chatTick(true)})}return}
@@ -1341,7 +1351,7 @@ async function sendPending(p){
 /* message actions */
 async function react(id,e){
  const m=CH.msgs.find(x=>x.id===id);if(!m)return;
- const list=(m.react[e]||[]).slice(),i=list.findIndex(isMe);if(i>=0)list.splice(i,1);else list.push(D.me.name);
+ const list=(m.react[e]||[]).slice(),i=list.findIndex(isMe);if(i>=0)list.splice(i,1);else{list.push(D.me.name);useEmo(e)}
  if(list.length)m.react[e]=list;else delete m.react[e];
  CH.sel=null;drawMain();
  try{await call('chatReact',token,id,e)}catch(err){toast(err.message)}chatTick(true);
@@ -1368,7 +1378,7 @@ $('#lbx').addEventListener('click',e=>{if(e.target.id==='lbIn'||e.target.id==='l
 
 // press and hold any message (photos and videos too) to show the reaction bar
 let lp=null,lpSkip=false;
-function selMsg(row){const id=row.dataset.id,m=findMsg(id);if(!m||m.pending)return;CH.sel=CH.sel===id?null:id;for(const r of document.querySelectorAll('.dc-m.sel'))r.classList.remove('sel');if(CH.sel)row.classList.add('sel')}
+function selMsg(row){const id=row.dataset.id,m=findMsg(id);if(!m||m.pending)return;CH.sel=CH.sel===id?null:id;for(const r of document.querySelectorAll('.dc-m.sel'))r.classList.remove('sel');if(CH.sel){row.classList.add('sel');const t=row.querySelector('.dc-tools');if(t)setTimeout(()=>t.scrollIntoView({block:'nearest',behavior:'smooth'}),30)}}
 $('#dcMsgs').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const row=e.target.closest('.dc-m');if(!row||e.target.closest('.dc-tools,.dc-r'))return;
  const x=e.clientX,y=e.clientY;clearTimeout(lp&&lp.t);lp={x,y,t:setTimeout(()=>{lp=null;lpSkip=true;selMsg(row);if(navigator.vibrate)try{navigator.vibrate(15)}catch(err){}},450)}});
 $('#dcMsgs').addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10){clearTimeout(lp.t);lp=null}});
@@ -1415,8 +1425,8 @@ async function openEmo(forId){const em=$('#dcEmo');
  drawEmo();try{await loadEmoji();drawEmo()}catch(e){$('#emGrid').innerHTML='<div class="em-none">'+esc(e.message)+'</div>'}
  if(!coarse())$('#emQ').focus();
 }
-function closeEmo(){$('#dcEmo').hidden=true;$('#dcEmb').setAttribute('aria-expanded','false')}
-function pickEmo(e){const r=emRecent().filter(x=>x!==e);r.unshift(e);ls.set('emoRecent',JSON.stringify(r.slice(0,24)));
+function closeEmo(){$('#dcEmo').hidden=true;if($('#dcQuick').hidden)$('#dcEmb').setAttribute('aria-expanded','false')}
+function pickEmo(e){if(!emFor)useEmo(e);const r=emRecent().filter(x=>x!==e);r.unshift(e);ls.set('emoRecent',JSON.stringify(r.slice(0,24)));
  if(emFor){closeEmo();react(emFor,e);return}
  const t=$('#dcText'),a=t.selectionStart??t.value.length,b=t.selectionEnd??a;t.value=t.value.slice(0,a)+e+t.value.slice(b);const c=a+e.length;
  t.setSelectionRange(c,c);fitTa();updSend();if(!CH.edit)ls.set('draft:'+CH.open,t.value||null);if(!coarse())t.focus();
@@ -1429,8 +1439,14 @@ $('#dcEmo').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if
 $('#dcEmo').addEventListener('mouseover',e=>{const b=e.target.closest('[data-e]');if(b&&emFor)$('#emFoot').innerHTML=`<b>${b.dataset.e}</b><span>${esc(b.title)}</span>`});
 $('#emQ').addEventListener('input',drawEmo);
 $('#emQ').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeEmo();$('#dcText').focus()}if(e.key==='Enter'){e.preventDefault();const b=$('#emGrid [data-e]');if(b)pickEmo(b.dataset.e)}});
-$('#dcEmb').addEventListener('click',()=>openEmo(''));
-document.addEventListener('click',e=>{if(!e.target.closest('#dcEmo,[data-act=emoji],#dcEmb'))closeEmo();if(!e.target.closest('#dcPop,#dcText'))$('#dcPop').hidden=true});
+function openQuick(){const q=$('#dcQuick');if(!q.hidden){q.hidden=true;$('#dcEmb').setAttribute('aria-expanded','false');return}
+ closeEmo();q.innerHTML=topEmo(coarse()?6:8).map(e=>`<button type="button" data-q="${e}" aria-label="${e}">${e}</button>`).join('')+'<button type="button" class="dc-more-e" data-q="more">More</button>';
+ q.hidden=false;$('#dcEmb').setAttribute('aria-expanded','true')}
+$('#dcEmb').addEventListener('click',openQuick);
+$('#dcQuick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;
+ if(b.dataset.q==='more'){$('#dcQuick').hidden=true;openEmo('');return}
+ emFor='';pickEmo(b.dataset.q)});
+document.addEventListener('click',e=>{if(!e.target.closest('#dcEmo,[data-act=emoji],#dcEmb,#dcQuick'))closeEmo();if(!e.target.closest('#dcQuick,#dcEmb,#dcText,#dcSend')){$('#dcQuick').hidden=true}if(!e.target.closest('#dcPop,#dcText'))$('#dcPop').hidden=true});
 $('#dcMsgs').addEventListener('scroll',()=>{const b=$('#dcMsgs');CH.stick=b.scrollHeight-b.scrollTop-b.clientHeight<90});
 async function loadOlder(){const first=CH.msgs[0];if(!first)return;const box=$('#dcMsgs'),b=$('#dcOlder');b.disabled=true;b.textContent='Loading…';
  try{const ch=CH.open,r=await call('chatOlder',token,ch,first.ts);if(ch!==CH.open)return;CH.keep=box.scrollHeight-box.scrollTop;CH.msgs=r.msgs.concat(CH.msgs);CH.more=r.more;CH.stick=false;drawMain()}catch(e){b.disabled=false;b.textContent='Load older messages';toast(e.message)}}
