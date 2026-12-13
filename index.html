@@ -336,6 +336,9 @@ dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bac
 #lbx iframe{width:min(1100px,100%);height:100%;border:0;background:#000}
 #chdlg .rad{display:flex;flex-direction:column;gap:6px}
 #chdlg .rad label{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.dc-seen{display:flex;justify-content:flex-end;align-items:center;gap:3px;padding:2px 16px 0;font-size:11.5px;color:var(--mute)}
+.dc-seen .av{width:18px;height:18px;font-size:8px}
+.dc-seen span{margin-left:5px}
 @media(max-width:819px){
  body.chatting .brand{display:none}
  body.chatting .top .in{padding-top:4px}
@@ -787,7 +790,7 @@ function renderHistory(){
 function renderAccount(){
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
  renderAlerts();
- $('#ver').textContent='Page version 10 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 11 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -1063,7 +1066,7 @@ $('#alSave').addEventListener('click',async()=>{const b=$('#alSave');b.disabled=
  catch(err){$('#alErr').textContent='Not saved: '+((err&&err.message)||err);$('#alErr').hidden=false}b.disabled=false;b.textContent='Save setup'});
 
 /* ---------------- team messaging (Discord style) ---------------- */
-const CH={ver:'',open:'',want:'',data:null,info:null,people:[],msgs:[],more:false,loadedFor:'',pend:[],timer:0,busy:false,again:0,reply:null,edit:null,files:[],src:{},media:{},local:{},sel:null,stick:true,keep:0,last:'',err:''};
+const CH={reads:{},ver:'',open:'',want:'',data:null,info:null,people:[],msgs:[],more:false,loadedFor:'',pend:[],timer:0,busy:false,again:0,reply:null,edit:null,files:[],src:{},media:{},local:{},sel:null,stick:true,keep:0,last:'',err:''};
 const EMO=['👍','❤️','😂','😮','😢','🙏','✅','🔥','👀','🎉','💯','🙌','👏','🤔','😎','💪','⚠️','🏊'];
 const narrow=()=>matchMedia('(max-width:819px)').matches;
 const coarse=()=>matchMedia('(pointer:coarse)').matches;
@@ -1109,7 +1112,7 @@ function chatApply(r,open){
  if(r.same){drawSide();drawHead();return}
  CH.ver=r.ver;CH.data=r;
  if(open&&open===CH.open){
-  CH.info=r.open||{missing:true};
+  CH.info=r.open||{missing:true};CH.reads=r.reads||{};
   const first=r.msgs[0];
   let older=CH.loadedFor===CH.open&&first?CH.msgs.filter(m=>m.ts<first.ts):[];
   if(!older.length)CH.more=r.more;
@@ -1170,14 +1173,20 @@ function drawMain(){
   :o.dm?`<div class="dc-start">${av(o.name)}<h3>${esc(o.name)}</h3><p>This is the start of your direct messages with <b>${esc(o.name)}</b>. Only the two of you can see them.</p></div>`
   :`<div class="dc-start"><div class="big">#</div><h3>Welcome to #${esc(o.name)}!</h3><p>${esc(o.desc||'This is the start of the #'+o.name+' channel.')}${o.post==='admins'?' Only admins can post here.':''}</p></div>`;
  let prev=null,pd='';
+ // read receipts: each person's marker sits under the newest message they've read (not their own)
+ const seen={},real=all.filter(m=>!m.pending);
+ for(const [n,t] of Object.entries(CH.reads||{})){if(isMe(n))continue;let at=null;for(const m of real)if(m.ts<=t)at=m;
+  if(at&&at.from!==n&&!(o.dm&&!isMe(at.from)))(seen[at.id]=seen[at.id]||[]).push(n)}
  for(const m of all){const day=new Date(m.ts).toDateString();
   if(day!==pd){h+=`<div class="dc-day"><span>${esc(dayLabel(m.ts))}</span></div>`;prev=null;pd=day}
-  h+=msgHtml(m,!!(prev&&prev.from===m.from&&m.ts-prev.ts<7*6e4&&!m.reply));prev=m}
+  h+=msgHtml(m,!!(prev&&prev.from===m.from&&m.ts-prev.ts<7*6e4&&!m.reply))+(seen[m.id]?seenHtml(seen[m.id],o):'');prev=m}
  if(h===CH.last&&!CH.keep)return;
  const stick=CH.stick;CH.last=h;box.innerHTML=h;hydrate(box);
  if(CH.keep){box.scrollTop=box.scrollHeight-CH.keep;CH.keep=0}else if(stick)toBottom();
  drawCompose();
 }
+function seenHtml(ns,o){const names=ns.sort();
+ return `<div class="dc-seen" title="Seen by ${esc(names.join(', '))}">${names.slice(0,6).map(n=>av(n)).join('')}<span>${o.dm?'Seen':'Seen by '+esc(names.length>3?names.slice(0,3).join(', ')+' +'+(names.length-3):names.join(', '))}</span></div>`}
 const toBottom=()=>{const b=$('#dcMsgs');b.scrollTop=b.scrollHeight;CH.stick=true};
 function fmtText(t){
  let h=esc(t);
