@@ -248,6 +248,12 @@ textarea{min-height:120px}
 <p class="muted" id="ver" style="margin-top:24px"></p>
 </section>
 <section id="setTrucks-sec" class="sec">
+<div style="max-width:520px;margin-bottom:28px">
+<h3>Trucks</h3>
+<p class="muted">Removing a truck returns whatever is still on it to shop stock and unassigns its tech. Past history keeps the truck's name.</p>
+<div id="truckAdmin"></div>
+<form id="addTruck" style="display:flex;gap:8px;margin-top:12px"><input id="atName" placeholder="New truck name" maxlength="30" required autocomplete="off"><button class="btn p">Add truck</button></form>
+</div>
 <div id="teamWrap" style="max-width:520px">
 <h3>Truck assignments</h3>
 <p class="muted">Techs log everything to the truck you pick here. They can't choose a different truck.</p>
@@ -353,7 +359,7 @@ const ROUTES={'log':{top:'log',sec:'log'},'trucks':{top:'trucks',sec:'dash',admi
 const isAdm=()=>D&&D.me.role==='admin';
 const canSee=v=>D&&ROUTES[v]&&(isAdm()||!ROUTES[v].admin);
 const SUBS=()=>({trucks:isAdm()?[['trucks','Overview'],['trucks/inventory','Inventory'],['trucks/inspections','Inspections']]:[['trucks/inventory','Inventory'],['trucks/inspections','Inspection']],
- settings:isAdm()?[['settings','My account'],['settings/trucks','Truck assignments'],['settings/techs','Techs & accounts'],['settings/history','History']]:[]});
+ settings:isAdm()?[['settings','My account'],['settings/trucks','Trucks'],['settings/techs','Techs & accounts'],['settings/history','History']]:[]});
 function show(v){const r=ROUTES[v]||{};
  for(const n of ['login',...SECS])document.getElementById(n+'-sec').classList.toggle('on',v==='login'?n==='login':n===r.sec);
  for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+r.top);
@@ -364,7 +370,7 @@ function route(){if(!D){show('login');return}let v=location.hash.slice(1);
  const legacy={dash:'trucks',inspect:'trucks/inspections',history:'settings/history',account:'settings'};if(legacy[v])v=legacy[v];
  if(!canSee(v))v=isAdm()?'trucks':'log';show(v);render(ROUTES[v].sec)}
 addEventListener('hashchange',route);
-function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account'||sec==='setTrucks')renderAccount();else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='dash')renderDash()}
+function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='dash')renderDash()}
 
 /* login */
 $('#lform').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lgo');b.disabled=true;b.textContent='Signing in…';
@@ -531,6 +537,18 @@ $('#people').addEventListener('click',async e=>{const b=e.target.closest('[data-
  else if(b.dataset.act==='active'){const on=u.active!==false;if(on&&!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to turn off';return}savePerson({name:u.name,role:u.role,active:!on},on?`${u.name} can no longer sign in`:`${u.name} can sign in again`)}});
 $('#addForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#apName').value.trim();
  savePerson({isNew:true,name:n,password:$('#apPw').value,role:$('#apRole').value,truck:$('#apTruck').value},`Added ${n}`).then(()=>{if(!$('#status').classList.contains('bad')){$('#apName').value='';$('#apPw').value=''}})});
+
+function renderTruckAdmin(){
+ const cnt=t=>{const s=(D.truck||{})[t];return s?Object.values(s).filter(q=>q>1e-9).length:0};
+ const who=t=>(D.team||[]).filter(u=>u.truck===t).map(u=>u.name).join(', ');
+ $('#truckAdmin').innerHTML=D.trucks.map(t=>{const n=cnt(t),w=who(t);return `<div class="ci" data-truck="${esc(t)}"><div>${esc(t)}<br><small class="muted">${w?esc(w):'No one assigned'}${n?` · ${n} item${n>1?'s':''} on board`:''}</small></div><button type="button" class="btn" data-act="rmTruck" style="color:var(--warn)">Remove</button></div>`}).join('')||'<div class="empty">No trucks yet. Add one below.</div>';
+}
+const truckErr=err=>fail(/Unknown request/.test(err.message)?new Error('Adding and removing trucks needs the new server code. Paste Code.gs and deploy a New version.'):err);
+$('#truckAdmin').addEventListener('click',async e=>{const b=e.target.closest('[data-act=rmTruck]'),c=e.target.closest('[data-truck]');if(!b||!c)return;const t=c.dataset.truck;
+ if(!b.dataset.arm){b.dataset.arm=1;b.textContent=`Tap again to remove ${t}`;return}
+ b.disabled=true;try{const r=await call('deleteTruck',token,t);toast(`${t} removed`+(r&&r.returned?` · ${r.returned} item${r.returned>1?'s':''} back to shop`:''));await load(true)}catch(err){b.disabled=false;truckErr(err)}});
+$('#addTruck').addEventListener('submit',async e=>{e.preventDefault();const n=$('#atName').value.trim();if(!n)return;
+ try{await call('addTruck',token,n);toast(`Added ${n}`);$('#atName').value='';await load(true)}catch(err){truckErr(err)}});
 
 $('#team').addEventListener('change',async e=>{const s=e.target.closest('[data-who]');if(!s)return;s.disabled=true;
  try{await call('assignTruck',token,s.dataset.who,s.value);toast(`${s.dataset.who}: ${s.value||'no truck'}`);await load(true)}catch(err){fail(err);s.disabled=false}});
