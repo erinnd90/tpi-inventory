@@ -230,7 +230,7 @@ textarea{min-height:120px}
 <label class="l" for="istat">Status</label><select id="istat"></select>
 <label class="l" for="inote">Office notes (what was done, who's fixing it)</label><textarea id="inote" style="min-height:80px"></textarea>
 </div>
-<div class="drow"><button class="btn" value="cancel">Close</button><button class="btn p" value="save" id="isave" hidden>Save</button></div>
+<div class="drow"><button type="button" class="btn" id="idel" hidden style="margin-right:auto;color:var(--warn)">Delete</button><button class="btn" value="cancel">Close</button><button class="btn p" value="save" id="isave" hidden>Save</button></div>
 </form></dialog>
 
 <dialog id="adlg"><form method="dialog">
@@ -498,10 +498,15 @@ function openInsp(id){
  ${!adm&&x.adminNotes?`<label class="l">Office notes</label><div>${esc(x.adminNotes)}</div>`:''}`;
  $('#iadmin').hidden=!adm;$('#isave').hidden=!adm;
  if(adm){$('#istat').innerHTML=I.statuses.map(st=>`<option${st===x.status?' selected':''}>${st}</option>`).join('');$('#inote').value=x.adminNotes||''}
+ const del=$('#idel');del.hidden=!(adm||(x.tech===D.me.name&&Date.now()-(x.ts||0)<864e5));del.textContent='Delete';del.dataset.arm='';
  const dl=$('#idlg');dl.showModal();dl.scrollTop=0;$('#ibody h3').setAttribute('tabindex','-1');$('#ibody h3').focus();
 }
 $('#iList').addEventListener('click',e=>{const c=e.target.closest('[data-iopen]');if(c)openInsp(c.dataset.iopen)});
 $('#iList').addEventListener('keydown',e=>{const c=e.target.closest('[data-iopen]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openInsp(c.dataset.iopen)}});
+$('#idel').addEventListener('click',async()=>{const b=$('#idel');if(!curI)return;
+ if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Tap again to delete';return}
+ b.disabled=true;try{await call('deleteInspection',token,curI.id);$('#idlg').close();toast('Inspection deleted');I=await call('getInspections',token);renderInsp()}
+ catch(err){$('#idlg').close();fail(/Unknown request/.test(err.message)?new Error('Deleting needs the new server code. Paste Code.gs and deploy a New version.'):err)}b.disabled=false});
 $('#idlg').addEventListener('close',async()=>{if($('#idlg').returnValue!=='save'||!curI)return;
  try{await call('setInspectionStatus',token,curI.id,$('#istat').value,$('#inote').value);toast('Saved: '+$('#istat').value);I=await call('getInspections',token);renderInsp()}catch(err){fail(err)}});
 const statusTag=st=>!st?'':st==='OK'||st==='Resolved'?`<span class="tag">${esc(st)}</span>`:`<span class="tag r">${esc(st)}</span>`;
