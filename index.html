@@ -128,6 +128,9 @@ textarea{min-height:120px}
 .prow:hover{background:var(--mist)}
 .prow small{display:block;color:var(--mute);font-size:13px}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.subnav{margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.subnav a{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.subnav a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 </head>
 <body>
@@ -135,10 +138,11 @@ textarea{min-height:120px}
 <h1>TPI Inventory</h1>
 <p id="who">Log what you grab, use and return.</p>
 <nav id="nav" hidden>
-<a href="#dash">Dashboard</a><a href="#log">Log items</a><a href="#trucks">Trucks</a><a href="#stock">Shop stock</a><a href="#history">History</a><a href="#inspect">Inspection</a><a href="#account">Account</a>
+<a href="#log">Log items</a><a href="#trucks" id="navTrucks">Trucks</a><a href="#stock">Shop stock</a><a href="#settings">Settings</a>
 </nav>
 </div></header>
 <main>
+<div class="seg subnav" id="subnav" hidden></div>
 <div id="status" class="status" role="status"></div>
 
 <section id="login-sec" class="sec">
@@ -154,10 +158,8 @@ textarea{min-height:120px}
 <section id="dash-sec" class="sec">
 <div class="tiles" id="dTiles"></div>
 <div class="panels">
-<div class="panel"><h3>Trucks <a href="#trucks">Open trucks</a></h3><div id="dTrucks"></div></div>
-<div class="panel"><h3>Needs reorder <a href="#stock" id="dReAll">See all</a></h3><div id="dReorder"></div></div>
-<div class="panel"><h3>Inspections to review <a href="#inspect">Open inspections</a></h3><div id="dInsp"></div></div>
-<div class="panel"><h3>Recent activity <a href="#history">Full history</a></h3><div id="dAct"></div></div>
+<div class="panel"><h3>Trucks <a href="#trucks/inventory">Truck inventory</a></h3><div id="dTrucks"></div></div>
+<div class="panel"><h3>Inspections to review <a href="#trucks/inspections">All inspections</a></h3><div id="dInsp"></div></div>
 </div>
 </section>
 
@@ -182,7 +184,12 @@ textarea{min-height:120px}
 </section>
 
 <section id="stock-sec" class="sec">
-<div class="figs" id="sfigs"></div>
+<div class="tiles" id="sfigs"></div>
+<div class="panels" style="margin-bottom:22px">
+<div class="panel"><h3>Needs reorder <a href="#stock" id="dReAll">Show in list</a></h3><div id="dReorder"></div></div>
+<div class="panel"><h3>Recent activity <a href="#settings/history">Full history</a></h3><div id="dAct"></div></div>
+</div>
+<h3 style="margin-bottom:10px">All products</h3>
 <div class="tools">
 <input type="search" id="sq" placeholder="Search products or part #">
 </div>
@@ -226,18 +233,37 @@ textarea{min-height:120px}
 
 <section id="account-sec" class="sec">
 <h2 style="font-size:26px" id="accName">Account</h2>
+<p class="muted" id="accInfo"></p>
 <form id="pwform" style="max-width:380px">
 <label class="l" for="opw">Current password</label><input id="opw" type="password" autocomplete="current-password" required>
 <label class="l" for="npw">New password</label><input id="npw" type="password" autocomplete="new-password" minlength="4" required>
 <button class="btn p" style="margin-top:16px">Change password</button>
 </form>
-<div id="teamWrap" hidden style="max-width:480px;margin-top:32px">
+<button class="btn" id="signout" style="margin-top:32px">Sign out</button>
+<p class="muted" id="ver" style="margin-top:24px"></p>
+</section>
+<section id="setTrucks-sec" class="sec">
+<div id="teamWrap" style="max-width:520px">
 <h3>Truck assignments</h3>
 <p class="muted">Techs log everything to the truck you pick here. They can't choose a different truck.</p>
 <div id="team"></div>
 </div>
-<button class="btn" id="signout" style="margin-top:32px">Sign out</button>
-<p class="muted" id="ver" style="margin-top:24px"></p>
+</section>
+
+<section id="setTechs-sec" class="sec">
+<div style="max-width:640px">
+<h3>People and accounts</h3>
+<p class="muted">Add techs, reset passwords, change who's an admin, or turn off someone's access. Turned-off accounts can't sign in, but their history stays.</p>
+<div id="people"></div>
+<h3 style="margin-top:28px">Add a person</h3>
+<form id="addForm">
+<div class="row2"><div><label class="l" for="apName">Name (what they type to sign in)</label><input id="apName" type="text" required maxlength="40"></div>
+<div><label class="l" for="apPw">Starting password</label><input id="apPw" type="text" required minlength="4" autocomplete="off"></div></div>
+<div class="row2"><div><label class="l" for="apRole">Role</label><select id="apRole"><option value="tech">Tech</option><option value="admin">Admin</option></select></div>
+<div><label class="l" for="apTruck">Truck</label><select id="apTruck"></select></div></div>
+<button class="btn p" style="margin-top:16px">Add person</button>
+</form>
+</div>
 </section>
 </main>
 
@@ -299,7 +325,8 @@ async function load(quiet){
  if(!quiet)status('Loading…');
  try{D=await call('getState',token);P={};for(const p of D.products)P[p.id]=p;
   $('#nav').hidden=false;$('#who').textContent='Signed in as '+D.me.name;$('#accName').textContent=D.me.name;$('#adminHint').hidden=D.me.role!=='admin';
-  for(const a of document.querySelectorAll('#nav a'))a.hidden=!canSee(a.getAttribute('href').slice(1));
+  for(const a of document.querySelectorAll('#nav a'))a.hidden=!canSee(a.getAttribute('href').slice(1))&&a.id!=='navTrucks';
+  $('#navTrucks').textContent=isAdm()?'Trucks':'My truck';
   status('');route()}catch(e){fail(e)}
 }
 // Quantity steps: liquid chlorine and acid in quarter cases (0.25 = 1 gal); spin disks whole boxes only.
@@ -314,12 +341,25 @@ const bagsTxt=(id,u)=>isBag(id)?` (${fmt(u*10)} bags)`:'';
 const galNote=(id,q)=>QUARTER.test(((P[id]&&P[id].name)||'').trim())?` · ${fmt(q*4)} gal`:'';
 const pname=id=>(P[id]&&P[id].name)||'Removed item';
 
-const VIEWS=['dash','log','trucks','stock','history','inspect','account'];
-const canSee=v=>D&&(D.me.role==='admin'||!['stock','history','dash'].includes(v)); // techs: no shop stock or history
-function show(v){for(const n of ['login',...VIEWS])document.getElementById(n+'-sec').classList.toggle('on',n===v);for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)}
-function route(){if(!D){show('login');return}let v=location.hash.slice(1);if(!VIEWS.includes(v)||!canSee(v))v=D.me.role==='admin'?'dash':'log';show(v);render(v)}
+const SECS=['dash','log','trucks','stock','history','inspect','account','setTrucks','setTechs'];
+// hash route -> section; "admin" routes are hidden from techs
+const ROUTES={'log':{top:'log',sec:'log'},'trucks':{top:'trucks',sec:'dash',admin:1},'trucks/inventory':{top:'trucks',sec:'trucks'},'trucks/inspections':{top:'trucks',sec:'inspect'},
+ 'stock':{top:'stock',sec:'stock',admin:1},'settings':{top:'settings',sec:'account'},'settings/trucks':{top:'settings',sec:'setTrucks',admin:1},'settings/techs':{top:'settings',sec:'setTechs',admin:1},'settings/history':{top:'settings',sec:'history',admin:1}};
+const isAdm=()=>D&&D.me.role==='admin';
+const canSee=v=>D&&ROUTES[v]&&(isAdm()||!ROUTES[v].admin);
+const SUBS=()=>({trucks:isAdm()?[['trucks','Overview'],['trucks/inventory','Inventory'],['trucks/inspections','Inspections']]:[['trucks/inventory','Inventory'],['trucks/inspections','Inspection']],
+ settings:isAdm()?[['settings','My account'],['settings/trucks','Truck assignments'],['settings/techs','Techs & accounts'],['settings/history','History']]:[]});
+function show(v){const r=ROUTES[v]||{};
+ for(const n of ['login',...SECS])document.getElementById(n+'-sec').classList.toggle('on',v==='login'?n==='login':n===r.sec);
+ for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+r.top);
+ const subs=(D&&SUBS()[r.top])||[],sn=$('#subnav');sn.hidden=subs.length<2;
+ sn.innerHTML=subs.map(([h,l])=>`<a class="chip" href="#${h}"${h===v?' aria-current="page"':''}>${esc(l)}</a>`).join('');}
+function route(){if(!D){show('login');return}let v=location.hash.slice(1);
+ if(v==='trucks'&&!isAdm())v='trucks/inventory';
+ const legacy={dash:'trucks',inspect:'trucks/inspections',history:'settings/history',account:'settings'};if(legacy[v])v=legacy[v];
+ if(!canSee(v))v=isAdm()?'trucks':'log';show(v);render(ROUTES[v].sec)}
 addEventListener('hashchange',route);
-function render(v){v=v||location.hash.slice(1)||'log';if(v==='trucks')renderTrucks();else if(v==='stock')renderStock();else if(v==='history')renderHistory();else if(v==='log')renderLog();else if(v==='account')renderAccount();else if(v==='inspect')loadInsp();else if(v==='dash')renderDash()}
+function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account'||sec==='setTrucks')renderAccount();else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='dash')renderDash()}
 
 /* login */
 $('#lform').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lgo');b.disabled=true;b.textContent='Signing in…';
@@ -421,10 +461,12 @@ function renderStock(){
  const types=[...new Set(D.products.map(p=>p.type).filter(Boolean))].sort();
  if(S.stype&&!types.includes(S.stype))S.stype='';
  const sel={value:S.stype||''};
+ drawDash();
  const onT={};for(const t in D.truck)for(const p in D.truck[t])onT[p]=(onT[p]||0)+Math.max(0,D.truck[t][p]);
  const all=D.products.map(p=>{const s=D.shop[p.id]||0;return {p,s,t:onT[p.id]||0,re:s<=p.min}});
  const val=all.reduce((a,r)=>a+Math.max(0,r.s+r.t)*r.p.cost,0),nre=all.filter(r=>r.re).length;
- $('#sfigs').innerHTML=`<div><b>${all.length}</b><span class="muted">Products</span></div><div class="${nre?'w':''}"><b>${nre}</b><span class="muted">Need reorder</span></div><div><b>${money(val)}</b><span class="muted">Shop + trucks at cost</span></div>`;
+ const shopV=all.reduce((a,r)=>a+Math.max(0,r.s)*r.p.cost,0);
+ $('#sfigs').innerHTML=`<button class="tile${nre?' w':''}" data-sre="1"><b>${nre}</b><span>Need reorder${S.sre?' · showing only these':''}</span></button><div class="tile"><b>${all.length}</b><span>Products</span></div><div class="tile"><b>${money(shopV)}</b><span>In the shop (at cost)</span></div><div class="tile"><b>${money(val-shopV)}</b><span>On trucks (at cost)</span></div>`;
  const cnt=t=>all.filter(r=>!t||r.p.type===t).length;
  $('#stypes').innerHTML=['',...types].map(t=>`<button class="chip" data-st="${esc(t)}" aria-pressed="${(S.stype||'')===t}">${esc(t||'All')} <small class="muted">${cnt(t)}</small></button>`).join('')+`<button class="chip" data-st="__re" aria-pressed="${!!S.sre}" style="margin-left:auto">Needs reorder <small class="muted">${nre}</small></button>`;
  const q=$('#sq').value.trim().toLowerCase(),ty=sel.value,adm=D.me.role==='admin';
@@ -455,11 +497,34 @@ function renderHistory(){
 ['#hact','#htech','#htruck'].forEach(s=>$(s).addEventListener('change',()=>{S.hlim=60;renderHistory()}));
 /* account: admin assigns trucks */
 function renderAccount(){
+ $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
  $('#ver').textContent='Page version 3 · Server '+(D.me.truck===undefined?'old (needs New version)':'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
- $('#team').innerHTML=(D.team||[]).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
+ $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
 }
+function renderPeople(){
+ const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
+ $('#apTruck').innerHTML=opts('');
+ const team=[...(D.team||[])].sort((a,b)=>(b.active!==false)-(a.active!==false)||a.name.localeCompare(b.name));
+ $('#people').innerHTML=team.map(u=>{const me=u.name===D.me.name,on=u.active!==false;return `<div class="panel" style="margin-bottom:10px;${on?'':'opacity:.65'}" data-person="${esc(u.name)}">
+  <h3><span>${esc(u.name)}${me?' <small class="muted">(you)</small>':''}</span><span>${on?`<span class="tag">${u.role==='admin'?'Admin':'Tech'}</span>`:'<span class="tag r">Access off</span>'}${u.hasPw===false?' <span class="tag r">No password</span>':''}</span></h3>
+  <div style="padding:0 14px 14px"><div class="row2">
+   <div><label class="l">Role</label><select data-f="role"${me?' disabled':''}><option value="tech"${u.role!=='admin'?' selected':''}>Tech</option><option value="admin"${u.role==='admin'?' selected':''}>Admin</option></select></div>
+   <div><label class="l">Truck</label><select data-f="truck">${opts(u.truck)}</select></div></div>
+   <label class="l">Reset password</label><div style="display:flex;gap:8px"><input type="text" data-f="pw" placeholder="New password" autocomplete="off" minlength="4"><button type="button" class="btn" data-act="pw">Set</button></div>
+   ${me?'':`<button type="button" class="btn" data-act="active" style="margin-top:12px">${on?'Turn off access':'Turn access back on'}</button>`}
+  </div></div>`}).join('')||'<div class="empty">No people yet.</div>';
+}
+async function savePerson(u,msg){try{await call('saveUser',token,u);toast(msg);await load(true)}catch(err){fail(/Unknown request/.test(err.message)?new Error('Managing accounts needs the new server code. Paste Code.gs and deploy a New version.'):err)}}
+$('#people').addEventListener('change',e=>{const c=e.target.closest('[data-person]'),f=e.target.dataset.f;if(!c||!f||f==='pw')return;const u=(D.team||[]).find(x=>x.name===c.dataset.person);
+ savePerson({name:u.name,role:c.querySelector('[data-f=role]').value,truck:c.querySelector('[data-f=truck]').value},`Saved ${u.name}`)});
+$('#people').addEventListener('click',e=>{const b=e.target.closest('[data-act]'),c=e.target.closest('[data-person]');if(!b||!c)return;const u=(D.team||[]).find(x=>x.name===c.dataset.person);
+ if(b.dataset.act==='pw'){const pw=c.querySelector('[data-f=pw]').value;if(pw.length<4)return status('Passwords need at least 4 characters.',true);savePerson({name:u.name,role:u.role,password:pw},`New password set for ${u.name}`)}
+ else if(b.dataset.act==='active'){const on=u.active!==false;if(on&&!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to turn off';return}savePerson({name:u.name,role:u.role,active:!on},on?`${u.name} can no longer sign in`:`${u.name} can sign in again`)}});
+$('#addForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#apName').value.trim();
+ savePerson({isNew:true,name:n,password:$('#apPw').value,role:$('#apRole').value,truck:$('#apTruck').value},`Added ${n}`).then(()=>{if(!$('#status').classList.contains('bad')){$('#apName').value='';$('#apPw').value=''}})});
+
 $('#team').addEventListener('change',async e=>{const s=e.target.closest('[data-who]');if(!s)return;s.disabled=true;
  try{await call('assignTruck',token,s.dataset.who,s.value);toast(`${s.dataset.who}: ${s.value||'no truck'}`);await load(true)}catch(err){fail(err);s.disabled=false}});
 
@@ -477,25 +542,27 @@ function drawDash(){
  const open=I?I.list.filter(x=>['Flagged','Reviewed','Repair in Progress'].includes(x.status)):[];
  const dueTrucks=I?D.trucks.filter(t=>{const l=lastFor(t);return !l||daysAgo(l.date)>7}):[];
  const tile=(n,label,href,warn,extra)=>`<a class="tile${warn?' w':''}" href="${href}" ${extra||''} style="text-decoration:none;color:inherit"><b>${n}</b><span>${label}</span></a>`;
- $('#dTiles').innerHTML=tile(re.length,'Products to reorder','#stock',re.length,'data-re="1"')+tile(money(shopVal+truckVal),'Stock at cost (shop + trucks)','#stock')+tile(I?open.length:'…','Inspections to review','#inspect',open.length)+tile(I?dueTrucks.length:'…','Trucks due for inspection','#inspect',dueTrucks.length);
+ const svcDue=I?D.trucks.filter(t=>{const l=lastFor(t);return l&&((l.oilDue&&l.miles>=l.oilDue)||(l.regDue&&daysAgo(l.regDue)>=0))}).length:'…';
+ $('#dTiles').innerHTML=tile(I?open.length:'…','Inspections to review','#trucks/inspections',open.length)+tile(I?dueTrucks.length:'…','Trucks due for inspection','#trucks/inspections',dueTrucks.length)+tile(svcDue,'Oil change / registration due','#trucks',svcDue>0)+tile(money(truckVal),'Inventory on trucks (at cost)','#trucks/inventory');
  const tech=t=>((D.team||[]).find(u=>u.truck===t)||{}).name;
  $('#dTrucks').innerHTML=D.trucks.map(t=>{const T=D.truck[t]||{};let n=0,v=0;for(const p in T)if(T[p]>0&&onTruck(p)){n++;v+=T[p]*((P[p]&&P[p].cost)||0)}
   const l=lastFor(t),flags=[];
   if(I){if(!l)flags.push('Never inspected');else{if(daysAgo(l.date)>7)flags.push('Inspection over a week old');if(l.oilDue&&l.miles>=l.oilDue)flags.push('Oil change due');if(l.regDue&&daysAgo(l.regDue)>=0)flags.push('Registration due');if(['Flagged','Repair in Progress'].includes(l.status))flags.push(l.status)}}
-  return `<div class="prow" data-go="trucks" data-truck="${esc(t)}"><div><b>${esc(t)}</b>${tech(t)?` <span class="muted">· ${esc(tech(t))}</span>`:''}<small>${n} item${n===1?'':'s'} · ${money(v)}${l?` · inspected ${esc(l.date)}`:''}</small>${flags.length?`<div class="pills" style="margin-top:4px">${flags.map(f=>`<span class="pill">${esc(f)}</span>`).join('')}</div>`:''}</div><span class="muted">›</span></div>`}).join('');
+  return `<div class="prow" data-go="trucks/inventory" data-truck="${esc(t)}"><div><b>${esc(t)}</b>${tech(t)?` <span class="muted">· ${esc(tech(t))}</span>`:''}<small>${n} item${n===1?'':'s'} · ${money(v)}${l?` · inspected ${esc(l.date)}`:''}</small>${flags.length?`<div class="pills" style="margin-top:4px">${flags.map(f=>`<span class="pill">${esc(f)}</span>`).join('')}</div>`:''}</div><span class="muted">›</span></div>`}).join('');
  $('#dReorder').innerHTML=re.length?re.slice(0,8).map(r=>`<div class="prow" data-go="stock"><div>${esc(r.p.name)}<small>${esc(r.p.type)}${r.p.part?' · #'+esc(r.p.part):''}</small></div><div style="text-align:right"><b class="bd">${fmt(r.s)}</b><small>min ${fmt(r.p.min)}</small></div></div>`).join('')+(re.length>8?`<div class="prow" data-go="stock"><span class="muted">+ ${re.length-8} more</span><span class="muted">›</span></div>`:''):'<div class="prow"><span class="ok">✓ Nothing to reorder</span><span></span></div>';
- $('#dInsp').innerHTML=!I?'<div class="prow"><span class="muted">Loading…</span><span></span></div>':open.length?open.slice(0,6).map(x=>`<div class="prow" data-go="inspect" data-insp="${esc(x.id)}"><div><b>${esc(x.truck)}</b> <span class="muted">· ${esc(x.date)} · ${esc(x.tech)}</span><small>${esc(x.problems.split('; ').slice(0,3).join(', '))}${x.problems.split('; ').length>3?'…':''}</small></div>${statusTag(x.status)}</div>`).join(''):'<div class="prow"><span class="ok">✓ Nothing to review</span><span></span></div>';
- $('#dAct').innerHTML=D.history.length?D.history.slice(0,8).map(h=>`<div class="prow" data-go="history"><div>${esc(h.action)}${h.truck?' · '+esc(h.truck):''} <span class="muted">· ${esc(h.tech)}</span><small>${esc(h.items.slice(0,3).map(i=>fmt(i.q)+' × '+i.n).join(', '))}${h.items.length>3?'…':''}</small></div><small>${esc(h.date)}</small></div>`).join(''):'<div class="prow"><span class="muted">Nothing logged yet</span><span></span></div>';
+ $('#dInsp').innerHTML=!I?'<div class="prow"><span class="muted">Loading…</span><span></span></div>':open.length?open.slice(0,6).map(x=>`<div class="prow" data-go="trucks/inspections" data-insp="${esc(x.id)}"><div><b>${esc(x.truck)}</b> <span class="muted">· ${esc(x.date)} · ${esc(x.tech)}</span><small>${esc(x.problems.split('; ').slice(0,3).join(', '))}${x.problems.split('; ').length>3?'…':''}</small></div>${statusTag(x.status)}</div>`).join(''):'<div class="prow"><span class="ok">✓ Nothing to review</span><span></span></div>';
+ $('#dAct').innerHTML=D.history.length?D.history.slice(0,8).map(h=>`<div class="prow" data-go="settings/history"><div>${esc(h.action)}${h.truck?' · '+esc(h.truck):''} <span class="muted">· ${esc(h.tech)}</span><small>${esc(h.items.slice(0,3).map(i=>fmt(i.q)+' × '+i.n).join(', '))}${h.items.length>3?'…':''}</small></div><small>${esc(h.date)}</small></div>`).join(''):'<div class="prow"><span class="muted">Nothing logged yet</span><span></span></div>';
 }
-$('#dash-sec').addEventListener('click',e=>{
+document.querySelector('main').addEventListener('click',e=>{
+ const sr=e.target.closest('[data-sre]');if(sr){S.sre=!S.sre;S.stype='';renderStock();return}
  const t=e.target.closest('[data-re]');if(t){S.sre=true;S.stype=''}
  const r=e.target.closest('[data-go]');if(!r)return;
  if(r.dataset.truck){S.tview=r.dataset.truck;ls.set('tview',S.tview)}
  if(r.dataset.go==='stock'){S.sre=true;S.stype=''}
- location.hash='#'+r.dataset.go;
+ if(location.hash==='#'+r.dataset.go)route();else location.hash='#'+r.dataset.go;
  if(r.dataset.insp)setTimeout(()=>{if(I)openInsp(r.dataset.insp)},50);
 });
-$('#dReAll').addEventListener('click',()=>{S.sre=true;S.stype=''});
+$('#dReAll').addEventListener('click',e=>{e.preventDefault();S.sre=true;S.stype='';renderStock();$('#slist').scrollIntoView({behavior:'smooth'})});
 
 /* truck inspections */
 let I=null,IA={},IT='';
