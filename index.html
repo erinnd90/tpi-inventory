@@ -323,7 +323,7 @@ dialog{border-top:3px solid var(--o);box-shadow:0 20px 60px rgba(0,0,0,.45)}
 <p class="muted">Paste the three values from your Firebase project. Leave a box empty to keep what is already saved. The private key is stored on the server only and is never shown again.</p>
 <label class="l" for="alWeb">1. Firebase config (the whole firebaseConfig block)</label><textarea id="alWeb" spellcheck="false" autocomplete="off" style="min-height:90px;font:13px ui-monospace,monospace"></textarea>
 <label class="l" for="alVapid">2. Web Push key pair</label><input type="text" id="alVapid" spellcheck="false" autocomplete="off">
-<label class="l" for="alSa">3. Service account key (open the .json file and paste all of it)</label><textarea id="alSa" spellcheck="false" autocomplete="off" style="min-height:90px;font:13px ui-monospace,monospace"></textarea>
+<label class="l" for="alSa">3. Service account key</label><label class="btn" style="display:inline-flex;align-items:center;margin-bottom:8px">Choose the .json file<input type="file" id="alFile" accept=".json,application/json" hidden></label> <span class="muted" id="alFileName">or paste all of it below</span><textarea id="alSa" spellcheck="false" autocomplete="off" style="min-height:90px;font:13px ui-monospace,monospace"></textarea>
 <p id="alErr" hidden style="color:var(--warn);font-weight:600;margin:12px 0 0"></p>
 <button type="button" class="btn p" id="alSave" style="margin-top:12px">Save setup</button>
 </details>
@@ -594,7 +594,7 @@ function renderHistory(){
 function renderAccount(){
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
  renderAlerts();
- $('#ver').textContent='Page version 8 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 9 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -861,6 +861,7 @@ $('#alOff').addEventListener('click',async()=>{const t=ls.get('fcmTok');
  try{await call('removePushToken',token,t)}catch(err){fail(err);return}
  try{const {f,m}=await fcm();await f.deleteToken(m)}catch(e){}
  ls.set('fcmTok',null);toast('Alerts are off for this phone');renderAlerts(true)});
+$('#alFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('#alSa').value=await f.text();$('#alFileName').textContent='Loaded '+f.name;e.target.value=''});
 $('#alSave').addEventListener('click',async()=>{const b=$('#alSave');b.disabled=true;$('#alErr').hidden=true;b.textContent='Saving…';
  try{const st=await call('savePushSetup',token,{web:$('#alWeb').value,vapid:$('#alVapid').value,sa:$('#alSa').value});
   ['#alWeb','#alVapid','#alSa'].forEach(s=>$(s).value='');toast(st.ready?'Alerts setup saved':'Saved. Still missing some values.');await renderAlerts(true);$('#alertsWrap').scrollIntoView({behavior:'smooth'})}
