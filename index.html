@@ -323,9 +323,26 @@ dialog{border-top:3px solid var(--o);box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .dc-pop{position:absolute;left:14px;right:14px;bottom:calc(100% - 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shl);padding:6px;z-index:5;max-height:260px;overflow:auto}
 .dc-pop button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:6px 8px;border-radius:8px;text-align:left;min-height:44px}
 .dc-pop button:hover,.dc-pop button.hi{background:var(--mist)}
-.dc-emo{display:flex;flex-wrap:wrap;gap:2px;position:absolute;right:14px;bottom:calc(100% - 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shl);padding:6px;z-index:6;max-width:300px}
-.dc-emo button{border:0;background:none;font-size:24px;width:46px;height:46px;border-radius:8px}
-.dc-emo button:hover{background:var(--mist)}
+.dc-emo{position:absolute;right:14px;bottom:calc(100% - 6px);width:360px;height:420px;max-height:70vh;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shl);z-index:6;overflow:hidden}
+.dc-emo[hidden]{display:none}
+.em-top{padding:10px 10px 6px}
+.em-top input{min-height:40px;padding:8px 12px;font-size:15px}
+.em-tabs{display:flex;gap:2px;padding:0 6px 6px;border-bottom:1px solid var(--line);overflow-x:auto}
+.em-tabs button{flex:none;border:0;background:none;width:36px;height:36px;border-radius:8px;font-size:19px;opacity:.6}
+.em-tabs button:hover,.em-tabs button.on{opacity:1;background:var(--mist)}
+.em-grid{flex:1;overflow-y:auto;padding:0 6px 10px;overscroll-behavior:contain}
+.em-grid h5{margin:0;padding:10px 6px 4px;font:700 12px Raleway,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);position:sticky;top:0;background:var(--card);z-index:1}
+.em-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
+.em-g button{border:0;background:none;font-size:26px;line-height:1;height:44px;border-radius:8px;padding:0}
+.em-g button:hover,.em-g button:focus-visible{background:var(--mist)}
+.em-foot{display:flex;align-items:center;gap:8px;padding:6px 12px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);min-height:40px}
+.em-foot b{font-size:24px}
+.em-prev{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--ink);font-size:15px}
+.em-foot .btn{min-height:34px;padding:4px 14px}
+.em-none{padding:24px;text-align:center;color:var(--mute)}
+.dc-emb{flex:none;width:40px;height:40px;border:0;background:none;border-radius:50%;font-size:22px;color:var(--mute);filter:grayscale(1);opacity:.75}
+.dc-emb:hover,.dc-emb[aria-expanded=true]{filter:none;opacity:1}
+@media(max-width:819px){.dc-emo{position:fixed;left:0;right:0;bottom:0;width:auto;height:min(58vh,460px);max-height:none;border-radius:16px 16px 0 0;z-index:20;box-shadow:0 -8px 30px rgba(0,0,0,.3)}.em-g{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}.em-g button{height:48px;font-size:28px}}
 .dc-drop{position:absolute;inset:0;background:rgba(1,94,184,.18);border:3px dashed var(--g);border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:20px;color:var(--gd);z-index:8;pointer-events:none}
 dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;background:rgba(3,10,20,.94);border:0;border-radius:0;padding:0;color:#fff}
 #lbx .lb-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:10px 12px;z-index:2;background:linear-gradient(rgba(0,0,0,.6),transparent)}
@@ -535,10 +552,10 @@ dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bac
 <div class="dc-comp" id="dcComp">
 <div id="dcBar"></div>
 <div class="dc-files" id="dcFiles"></div>
-<div class="dc-box" id="dcBox"><label class="dc-plus" title="Add photos, videos or files" aria-label="Add photos, videos or files">+<input type="file" id="dcFile" multiple hidden></label><textarea id="dcText" rows="1" placeholder="Message" aria-label="Message" enterkeyhint="send"></textarea><button type="button" class="dc-send" id="dcSend" aria-label="Send" disabled>➤</button></div>
+<div class="dc-box" id="dcBox"><label class="dc-plus" title="Add photos, videos or files" aria-label="Add photos, videos or files">+<input type="file" id="dcFile" multiple hidden></label><textarea id="dcText" rows="1" placeholder="Message" aria-label="Message" enterkeyhint="send"></textarea><button type="button" class="dc-emb" id="dcEmb" aria-label="Emoji" aria-expanded="false" title="Emoji">😊</button><button type="button" class="dc-send" id="dcSend" aria-label="Send" disabled>➤</button></div>
 <div class="dc-ro" id="dcRO" hidden></div>
 <div class="dc-pop" id="dcPop" hidden></div>
-<div class="dc-emo" id="dcEmo" hidden></div>
+<div class="dc-emo" id="dcEmo" hidden role="dialog" aria-label="Emoji"><div class="em-top"><input type="search" id="emQ" placeholder="Search emoji" autocomplete="off" aria-label="Search emoji"></div><div class="em-tabs" id="emTabs"></div><div class="em-grid" id="emGrid"></div><div class="em-foot" id="emFoot"></div></div>
 </div>
 </div>
 </div>
@@ -790,7 +807,7 @@ function renderHistory(){
 function renderAccount(){
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
  renderAlerts();
- $('#ver').textContent='Page version 12 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 13 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -1130,7 +1147,7 @@ function badge(){const d=CH.data;if(!d)return;let n=0;
 function renderChat(){
  let id=CH.want||'';
  if(!id&&!narrow())id=ls.get('chatCh')||'general';
- if(id!==CH.open){CH.open=id;CH.msgs=[];CH.more=false;CH.loadedFor='';CH.info=null;CH.reply=null;CH.edit=null;CH.sel=null;CH.stick=true;CH.last='';$('#dcEmo').hidden=true;$('#dcPop').hidden=true;
+ if(id!==CH.open){CH.open=id;CH.msgs=[];CH.more=false;CH.loadedFor='';CH.info=null;CH.reply=null;CH.edit=null;CH.sel=null;CH.stick=true;CH.last='';closeEmo();$('#dcPop').hidden=true;
   if(id){const t=$('#dcText');t.value=ls.get('draft:'+id)||'';fitTa()}}
  if(id)ls.set('chatCh',id);
  scrollTo(0,0);drawSide();drawMain();drawCompose();fitChat();
@@ -1364,7 +1381,7 @@ $('#dcMsgs').addEventListener('click',e=>{
  const b=e.target.closest('button,a');
  if(b&&b.dataset.react)return react(id,b.dataset.react);
  const act=b&&b.dataset.act;
- if(act==='emoji'){const em=$('#dcEmo');em.dataset.for=id;em.innerHTML=EMO.map(x=>`<button type="button" data-e="${x}" aria-label="${x}">${x}</button>`).join('');em.hidden=false;return}
+ if(act==='emoji'){openEmo(id);return}
  if(act==='reply')return startReply(m);
  if(act==='edit')return startEdit(m);
  if(act==='del'){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Delete?';return}return delMsg(id)}
@@ -1376,8 +1393,44 @@ $('#dcMsgs').addEventListener('click',e=>{
  if(b)return;
  if(coarse()&&!m.pending)selMsg(row);
 });
-$('#dcEmo').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;$('#dcEmo').hidden=true;react($('#dcEmo').dataset.for,b.dataset.e)});
-document.addEventListener('click',e=>{if(!e.target.closest('#dcEmo,[data-act=emoji]'))$('#dcEmo').hidden=true;if(!e.target.closest('#dcPop,#dcText'))$('#dcPop').hidden=true});
+/* full emoji board: for reactions (forId) or for typing (forId = '') */
+let EMD=null,emFor='';
+const emRecent=()=>{try{return JSON.parse(ls.get('emoRecent')||'[]')}catch(e){return []}};
+function loadEmoji(){if(EMD)return Promise.resolve(EMD);if(window.TPI_EMOJI){EMD=window.TPI_EMOJI.map(([n,ic,str])=>({n,ic,list:str.split(';').map(x=>{const i=x.indexOf('|');return [x.slice(0,i),x.slice(i+1)]})}));return Promise.resolve(EMD)}
+ return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='emoji.js?v=1';sc.onload=()=>res(loadEmoji());sc.onerror=()=>rej(new Error('Could not load emoji'));document.head.appendChild(sc)})}
+const emBtn=(e,n)=>`<button type="button" data-e="${esc(e)}" title="${esc(n||'')}" aria-label="${esc(n||e)}">${e}</button>`;
+function emNames(){const m={};for(const g of EMD)for(const [e,n] of g.list)m[e]=n;return m}
+function drawEmo(){const q=$('#emQ').value.trim().toLowerCase(),grid=$('#emGrid');
+ if(!EMD){grid.innerHTML='<div class="em-none">Loading…</div>';return}
+ if(q){const w=q.split(/\s+/),hits=[];for(const g of EMD)for(const [e,n] of g.list)if(w.every(x=>n.includes(x)))hits.push(emBtn(e,n));
+  grid.innerHTML=hits.length?`<div class="em-g">${hits.slice(0,300).join('')}</div>`:'<div class="em-none">No emoji found</div>';$('#emTabs').hidden=true;return}
+ $('#emTabs').hidden=false;const rec=emRecent(),names=emNames();
+ const secs=(rec.length?[{n:'Recently used',ic:'🕘',list:rec.map(e=>[e,names[e]||''])}]:[]).concat(EMD);
+ $('#emTabs').innerHTML=secs.map((g,i)=>`<button type="button" data-tab="${i}" title="${esc(g.n)}" aria-label="${esc(g.n)}">${g.ic}</button>`).join('');
+ grid.innerHTML=secs.map((g,i)=>`<h5 id="emS${i}">${esc(g.n)}</h5><div class="em-g">${g.list.map(([e,n])=>emBtn(e,n)).join('')}</div>`).join('');grid.scrollTop=0;
+}
+async function openEmo(forId){const em=$('#dcEmo');
+ if(!em.hidden&&emFor===forId){closeEmo();return}
+ emFor=forId;$('#emQ').value='';if(forId)$('#emFoot').innerHTML='Pick a reaction';else emPrev();em.hidden=false;$('#dcEmb').setAttribute('aria-expanded',!forId);
+ drawEmo();try{await loadEmoji();drawEmo()}catch(e){$('#emGrid').innerHTML='<div class="em-none">'+esc(e.message)+'</div>'}
+ if(!coarse())$('#emQ').focus();
+}
+function closeEmo(){$('#dcEmo').hidden=true;$('#dcEmb').setAttribute('aria-expanded','false')}
+function pickEmo(e){const r=emRecent().filter(x=>x!==e);r.unshift(e);ls.set('emoRecent',JSON.stringify(r.slice(0,24)));
+ if(emFor){closeEmo();react(emFor,e);return}
+ const t=$('#dcText'),a=t.selectionStart??t.value.length,b=t.selectionEnd??a;t.value=t.value.slice(0,a)+e+t.value.slice(b);const c=a+e.length;
+ t.setSelectionRange(c,c);fitTa();updSend();if(!CH.edit)ls.set('draft:'+CH.open,t.value||null);if(!coarse())t.focus();
+ emPrev();}
+// typing mode: the footer shows the end of the message so it's visible while the board covers the box on phones
+function emPrev(){const v=$('#dcText').value;$('#emFoot').innerHTML=`<span class="em-prev">${v?esc(v.length>60?'…'+v.slice(-60):v):'Tap emoji to add them to your message'}</span><button type="button" class="btn" id="emDone">Done</button>`}
+$('#dcEmo').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b)return pickEmo(b.dataset.e);
+ if(e.target.closest('#emDone')){closeEmo();$('#dcText').focus();return}
+ const t=e.target.closest('[data-tab]');if(t){const h=$('#emS'+t.dataset.tab);if(h)$('#emGrid').scrollTop=h.offsetTop-$('#emGrid').offsetTop;for(const x of document.querySelectorAll('#emTabs button'))x.classList.toggle('on',x===t)}});
+$('#dcEmo').addEventListener('mouseover',e=>{const b=e.target.closest('[data-e]');if(b&&emFor)$('#emFoot').innerHTML=`<b>${b.dataset.e}</b><span>${esc(b.title)}</span>`});
+$('#emQ').addEventListener('input',drawEmo);
+$('#emQ').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeEmo();$('#dcText').focus()}if(e.key==='Enter'){e.preventDefault();const b=$('#emGrid [data-e]');if(b)pickEmo(b.dataset.e)}});
+$('#dcEmb').addEventListener('click',()=>openEmo(''));
+document.addEventListener('click',e=>{if(!e.target.closest('#dcEmo,[data-act=emoji],#dcEmb'))closeEmo();if(!e.target.closest('#dcPop,#dcText'))$('#dcPop').hidden=true});
 $('#dcMsgs').addEventListener('scroll',()=>{const b=$('#dcMsgs');CH.stick=b.scrollHeight-b.scrollTop-b.clientHeight<90});
 async function loadOlder(){const first=CH.msgs[0];if(!first)return;const box=$('#dcMsgs'),b=$('#dcOlder');b.disabled=true;b.textContent='Loading…';
  try{const ch=CH.open,r=await call('chatOlder',token,ch,first.ts);if(ch!==CH.open)return;CH.keep=box.scrollHeight-box.scrollTop;CH.msgs=r.msgs.concat(CH.msgs);CH.more=r.more;CH.stick=false;drawMain()}catch(e){b.disabled=false;b.textContent='Load older messages';toast(e.message)}}
@@ -1394,7 +1447,7 @@ ta.addEventListener('keydown',e=>{
  if(!pop.hidden&&['ArrowDown','ArrowUp','Enter','Tab'].includes(e.key)){const bs=[...pop.querySelectorAll('button')],i=bs.findIndex(b=>b.classList.contains('hi'));
   if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();(bs[i]||bs[0]).click();return}
   e.preventDefault();const n=(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach((b,k)=>b.classList.toggle('hi',k===n));return}
- if(e.key==='Escape'){pop.hidden=true;$('#dcEmo').hidden=true;if(CH.edit||CH.reply){e.preventDefault();cancelBar()}return}
+ if(e.key==='Escape'){pop.hidden=true;closeEmo();if(CH.edit||CH.reply){e.preventDefault();cancelBar()}return}
  if(e.key==='Enter'&&!e.shiftKey&&!coarse()&&!e.isComposing){e.preventDefault();chatSendNow();return}
  if(e.key==='ArrowUp'&&!ta.value&&!CH.files.length){const m=[...CH.msgs].reverse().find(x=>isMe(x.from)&&x.text);if(m){e.preventDefault();startEdit(m)}}
 });
