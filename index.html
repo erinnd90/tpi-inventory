@@ -328,6 +328,30 @@ dialog#instdlg{width:min(460px,94vw);max-height:92dvh}
 .dc-tools button.arm{background:var(--warnbg);color:var(--warn);width:auto;padding:0 8px;font-size:13px;font-weight:700}
 .dc-m:hover .dc-tools,.dc-m.sel .dc-tools{display:flex}
 @media(pointer:coarse){.dc-m:hover .dc-tools{display:none}.dc-m.sel .dc-tools{display:flex;position:static;grid-column:2;width:fit-content;max-width:100%;flex-wrap:wrap;margin:6px 0 4px}.dc-tools button{width:44px;height:42px;font-size:19px}.dc-m:hover{background:none}.dc-m.sel{background:light-dark(rgba(1,94,184,.07),rgba(125,188,255,.07))}}
+/* reaction bubble: pill that pops in with a springy bounce, emoji bubble up one after another */
+.dc-tools{border-radius:999px;padding:4px 6px;gap:2px;align-items:center;box-shadow:0 8px 24px rgba(4,35,66,.22),0 2px 6px rgba(4,35,66,.12);transform-origin:right bottom}
+.dc-tools button{border-radius:50%;transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .15s}
+.dc-tools button[data-react]{font-size:20px}
+.dc-tools button[data-react]:hover,.dc-tools button[data-react]:focus-visible{transform:scale(1.35) translateY(-3px);background:none}
+.dc-tools button[data-react]:active{transform:scale(.88)}
+.dc-m:hover .dc-tools{animation:bubIn .28s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bubIn{0%{opacity:0;transform:scale(.4) translateY(8px)}100%{opacity:1;transform:none}}
+@keyframes emoIn{0%{opacity:0;transform:scale(.2) translateY(10px)}70%{opacity:1;transform:scale(1.18) translateY(-2px)}100%{transform:none}}
+.dc-m.pop .dc-tools{animation:bubIn .38s cubic-bezier(.34,1.56,.64,1) both}
+.dc-m.pop .dc-tools button{animation:emoIn .42s cubic-bezier(.34,1.56,.64,1) both}
+.dc-m.pop .dc-tools button:nth-child(1){animation-delay:.05s}.dc-m.pop .dc-tools button:nth-child(2){animation-delay:.09s}.dc-m.pop .dc-tools button:nth-child(3){animation-delay:.13s}
+.dc-m.pop .dc-tools button:nth-child(4){animation-delay:.17s}.dc-m.pop .dc-tools button:nth-child(5){animation-delay:.21s}.dc-m.pop .dc-tools button:nth-child(6){animation-delay:.25s}
+.dc-m.pop .dc-tools button:nth-child(n+7){animation-delay:.29s}
+@media(pointer:coarse){.dc-m.sel .dc-tools{position:relative;margin:10px 0 6px;padding:6px 8px;transform-origin:24px 0}
+ .dc-m.sel .dc-tools::before{content:"";position:absolute;left:22px;top:-7px;width:12px;height:12px;background:var(--card);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg);border-radius:3px 0 0 0}
+ .dc-tools button[data-react]{font-size:24px;width:46px;height:46px}
+ .dc-m.sel .dc-tools{border-radius:26px;padding:6px 10px}
+ .dc-tools .dc-tsep{display:block;flex-basis:100%;height:1px;background:var(--line);margin:4px 6px}}
+.dc-tsep{display:none}
+.emo-burst{position:fixed;z-index:50;pointer-events:none;font-size:30px;line-height:1;animation:burst .8s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes burst{0%{opacity:1;transform:translate(-50%,-50%) scale(.6)}35%{opacity:1;transform:translate(-50%,-110%) scale(1.8)}100%{opacity:0;transform:translate(-50%,-240%) scale(1.2)}}
+.dc-r.bump{animation:emoIn .45s cubic-bezier(.34,1.56,.64,1)}
+@media(prefers-reduced-motion:reduce){.dc-tools,.dc-tools button,.dc-r.bump{animation:none!important}.emo-burst{display:none}}
 .dc-att{display:grid;gap:4px;margin-top:6px;max-width:min(440px,100%)}
 .dc-att:not(.n1){grid-template-columns:1fr 1fr}
 .dc-a{border:0;padding:0;border-radius:8px;overflow:hidden;background:var(--mist);position:relative;display:block;cursor:zoom-in;color:inherit}
@@ -1065,7 +1089,7 @@ function renderHistory(){
 function renderAccount(){
  $('#instWrap').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 31 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 32 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -1508,7 +1532,7 @@ function msgHtml(m,cont){
  const at=m.att||[],att=at.length?`<div class="dc-att n${Math.min(at.length,4)}">${at.map((a,i)=>attHtml(a,i,at.length===1)).join('')}</div>`:'';
  const rk=Object.keys(m.react||{});
  const reacts=rk.length?`<div class="dc-reacts">${rk.map(e=>{const ns=m.react[e];return `<button type="button" class="dc-r${ns.some(isMe)?' me':''}" data-react="${esc(e)}" title="${esc(ns.join(', '))}">${esc(e)}<b>${ns.length}</b></button>`}).join('')}</div>`:'';
- const tools=m.pending?'':`<div class="dc-tools">${topEmo(coarse()?5:6).map(e=>`<button type="button" data-react="${e}" aria-label="React ${e}">${e}</button>`).join('')}<button type="button" data-act="emoji" class="dc-more-e" title="More reactions" aria-label="More reactions">More</button><button type="button" data-act="reply" title="Reply" aria-label="Reply">↩</button>${mine&&m.text?'<button type="button" data-act="edit" title="Edit" aria-label="Edit">✎</button>':''}${mine||isAdm()?'<button type="button" data-act="del" title="Delete" aria-label="Delete">🗑</button>':''}</div>`;
+ const tools=m.pending?'':`<div class="dc-tools">${topEmo(coarse()?5:6).map(e=>`<button type="button" data-react="${e}" aria-label="React ${e}">${e}</button>`).join('')}<button type="button" data-act="emoji" class="dc-more-e" title="More reactions" aria-label="More reactions">More</button><i class="dc-tsep" aria-hidden="true"></i><button type="button" data-act="reply" title="Reply" aria-label="Reply">↩</button>${mine&&m.text?'<button type="button" data-act="edit" title="Edit" aria-label="Edit">✎</button>':''}${mine||isAdm()?'<button type="button" data-act="del" title="Delete" aria-label="Delete">🗑</button>':''}</div>`;
  const pend=m.pending?`<div class="dc-pend${m.failed?' bad':''}">${m.failed?`Not sent: ${esc(m.failed)} <button type="button" data-act="retry">Retry</button><button type="button" data-act="drop">Remove</button>`:esc(m.progress||'Sending…')}</div>`:'';
  const head=cont?'':`<div class="dc-meta"><b style="color:color-mix(in srgb,${avc(m.from)} 78%,var(--ink))">${esc(m.from)}</b>${role}<time>${esc(stamp(m.ts))}</time></div>`;
  return `<div class="dc-m${cont?' cont':''}${!mine&&mentionsMe(m.text)?' ment':''}${m.pending?' pending':''}${CH.sel===key?' sel':''}" data-id="${esc(key)}">${rep}${cont?`<time class="dc-gut">${esc(tm(m.ts))}</time>`:bot?botAv():av(m.from)}<div class="dc-b">${head}${text}${att}${reacts}${pend}</div>${tools}</div>`;
@@ -1641,6 +1665,7 @@ async function react(id,e){
  const list=(m.react[e]||[]).slice(),i=list.findIndex(isMe);if(i>=0)list.splice(i,1);else{list.push(D.me.name);useEmo(e)}
  if(list.length)m.react[e]=list;else delete m.react[e];
  CH.sel=null;drawMain();
+ try{const c=document.querySelector(`.dc-m[data-id="${CSS.escape(id)}"] .dc-r[data-react="${CSS.escape(e)}"]`);if(c)c.classList.add('bump')}catch(x){}
  try{await call('chatReact',token,id,e)}catch(err){toast(err.message)}chatTick(true);
 }
 function startReply(m){CH.reply={id:m.id,from:m.from,text:(m.text||'').slice(0,140)};CH.edit=null;CH.sel=null;drawCompose();drawMain();$('#dcText').focus()}
@@ -1666,7 +1691,9 @@ $('#lbx').addEventListener('click',e=>{if(e.target.id==='lbIn'||e.target.id==='l
 
 // press and hold any message (photos and videos too) to show the reaction bar
 let lp=null,lpSkip=false;
-function selMsg(row){const id=row.dataset.id,m=findMsg(id);if(!m||m.pending)return;CH.sel=CH.sel===id?null:id;for(const r of document.querySelectorAll('.dc-m.sel'))r.classList.remove('sel');if(CH.sel){row.classList.add('sel');const t=row.querySelector('.dc-tools');if(t)setTimeout(()=>t.scrollIntoView({block:'nearest',behavior:'smooth'}),30)}}
+function emoBurst(el,e){try{const r=el.getBoundingClientRect(),d=document.createElement('span');d.className='emo-burst';d.textContent=e;d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/2)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),850);
+ if(navigator.vibrate)navigator.vibrate(10)}catch(x){}}
+function selMsg(row){const id=row.dataset.id,m=findMsg(id);if(!m||m.pending)return;CH.sel=CH.sel===id?null:id;for(const r of document.querySelectorAll('.dc-m.sel'))r.classList.remove('sel');if(CH.sel){row.classList.add('sel','pop');setTimeout(()=>row.classList.remove('pop'),700);const t=row.querySelector('.dc-tools');if(t)setTimeout(()=>t.scrollIntoView({block:'nearest',behavior:'smooth'}),30)}}
 $('#dcMsgs').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const row=e.target.closest('.dc-m');if(!row||e.target.closest('.dc-tools,.dc-r'))return;
  const x=e.clientX,y=e.clientY;clearTimeout(lp&&lp.t);lp={x,y,t:setTimeout(()=>{lp=null;lpSkip=true;selMsg(row);if(navigator.vibrate)try{navigator.vibrate(15)}catch(err){}},450)}});
 $('#dcMsgs').addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10){clearTimeout(lp.t);lp=null}});
@@ -1677,7 +1704,7 @@ $('#dcMsgs').addEventListener('click',e=>{
  if(e.target.closest('#dcOlder'))return loadOlder();
  const row=e.target.closest('.dc-m');if(!row)return;const id=row.dataset.id,m=findMsg(id);if(!m)return;
  const b=e.target.closest('button,a');
- if(b&&b.dataset.react)return react(id,b.dataset.react);
+ if(b&&b.dataset.react){const em=b.dataset.react;if(!((m.react||{})[em]||[]).some(isMe))emoBurst(b,em);return react(id,em)}
  const act=b&&b.dataset.act;
  if(act==='emoji'){openEmo(id);return}
  if(act==='reply')return startReply(m);
