@@ -1013,7 +1013,7 @@ function renderHistory(){
 function renderAccount(){
  $('#instWrap').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 27 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 28 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -1742,7 +1742,12 @@ ta.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.shiftKey&&!coarse()&&!e.isComposing){e.preventDefault();chatSendNow();return}
  if(e.key==='ArrowUp'&&!ta.value&&!CH.files.length){const m=[...CH.msgs].reverse().find(x=>isMe(x.from)&&x.text);if(m){e.preventDefault();startEdit(m)}}
 });
-ta.addEventListener('paste',e=>{const fs=e.clipboardData&&e.clipboardData.files;if(fs&&fs.length){e.preventDefault();addFiles(fs)}});
+// pasted images and GIFs, including ones a phone keyboard inserts (Gboard/SwiftKey GIF button); Chrome sends those as a paste
+const dtFiles=dt=>{if(!dt)return [];let fs=[...(dt.files||[])];if(!fs.length)fs=[...(dt.items||[])].filter(i=>i.kind==='file').map(i=>i.getAsFile()).filter(Boolean);return fs};
+ta.addEventListener('paste',e=>{const fs=dtFiles(e.clipboardData);if(fs.length){e.preventDefault();const o=chInfo();if(o&&o.canPost&&!CH.edit)addFiles(fs)}});
+ta.addEventListener('beforeinput',e=>{if(e.defaultPrevented||!/^insertFrom|^insertReplacement/.test(e.inputType||''))return;const fs=dtFiles(e.dataTransfer);if(fs.length){e.preventDefault();const o=chInfo();if(o&&o.canPost&&!CH.edit)addFiles(fs)}});
+// Chrome on Android only lights up the keyboard's GIF/sticker buttons for fields marked read-write (like a rich text box)
+if(matchMedia('(pointer:coarse)').matches&&CSS.supports('-webkit-user-modify','read-write'))ta.style.setProperty('-webkit-user-modify','read-write');
 function mentionPop(){
  const pop=$('#dcPop'),m=ta.value.slice(0,ta.selectionStart).match(/(^|\s)@([^\s@]*)$/);
  if(!m){pop.hidden=true;return}
