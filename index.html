@@ -274,6 +274,11 @@ dialog#instdlg{width:min(460px,94vw);max-height:92dvh}
 .av{position:relative;flex:none;width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:700;font-size:13px;letter-spacing:0;user-select:none}
 .av .dot{position:absolute;right:-2px;bottom:-2px;width:13px;height:13px;border-radius:50%;background:#8796a8;border:3px solid var(--side)}
 .av .dot.on{background:#23a55a}
+.av>img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.acc-av{display:flex;gap:16px;align-items:center;margin:16px 0 20px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);max-width:520px}
+.acc-av .av{width:84px;height:84px;font-size:30px}
+.acc-av p{margin:2px 0 0}
+#avPick{cursor:pointer}
 .dc-me{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);background:light-dark(#d8e2ee,#04142a)}
 .dc-me b{display:block;line-height:1.2}.dc-me small{color:var(--mute);font-size:12px}
 .dc-nudge{display:block;margin:8px 8px 0;padding:10px 12px;border-radius:10px;background:light-dark(#fff3ea,#3a210f);color:var(--ot);font-weight:600;font-size:14px;text-decoration:none;border:1px solid color-mix(in srgb,var(--o) 40%,transparent)}
@@ -668,6 +673,8 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <section id="account-sec" class="sec">
 <h2 style="font-size:26px" id="accName">Account</h2>
 <p class="muted" id="accInfo"></p>
+<div class="acc-av"><span id="accAv"></span><div><b>Profile picture</b><p class="muted">Shows next to your messages in Messages.</p>
+<div class="accBtns" style="margin-top:8px"><label class="btn" id="avPick">Change photo<input type="file" id="avFile" accept="image/*" hidden></label><button class="btn" id="avDel" type="button" hidden>Remove photo</button></div></div></div>
 <div class="accBtns"><button class="btn" id="pwShow" type="button">Change password</button>
 <dialog id="pwdlg" aria-labelledby="pwTitle"><form id="pwform">
 <h3 id="pwTitle">Change password</h3>
@@ -1150,10 +1157,10 @@ function renderHistory(){
 }
 ['#hact','#htech','#htruck'].forEach(s=>$(s).addEventListener('change',()=>{S.hlim=60;renderHistory()}));
 /* account: admin assigns trucks */
-function renderAccount(){
+function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instWrap').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 33 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 34 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -1458,7 +1465,38 @@ const coarse=()=>matchMedia('(pointer:coarse)').matches;
 const AVC=['#015eb8','#e76f29','#0f7a43','#7b4bc4','#c2185b','#00838f','#a86b00','#415970'];
 const avc=n=>{let h=0;for(const c of String(n).toLowerCase())h=(h*31+c.charCodeAt(0))>>>0;return AVC[h%AVC.length]};
 const ini=n=>String(n||'?').trim().split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
-const av=(n,online)=>`<span class="av" style="background:${avc(n)}" aria-hidden="true">${esc(ini(n))}${online==null?'':`<i class="dot${online?' on':''}"></i>`}</span>`;
+const av=(n,online)=>{const a=avGet(n);return `<span class="av" style="background:${avc(n)}" aria-hidden="true">${esc(ini(n))}${a&&a.u?`<img src="${a.u}" alt="">`:''}${online==null?'':`<i class="dot${online?' on':''}"></i>`}</span>`};
+/* profile pictures: each person's photo is kept on this phone and refreshed when they change it */
+const AV={},avQ=new Set();let avRun=false;
+const avK=n=>'avp_'+String(n||'').toLowerCase();
+function avBlobURL(d,mime){const bin=atob(d),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([u8],{type:mime||'image/jpeg'}))}
+function avGet(n){const k=String(n||'').toLowerCase();if(k in AV)return AV[k];let x=null;try{x=JSON.parse(ls.get(avK(n))||'null')}catch(e){}
+ AV[k]=x&&x.d?{v:x.v,u:avBlobURL(x.d,x.m)}:null;return AV[k]}
+function avSet(n,v,d,mime){const k=String(n||'').toLowerCase();if(AV[k]&&AV[k].u)URL.revokeObjectURL(AV[k].u);
+ if(!v){AV[k]=null;ls.set(avK(n),null)}else{AV[k]={v,u:avBlobURL(d,mime)};ls.set(avK(n),JSON.stringify({v,d,m:mime}))}}
+function avRedraw(){CH.last='';try{drawSide();if(chatOn())drawMain()}catch(e){}drawAccAv()}
+function avSync(people){let changed=false;
+ for(const p of people||[]){const have=avGet(p.name),want=p.av||0;
+  if(!want){if(have){avSet(p.name,0);changed=true}continue}
+  if(!have||have.v!==want)avQ.add(p.name)}
+ if(changed)avRedraw();avPump()}
+async function avPump(){if(avRun||!avQ.size||!token)return;avRun=true;let got=false;
+ try{for(const n of [...avQ]){avQ.delete(n);try{const r=await call('getAvatar',token,n);avSet(n,r.v,r.data,r.mime);got=true}catch(e){}}}
+ finally{avRun=false;if(got)avRedraw()}}
+function drawAccAv(){const el=$('#accAv');if(!el||!D)return;el.innerHTML=av(D.me.name);const a=avGet(D.me.name);$('#avDel').hidden=!(a&&a.u)}
+async function avSquare(file,size){let src,w,h;
+ try{src=await createImageBitmap(file);w=src.width;h=src.height}catch(e){src=await loadImg(URL.createObjectURL(file));w=src.naturalWidth;h=src.naturalHeight}
+ const side=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,size,size);
+ g.drawImage(src,(w-side)/2,(h-side)/2,side,side,0,0,size,size);
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));return blob}
+$('#avFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!D)return;
+ const lab=$('#avPick');lab.classList.add('busy');const old=lab.firstChild.textContent;lab.firstChild.textContent='Saving…';
+ try{const blob=await avSquare(f,320);if(!blob)throw new Error('That picture could not be read. Try another one.');
+  const d=await b64Of(blob),r=await call('setAvatar',token,d);avSet(D.me.name,r.v,d,'image/jpeg');avRedraw();toast('Profile picture saved')}
+ catch(err){if(/SIGNED_OUT/.test(err.message))return fail(err);toast(err.message)}
+ finally{lab.classList.remove('busy');lab.firstChild.textContent=old}});
+$('#avDel').addEventListener('click',async()=>{const b=$('#avDel');b.disabled=true;
+ try{await call('setAvatar',token,'');avSet(D.me.name,0);avRedraw();toast('Profile picture removed')}catch(err){if(/SIGNED_OUT/.test(err.message))return fail(err);toast(err.message)}finally{b.disabled=false}});
 const chatOn=()=>$('#chat-sec').classList.contains('on');
 const inChat=()=>chatOn()&&!document.hidden;
 const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -1493,7 +1531,7 @@ async function chatTick(force){
 }
 function chatApply(r,open){
  CH.err='';
- if(r.people)CH.people=r.people;
+ if(r.people){CH.people=r.people;avSync(r.people)}
  if(r.same){drawSide();drawHead();return}
  CH.ver=r.ver;CH.data=r;if(r.sched)CH.sched=r.sched;drawSchBar();
  if(open&&open===CH.open){
