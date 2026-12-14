@@ -1,4 +1,4 @@
-// TPI Inventory service worker: shows phone alerts sent through Firebase Cloud Messaging.
+// tpiOS service worker: shows phone alerts sent through Firebase Cloud Messaging.
 // It does not cache the app, so every open still loads the newest page.
 // v2: tapping an alert when the app is already open tells the open page where to go
 // (instead of navigating the window, which left a blank white screen on Android).
@@ -9,7 +9,7 @@ self.addEventListener('push', e => {
   let p = {};
   try { p = e.data ? e.data.json() : {}; } catch (err) { p = {data: {body: e.data && e.data.text()}}; }
   const d = Object.assign({}, p.notification || {}, p.data || {});
-  const title = d.title || 'TPI Inventory';
+  const title = d.title || 'tpiOS';
   e.waitUntil(self.registration.showNotification(title, {
     body: d.body || '',
     icon: 'icon-192.png',
