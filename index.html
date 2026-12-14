@@ -1097,7 +1097,7 @@ $('#h2Sync').addEventListener('click',async()=>{const b=$('#h2Sync');b.disabled=
 const SP={d:null,tab:'New',busy:false};
 const spMoney=n=>'$'+(+n||0).toFixed(2);
 const spWhen=t=>t?new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'never';
-async function renderPrices(){if(!SP.d)$('#spStat').innerHTML='Checking…';try{SP.d=await call('getSupplierPrices',token);drawPrices()}catch(e){$('#spStat').innerHTML='';fail(/Unknown request/.test(e.message)?new Error('The server update for supplier prices is not live yet. Try again in 5 minutes.'):e)}}
+async function renderPrices(){if(!SP.d)$('#spStat').innerHTML='Checking…';try{SP.d=await call('getSupplierPrices',token);QS.pend.forEach(spLocal);drawPrices()}catch(e){$('#spStat').innerHTML='';fail(/Unknown request/.test(e.message)?new Error('The server update for supplier prices is not live yet. Try again in 5 minutes.'):e)}}
 function spSetupHTML(d){
  const copy=(v,l)=>`<span style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap"><code style="user-select:all;word-break:break-all">${esc(v)}</code><button type="button" class="btn" data-spcopy="${esc(v)}" style="padding:4px 10px;font-size:13px">Copy ${esc(l)}</button></span>`;
  if(!d.sa)return `<b>First set up phone alerts</b><p class="muted" style="margin:6px 0 0">The price reader signs in to Google with the same service account as phone alerts. Finish Settings &gt; My account &gt; Phone alerts, then come back here.</p>`;
@@ -1144,12 +1144,9 @@ $('#spScan').addEventListener('click',async()=>{if(SP.busy)return;const b=$('#sp
  try{SP.d=await call('supplierScanNow',token);const r=SP.d.result;drawPrices();
   if(r&&!SP.d.err)toast(r.read?`Read ${r.read} email${r.read>1?'s':''}, ${r.lines} price line${r.lines===1?'':'s'}`:'No new invoices');if(r&&r.costs&&r.costs.length)await load(true)}
  catch(err){fail(err)}finally{SP.busy=false;b.disabled=false;b.textContent='Check for new invoices'}});
-$('#spList').addEventListener('click',async e=>{
+$('#spList').addEventListener('click',e=>{
  if(e.target.closest('#spQuick')){qsOpen();return}
- const all=e.target.closest('#spSkipAll');
- if(all){const once=(SP.once||[]).map(k=>({key:k}));if(!once.length)return;
-  all.disabled=true;all.textContent='Hiding…';
-  try{SP.d=await call('linkSupplierItems',token,once.map(x=>({key:x.key,pid:'skip'})));drawPrices();toast(`Hid ${once.length} one-time buys`)}catch(err){all.disabled=false;all.textContent='Hide all';fail(err)}return}
+ if(e.target.closest('#spSkipAll')){const once=SP.once||[];if(!once.length)return;once.forEach(k=>spSave({key:k,pid:'skip'}));drawPrices();toast(`Hid ${once.length} one-time buys`);return}
  const c=e.target.closest('[data-sp]');if(!c)return;
  if(e.target.closest('[data-spnew]')){const x=SP.d.items.find(i=>i.key===c.dataset.sp);if(x)openProd(null,x);return}
  const ok=e.target.closest('[data-spok]'),ig=e.target.closest('[data-spig]'),un=e.target.closest('[data-spun]'),no=e.target.closest('[data-spno]');if(!ok&&!ig&&!un&&!no)return;
@@ -1157,10 +1154,8 @@ $('#spList').addEventListener('click',async e=>{
  if(ok){pid=c.querySelector('[data-spp]').value;per=+c.querySelector('[data-spper]').value||1;if(!pid)return status('Pick which product this supplier item is.',true)}
  if(ig)pid='ignore';
  if(no){const x=SP.d.items.find(i=>i.key===c.dataset.sp);pid='no:'+(x&&x.sug||'')}
- const b=ok||ig||un||no;b.disabled=true;
- try{SP.d=await call('linkSupplierItem',token,c.dataset.sp,pid,per);status('');drawPrices();
-  const ch=SP.d.costs||[];toast(ch.length?ch.map(x=>`${x.name}: ${spMoney(x.from)} → ${spMoney(x.to)}`).join(' · '):ig?'Ignored':no?'Okay, not that one':un?'Done':'Linked');if(ch.length)await load(true)}
- catch(err){b.disabled=false;fail(err)}});
+ spSave({key:c.dataset.sp,pid,per});status('');drawPrices();
+ toast(ig?'Ignored':no?'Okay, not that one':un?'Done':'Linked: '+pname(pid))});
 $('#spList').addEventListener('change',e=>{const s=e.target.closest('[data-spp]');if(!s)return;const c=s.closest('[data-sp]'),x=SP.d.items.find(i=>i.key===c.dataset.sp);
  const k=c.querySelector('[data-spok]');if(k&&x)k.textContent=x.pid&&s.value===x.pid?'Save':'Link'});
 
@@ -1183,11 +1178,18 @@ function qsDraw(){const x=qsItem();$('#qsN').textContent=x?`${QS.i+1} of ${QS.q.
   <button type="button" class="btn" data-qs="new">Add it as a new product</button>
   <button type="button" class="btn" data-qs="skip">Not something I stock</button>
   <div style="display:flex;gap:10px"><button type="button" class="btn" data-qs="back" ${QS.i?'':'disabled'}>← Back</button><button type="button" class="btn" data-qs="later">Decide later →</button></div></div>`}
-function qsSave(ch){QS.pend.push(ch);clearTimeout(QS.t);QS.t=setTimeout(qsFlush,1200)}
-function qsFlush(){clearTimeout(QS.t);if(!QS.pend.length)return QS.busy;const list=QS.pend.splice(0);
- QS.busy=QS.busy.then(()=>call('linkSupplierItems',token,list)).then(d=>{if(!d)return;
-  d.items.forEach(n=>{const c=QS.pend.find(c=>c.key===n.key);if(!c)return;if(c.pid==='skip')n.status='Skipped';else{n.pid=c.pid;n.per=c.per;n.status='Linked'}}); // choices made while this was saving
-  SP.d=d;if(d.costs&&d.costs.length)load(true)}).catch(err=>{fail(/Unknown request/.test(err.message)?new Error('Quick sort needs the new server code. It goes live within 5 minutes; try again shortly.'):err)});return QS.busy}
+// Every choice shows at once and saves in the background, a few at a time.
+function spLocal(c){const x=SP.d&&SP.d.items.find(i=>i.key===c.key);if(!x)return;
+ if(c.pid==='skip'||c.pid==='ignore'){x.pid='';x.status=c.pid==='skip'?'Skipped':'Ignored'}
+ else if(/^no:/.test(c.pid)){x.not=(x.not?x.not+',':'')+c.pid.slice(3);x.sug='';x.sugName=''}
+ else if(!c.pid){x.pid='';x.status='Open'}
+ else{x.pid=c.pid;x.per=c.per||1;x.status='Linked'}}
+function spSave(c){spLocal(c);QS.pend.push(c);clearTimeout(QS.t);QS.t=setTimeout(spFlush,1500)}
+function spFlush(){clearTimeout(QS.t);if(!QS.pend.length)return QS.busy;const list=QS.pend.splice(0);
+ QS.busy=QS.busy.then(()=>call('linkSupplierItems',token,list,true)).then(d=>{const ch=(d&&d.costs)||[];
+  if(ch.length){toast('Costs updated: '+ch.slice(0,3).map(x=>`${x.name} ${spMoney(x.to)}`).join(' · ')+(ch.length>3?` and ${ch.length-3} more`:''));load(true)}})
+  .catch(err=>{fail(/Unknown request/.test(err.message)?new Error('That needs the new server code. It goes live within 5 minutes; try again shortly.'):err);SP.d=null;renderPrices()});return QS.busy}
+addEventListener('visibilitychange',()=>{if(document.hidden)spFlush()});
 function qsNext(){QS.i++;QS.picking=false;qsDraw()}
 $('#qsBody').addEventListener('click',e=>{const b=e.target.closest('[data-qs]');if(!b)return;const a=b.dataset.qs,x=qsItem();
  if(a==='close'){$('#qsDlg').close();return}
@@ -1200,10 +1202,9 @@ $('#qsBody').addEventListener('click',e=>{const b=e.target.closest('[data-qs]');
  if(a==='yes')pid=x.sug;
  else if(a==='link'){pid=$('#qsSel').value;per=+$('#qsPer').value||1;if(!pid){toast('Pick the product first');return}}
  else if(a==='skip')pid='skip';
- x._local=1;if(pid==='skip'){x.status='Skipped'}else{x.pid=pid;x.per=per;x.status='Linked'}
- qsSave({key:x.key,pid,per});qsNext()});
+ spSave({key:x.key,pid,per});qsNext()});
 $('#qsX').addEventListener('click',()=>$('#qsDlg').close());
-$('#qsDlg').addEventListener('close',async()=>{await qsFlush();drawPrices()});
+$('#qsDlg').addEventListener('close',()=>{spFlush();drawPrices()});
 /* login */
 $('#lform').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lgo');b.disabled=true;b.textContent='Signing in…';
  try{const r=await call('login',$('#lname').value,$('#lpw').value);token=r.token;ls.set('tok',token);$('#lpw').value='';status('');load.fresh=true;await load()}catch(err){status((err&&err.message)||'Could not sign in.',true)}
@@ -1448,8 +1449,8 @@ $('#pform').addEventListener('submit',async e=>{e.preventDefault();
  try{const r=await call('saveProducts',token,[it]);$('#pdlg').close();
   delete S.pe.edits[it.id];const nid=!p&&r.ids&&r.ids[0];
   if(nid&&phPending){try{const ph=await call('setProductPhoto',token,nid,phPending.full.split(',')[1],phPending.thumb.split(',')[1]);TH[nid]={v:ph.v,t:ph.t};try{localStorage.setItem('pthumbs',JSON.stringify(TH))}catch(e){}}catch(e){toast('Product added, but the photo did not save. Open it and add the photo again.')}}
-  if(nid&&fromSup){await qsFlush();try{SP.d=await call('linkSupplierItem',token,fromSup.key,nid,1);drawPrices()}catch(e){toast('Product added. Link it to the invoice item from Supplier prices.')}
-   if(QS.adding===fromSup.key&&$('#qsDlg').open){QS.adding=null;const it=SP.d.items.find(i=>i.key===fromSup.key);if(it)it._local=1;qsNext()}}
+  if(nid&&fromSup){await spFlush();try{SP.d=await call('linkSupplierItem',token,fromSup.key,nid,1);drawPrices()}catch(e){toast('Product added. Link it to the invoice item from Supplier prices.')}
+   if(QS.adding===fromSup.key&&$('#qsDlg').open){QS.adding=null;qsNext()}}
   phPending=null;toast(p?(r.counts?'Product and count saved':'Product saved'):`Added ${it.name}`);await load(true)}
  catch(err){const m=/Unknown request/.test(err.message)?'Editing products needs the new server code. It goes live within 5 minutes of being uploaded; try again shortly.':err.message;
   if(/SIGNED_OUT/.test(m)){$('#pdlg').close();fail(err)}else{$('#pErr').textContent=m;$('#pErr').hidden=false}}
@@ -1475,7 +1476,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instWrap').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 41 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 42 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
