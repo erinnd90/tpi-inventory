@@ -384,6 +384,24 @@ dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bac
  .dc-comp{padding:0 8px 8px}
  .dc-it{min-height:48px;font-size:17px}
 }
+/* Ask H2Bro */
+.h2{max-width:760px;margin:auto;display:flex;flex-direction:column;gap:14px}
+.h2-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.h2-head h2{font-size:26px}.h2-head p{margin:2px 0 0}
+.h2-list{display:flex;flex-direction:column;gap:12px}
+.h2-q{align-self:flex-end;max-width:85%;background:var(--g);color:#fff;border-radius:16px 16px 4px 16px;padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.h2-a{align-self:flex-start;max-width:92%;background:var(--card);border:1.5px solid var(--line);border-left:4px solid var(--o);border-radius:4px 16px 16px 16px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:var(--sh)}
+.h2-a.err{border-left-color:var(--warn);color:var(--warn)}
+.h2-src{margin-top:8px;font-size:13px;color:var(--mute);white-space:normal}
+.h2-src .tag{margin:2px 4px 0 0}
+.h2-who{font-size:12px;font-weight:700;color:var(--o);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px;white-space:normal}
+.h2-dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:4px;animation:h2b 1s infinite}
+.h2-dots span:nth-child(2){animation-delay:.15s}.h2-dots span:nth-child(3){animation-delay:.3s}
+@keyframes h2b{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.h2-ideas{display:flex;flex-wrap:wrap;gap:8px}
+.h2-form{position:sticky;bottom:0;display:flex;gap:8px;align-items:flex-end;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.h2-form textarea{flex:1;resize:none;min-height:48px;max-height:160px;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}
+.h2-form .btn{min-width:72px}
 </style>
 </head>
 <body>
@@ -391,7 +409,7 @@ dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bac
 <div class="brand"><img src="logo.png" alt="TPI, The Pool Initiative" width="135" height="56"><div><h1>Inventory</h1>
 <p id="who">Log what you grab, use and return.</p></div></div>
 <nav id="nav" hidden>
-<a href="#log">Log items</a><a href="#chat" id="navChat">Messages<span class="nbadge" id="chatBadge" hidden></span></a><a href="#trucks" id="navTrucks">Trucks</a><a href="#stock">Shop stock</a><a href="#settings">Settings</a>
+<a href="#log">Log items</a><a href="#chat" id="navChat">Messages<span class="nbadge" id="chatBadge" hidden></span></a><a href="#h2bro">Ask H2Bro</a><a href="#trucks" id="navTrucks">Trucks</a><a href="#stock">Shop stock</a><a href="#settings">Settings</a>
 </nav>
 </div></header>
 <main>
@@ -525,6 +543,26 @@ dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bac
 </form>
 </div>
 </section>
+<section id="h2bro-sec" class="sec">
+<div class="h2">
+<div class="h2-head"><div><h2>Ask H2Bro</h2><p class="muted">Answers from the TPI Knowledge Base. Double-check anything that doesn't look right with the office.</p></div>
+<button type="button" class="btn" id="h2New">New chat</button></div>
+<div class="h2-list" id="h2List" aria-live="polite"></div>
+<form class="h2-form" id="h2Form"><textarea id="h2In" rows="1" maxlength="2000" placeholder="Ask about chemistry, equipment, error codes…" aria-label="Your question"></textarea><button class="btn p" id="h2Go">Ask</button></form>
+</div>
+</section>
+<section id="setH2-sec" class="sec">
+<div style="max-width:640px">
+<h3>H2Bro</h3>
+<p class="muted">H2Bro answers techs' questions from the TPI Knowledge Base in Notion. It reads the knowledge base every 6 hours, so new or edited articles show up on their own. Every question is saved in the "H2Bro questions" tab of the sheet.</p>
+<div id="h2Stat" class="panel" style="padding:14px;margin:14px 0"></div>
+<form id="h2Setup">
+<label class="l" for="h2N">1. Notion key (starts with ntn_)</label><input id="h2N" type="password" autocomplete="off" placeholder="Leave blank to keep the saved key">
+<label class="l" for="h2C">2. Claude API key (starts with sk-ant-)</label><input id="h2C" type="password" autocomplete="off" placeholder="Leave blank to keep the saved key">
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn p" id="h2Save">Save keys</button><button type="button" class="btn" id="h2Sync">Sync knowledge base now</button></div>
+</form>
+</div>
+</section>
 <section id="chat-sec" class="sec">
 <div class="dc" id="dc">
 <aside class="dc-side" aria-label="Channels">
@@ -645,14 +683,14 @@ const bagsTxt=(id,u)=>isBag(id)?` (${fmt(u*10)} bags)`:'';
 const galNote=(id,q)=>QUARTER.test(((P[id]&&P[id].name)||'').trim())?` · ${fmt(q*4)} gal`:'';
 const pname=id=>(P[id]&&P[id].name)||'Removed item';
 
-const SECS=['dash','log','chat','trucks','stock','history','inspect','account','setTrucks','setTechs'];
+const SECS=['dash','log','chat','h2bro','setH2','trucks','stock','history','inspect','account','setTrucks','setTechs'];
 // hash route -> section; "admin" routes are hidden from techs
-const ROUTES={'log':{top:'log',sec:'log'},'chat':{top:'chat',sec:'chat'},'trucks':{top:'trucks',sec:'dash',admin:1},'trucks/inventory':{top:'trucks',sec:'trucks'},'trucks/inspections':{top:'trucks',sec:'inspect'},
+const ROUTES={'log':{top:'log',sec:'log'},'chat':{top:'chat',sec:'chat'},'h2bro':{top:'h2bro',sec:'h2bro'},'settings/h2bro':{top:'settings',sec:'setH2',admin:1},'trucks':{top:'trucks',sec:'dash',admin:1},'trucks/inventory':{top:'trucks',sec:'trucks'},'trucks/inspections':{top:'trucks',sec:'inspect'},
  'stock':{top:'stock',sec:'stock',admin:1},'settings':{top:'settings',sec:'account'},'settings/trucks':{top:'settings',sec:'setTrucks',admin:1},'settings/techs':{top:'settings',sec:'setTechs',admin:1},'settings/history':{top:'settings',sec:'history',admin:1}};
 const isAdm=()=>D&&D.me.role==='admin';
 const canSee=v=>D&&ROUTES[v]&&(isAdm()||!ROUTES[v].admin);
 const SUBS=()=>({trucks:isAdm()?[['trucks','Overview'],['trucks/inventory','Inventory'],['trucks/inspections','Inspections']]:[['trucks/inventory','Inventory'],['trucks/inspections','Inspection']],
- settings:isAdm()?[['settings','My account'],['settings/trucks','Trucks'],['settings/techs','Techs & accounts'],['settings/history','History']]:[]});
+ settings:isAdm()?[['settings','My account'],['settings/trucks','Trucks'],['settings/techs','Techs & accounts'],['settings/h2bro','H2Bro'],['settings/history','History']]:[]});
 function show(v){const r=ROUTES[v]||{};document.body.classList.toggle('chatting',r.sec==='chat'&&v!=='login');
  for(const n of ['login',...SECS])document.getElementById(n+'-sec').classList.toggle('on',v==='login'?n==='login':n===r.sec);
  for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+r.top);
@@ -664,7 +702,49 @@ function route(){if(!D){show('login');return}let v=location.hash.slice(1);
  const legacy={dash:'trucks',inspect:'trucks/inspections',history:'settings/history',account:'settings'};if(legacy[v])v=legacy[v];
  if(!canSee(v))v=isAdm()?'trucks':'log';show(v);render(ROUTES[v].sec)}
 addEventListener('hashchange',route);
-function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat()}
+function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat();else if(sec==='h2bro')renderH2();else if(sec==='setH2')renderH2Setup()}
+
+/* Ask H2Bro: chat kept on this phone (last 20 turns), sent to the server for context */
+const H2={busy:false};
+const h2Key=()=>'h2chat_'+((D&&D.me.name)||'').toLowerCase();
+const h2Load=()=>{try{return JSON.parse(ls.get(h2Key())||'[]')}catch(e){return []}};
+const h2Save=t=>ls.set(h2Key(),JSON.stringify(t.slice(-20)));
+const H2_IDEAS=['Pool turned green overnight. Where do I start?','Heater is showing an error code','Salt cell isn\'t making chlorine','How do I test a pump capacitor?'];
+function h2Bubble(t){
+ const src=t.src&&t.src.length?`<div class="h2-src">From: ${t.src.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:'';
+ return `<div class="h2-q">${esc(t.q)}</div>`+(t.a!=null?`<div class="h2-a${t.err?' err':''}"><div class="h2-who">H2Bro</div>${esc(t.a)}${src}</div>`:
+  `<div class="h2-a"><div class="h2-who">H2Bro</div><span class="h2-dots" aria-label="Thinking"><span></span><span></span><span></span></span></div>`)}
+function renderH2(){
+ const t=h2Load(),list=$('#h2List');
+ list.innerHTML=t.length?t.map(h2Bubble).join(''):`<div class="empty" style="text-align:left"><b>Hey, I'm H2Bro.</b> Ask me anything that's in the TPI Knowledge Base: water chemistry, equipment troubleshooting, heater codes, procedures.<div class="h2-ideas" style="margin-top:12px;text-align:left">${H2_IDEAS.map(q=>`<button type="button" class="chip" data-h2q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`;
+ if(H2.pending)list.insertAdjacentHTML('beforeend',h2Bubble({q:H2.pending}));
+ $('#h2Go').disabled=H2.busy;$('#h2New').hidden=!t.length;
+ const last=list.lastElementChild;if(last&&(t.length||H2.pending))last.scrollIntoView({block:'end'})}
+async function h2Ask(q){
+ q=String(q||'').trim();if(!q||H2.busy)return;
+ H2.busy=true;H2.pending=q;$('#h2In').value='';h2Grow();renderH2();
+ const hist=h2Load().filter(x=>!x.err).slice(-6).map(x=>({q:x.q,a:x.a}));
+ let turn;
+ try{const r=await call('h2Ask',token,q,hist);turn={q,a:r.answer,src:r.sources||[]}}
+ catch(e){const m=(e&&e.message)||String(e);if(/SIGNED_OUT/.test(m)){H2.busy=false;H2.pending=null;fail(e);return}turn={q,a:m,err:1}}
+ const t=h2Load();t.push(turn);h2Save(t);H2.busy=false;H2.pending=null;
+ if(document.getElementById('h2bro-sec').classList.contains('on'))renderH2()}
+function h2Grow(){const i=$('#h2In');i.style.height='auto';i.style.height=Math.min(i.scrollHeight,160)+'px'}
+$('#h2Form').addEventListener('submit',e=>{e.preventDefault();h2Ask($('#h2In').value)});
+$('#h2In').addEventListener('input',h2Grow);
+$('#h2In').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(hover:hover)').matches){e.preventDefault();h2Ask($('#h2In').value)}});
+$('#h2List').addEventListener('click',e=>{const b=e.target.closest('[data-h2q]');if(b)h2Ask(b.dataset.h2q)});
+$('#h2New').addEventListener('click',()=>{h2Save([]);renderH2();$('#h2In').focus()});
+function h2StatHTML(s){
+ const ago=s.synced?new Date(s.synced).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'never';
+ const ok=(b,t)=>`<div>${b?'✅':'⬜'} ${t}</div>`;
+ return `<b>${s.ready?'H2Bro is live for everyone.':'H2Bro is not set up yet.'}</b><div style="margin-top:8px;display:grid;gap:4px">${ok(s.notion,'Notion key saved')}${ok(s.claude,'Claude key saved')}${ok(s.articles>0,`Knowledge base: ${s.articles||0} articles · last read ${esc(ago)}`)}</div>`+
+  (s.syncErr?`<p class="tag r" style="margin-top:10px;white-space:normal">Last sync failed: ${esc(s.syncErr)}</p>`:'')}
+async function renderH2Setup(){$('#h2Stat').innerHTML='Checking…';try{$('#h2Stat').innerHTML=h2StatHTML(await call('h2GetSetup',token))}catch(e){fail(e)}}
+$('#h2Setup').addEventListener('submit',async e=>{e.preventDefault();const b=$('#h2Save');b.disabled=true;b.textContent='Checking keys…';
+ try{const s=await call('h2SaveSetup',token,{notion:$('#h2N').value,claude:$('#h2C').value});$('#h2N').value='';$('#h2C').value='';$('#h2Stat').innerHTML=h2StatHTML(s);toast('Saved')}catch(err){fail(err)}finally{b.disabled=false;b.textContent='Save keys'}});
+$('#h2Sync').addEventListener('click',async()=>{const b=$('#h2Sync');b.disabled=true;b.textContent='Reading Notion…';
+ try{const s=await call('h2SyncNow',token);$('#h2Stat').innerHTML=h2StatHTML(s);toast(`Read ${s.articles} articles`)}catch(err){fail(err)}finally{b.disabled=false;b.textContent='Sync knowledge base now'}});
 
 /* login */
 $('#lform').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lgo');b.disabled=true;b.textContent='Signing in…';
@@ -803,7 +883,7 @@ function renderHistory(){
 /* account: admin assigns trucks */
 function renderAccount(){
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 19 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 20 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
