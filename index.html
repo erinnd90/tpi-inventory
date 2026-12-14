@@ -565,12 +565,14 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <section id="account-sec" class="sec">
 <h2 style="font-size:26px" id="accName">Account</h2>
 <p class="muted" id="accInfo"></p>
-<form id="pwform" style="max-width:380px">
+<p style="margin:20px 0 0"><button class="btn" id="pwShow" type="button">Change password</button></p>
+<dialog id="pwdlg" aria-labelledby="pwTitle"><form id="pwform">
+<h3 id="pwTitle">Change password</h3>
 <label class="l" for="opw">Current password</label><input id="opw" type="password" autocomplete="current-password" required>
 <label class="l" for="npw">New password</label><input id="npw" type="password" autocomplete="new-password" minlength="4" required>
-<button class="btn p" style="margin-top:16px">Change password</button>
-</form>
-<p id="instWrap" style="margin:32px 0 0"><button class="btn" id="instShow" type="button">How to put tpiOS on your phone's home screen</button></p>
+<div class="drow"><button type="button" class="btn" id="pwCancel">Cancel</button><button class="btn p">Change password</button></div>
+</form></dialog>
+<p id="instWrap" style="margin:16px 0 0"><button class="btn" id="instShow" type="button">How to put tpiOS on your phone's home screen</button></p>
 <button class="btn" id="signout" style="margin-top:16px">Sign out</button>
 <p class="muted" id="ver" style="margin-top:24px"></p>
 </section>
@@ -856,7 +858,9 @@ $('#lform').addEventListener('submit',async e=>{e.preventDefault();const b=$('#l
  try{const r=await call('login',$('#lname').value,$('#lpw').value);token=r.token;ls.set('tok',token);$('#lpw').value='';status('');load.fresh=true;await load()}catch(err){status((err&&err.message)||'Could not sign in.',true)}
  b.disabled=false;b.textContent='Sign in'});
 $('#signout').addEventListener('click',async()=>{try{if(ls.get('fcmTok')){await call('removePushToken',token,ls.get('fcmTok'));ls.set('fcmTok',null);ls.set('fcmKey',null)}}catch(e){}try{await call('logout',token)}catch(e){}signedOut();status('')});
-$('#pwform').addEventListener('submit',async e=>{e.preventDefault();try{await call('changePassword',token,$('#opw').value,$('#npw').value);$('#opw').value='';$('#npw').value='';toast('Password changed')}catch(err){fail(err)}});
+$('#pwShow').addEventListener('click',()=>{$('#opw').value='';$('#npw').value='';$('#pwdlg').showModal();$('#opw').focus()});
+$('#pwCancel').addEventListener('click',()=>$('#pwdlg').close());
+$('#pwform').addEventListener('submit',async e=>{e.preventDefault();try{await call('changePassword',token,$('#opw').value,$('#npw').value);$('#opw').value='';$('#npw').value='';$('#pwdlg').close();toast('Password changed')}catch(err){$('#pwdlg').close();fail(err)}});
 
 /* log */
 function renderLog(){
@@ -989,7 +993,7 @@ function renderHistory(){
 function renderAccount(){
  $('#instWrap').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 25 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 26 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
