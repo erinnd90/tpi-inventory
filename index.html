@@ -103,6 +103,36 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog form{padding:20px}
 dialog h3{font-size:22px;margin-bottom:6px}
 .drow{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+/* product editor (Shop stock) */
+label.chk{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+label.chk input{width:18px;height:18px;accent-color:#e76f29}
+#pdlg label.chk{margin-top:18px}
+#pdlg .row2{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+@media(max-width:560px){#pdlg label.l{margin-top:12px;font-size:12px}}
+.pe-row [data-sel]{width:18px;height:18px;accent-color:#e76f29}
+#pErr{color:var(--warn);font-weight:600;margin:14px 0 0}
+.pe-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;padding:10px 12px;background:var(--card);border:1.5px solid var(--line);border-radius:10px}
+.pe-tools input[type=text]{flex:0 1 200px;min-height:40px;padding:7px 10px}
+.pe-tools .btn{min-height:40px;padding:6px 12px}
+.pe-row{display:grid;grid-template-columns:22px minmax(170px,2.6fr) minmax(110px,1.2fr) minmax(100px,1.1fr) 76px 86px 118px 66px;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line)}
+.pe-row input[type=text],.pe-row input[type=number],.pe-row select{min-height:38px;padding:6px 8px;font-size:15px;border-radius:7px}
+.pe-row.hd{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1}
+.pe-row.ch{background:rgba(231,111,41,.09);box-shadow:inset 3px 0 0 #e76f29}
+.pe-row.off input[type=text]{opacity:.55;text-decoration:line-through}
+.pe-row .pe-a{font-size:13px}
+.pe-row [data-l]{display:none}
+.pe-bar{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:10px 12px;margin-top:10px;background:var(--bg);border-top:2px solid #e76f29;z-index:2}
+.pe-bar span{margin-right:auto;font-weight:600}
+@media(max-width:760px){
+ .pe-row{grid-template-columns:22px repeat(4,minmax(0,1fr));grid-template-areas:"s n n n a" ". t t p p" ". m c k k";row-gap:4px;padding:10px 4px}
+ .pe-row.hd{display:none}
+ .pe-row>:nth-child(1){grid-area:s}.pe-row>:nth-child(2){grid-area:n}.pe-row>:nth-child(3){grid-area:t}.pe-row>:nth-child(4){grid-area:p}
+ .pe-row>:nth-child(5){grid-area:m}.pe-row>:nth-child(6){grid-area:c}.pe-row>:nth-child(7){grid-area:k}.pe-row>:nth-child(8){grid-area:a}
+ .pe-row input[type=text],.pe-row input[type=number],.pe-row select{font-size:16px}
+ .pe-row [data-l]{display:block;font-size:11px;color:var(--mute);font-weight:600;margin-bottom:1px}
+ .pe-bar{padding:10px 4px}.pe-bar span{font-size:14px}
+ .pe-tools input[type=text]{flex:1 1 140px}
+}
 .scroll{overflow-x:auto}
 textarea{min-height:120px}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
@@ -651,10 +681,17 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <h3 style="margin-bottom:10px">All products</h3>
 <div class="tools">
 <input type="search" id="sq" placeholder="Search products or part #">
+<button class="btn" id="pAdd" hidden>＋ Add product</button><button class="btn" id="peToggle" hidden>Edit all products</button>
 </div>
 <div class="seg" id="stypes"></div>
 <div id="slist"></div>
-<p class="muted" id="adminHint" hidden>Tap a product to set its shop count after a physical count. Add or rename products in the Products tab of the Google Sheet.</p>
+<div id="pedit" hidden>
+<div class="pe-tools"><label class="chk"><input type="checkbox" id="peAll"> Select all shown</label><span class="muted" id="peSelN"></span><span style="margin-left:auto"></span><input type="text" id="peMoveTo" list="pTypes" placeholder="Category" aria-label="Category for selected products" maxlength="60"><button class="btn" id="peMove">Move selected</button></div>
+<div id="peList"></div>
+<div class="pe-bar"><span id="peN">No changes yet</span><button class="btn" id="peDiscard" disabled>Discard</button><button class="btn p" id="peSave" disabled>Save changes</button></div>
+</div>
+<datalist id="pTypes"></datalist>
+<p class="muted" id="adminHint" hidden>Tap a product to edit it or set its shop count after a physical count. Use Edit all products to change many at once, like adding part numbers or moving products to new categories.</p>
 </section>
 
 <section id="history-sec" class="sec">
@@ -733,6 +770,17 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div><label class="l" for="apTruck">Truck</label><select id="apTruck"></select></div></div>
 <button class="btn p" style="margin-top:16px">Add person</button>
 </form>
+</div>
+</section>
+<section id="setPrices-sec" class="sec">
+<div style="max-width:760px">
+<h3>Supplier prices</h3>
+<p class="muted">The app reads Heritage order emails and SCP invoices in the office inbox and keeps each product's cost at the newest price you paid. Link each supplier item to a product once. After that, new invoices update the cost on their own. Products with a matching part # are linked for you.</p>
+<div id="spStat" class="panel" style="padding:14px;margin:14px 0"></div>
+<div class="tools"><input type="search" id="spQ" placeholder="Search supplier items, part # or product"><button type="button" class="btn" id="spScan">Check for new invoices</button></div>
+<div class="seg" id="spTabs"></div>
+<div class="panel" id="spList"></div>
+<p class="muted" style="margin-top:12px">"Units in 1 of yours" is how many of the supplier's units make one of the units you count in the app. Example: if the app counts spin disks by the box of 10 bags and the invoice prices each bag, enter 10. The cost becomes the newest price × that number. Every price line is also saved in the "Supplier prices" tab of the sheet.</p>
 </div>
 </section>
 <section id="setH2-sec" class="sec">
@@ -817,10 +865,18 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="drow"><button type="button" class="btn" id="idel" hidden style="margin-right:auto;color:var(--warn)">Delete</button><button class="btn" value="cancel">Close</button><button class="btn p" value="save" id="isave" hidden>Save</button></div>
 </form></dialog>
 
-<dialog id="adlg"><form method="dialog">
-<h3 id="attl">Shop count</h3>
-<label class="l" for="acount">Count in the shop right now</label><input id="acount" type="number" step="any" inputmode="decimal">
-<div class="drow"><button class="btn" value="cancel">Cancel</button><button class="btn p" value="ok">Save</button></div>
+<dialog id="pdlg"><form id="pform">
+<h3 id="pttl">Edit product</h3>
+<label class="l" for="pName">Name</label><input type="text" id="pName" required maxlength="150" autocomplete="off">
+<div class="row2"><div><label class="l" for="pType">Category</label><input type="text" id="pType" list="pTypes" maxlength="60" autocomplete="off" placeholder="Pick or type a new one"></div>
+<div><label class="l" for="pPart">Part #</label><input type="text" id="pPart" maxlength="60" autocomplete="off"></div></div>
+<div class="row2"><div><label class="l" for="pMin">Min stock (reorder at)</label><input type="number" id="pMin" step="any" min="0" inputmode="decimal"></div>
+<div><label class="l" for="pCost">Cost each ($)</label><input type="number" id="pCost" step="any" min="0" inputmode="decimal"></div></div>
+<div class="row2"><div><label class="l" for="pCount" id="pCountL">Shop count now</label><input type="number" id="pCount" step="any" min="0" inputmode="decimal"></div>
+<div><label class="l" for="pTruck">Kept on trucks?</label><select id="pTruck"><option value="1">Yes</option><option value="0">No, shop-only (brushes, nets)</option></select></div></div>
+<label class="chk" id="pHideL"><input type="checkbox" id="pHide"> Hide this product (its history is kept)</label>
+<p id="pErr" hidden></p>
+<div class="drow"><button type="button" class="btn" id="pCancel">Cancel</button><button class="btn p" id="pSave">Save</button></div>
 </form></dialog>
 
 <dialog id="instdlg" aria-labelledby="instT"><form method="dialog">
@@ -924,7 +980,7 @@ async function load(quiet){
  if(!token){show('login');tpiBootDone();return}
  if(!quiet)status('Loading…');
  try{D=await call('getState',token);P={};for(const p of D.products)P[p.id]=p;
-  $('#nav').hidden=false;$('#who').textContent='Signed in as '+D.me.name;$('#accName').textContent=D.me.name;$('#adminHint').hidden=D.me.role!=='admin';
+  $('#nav').hidden=false;$('#who').textContent='Signed in as '+D.me.name;$('#accName').textContent=D.me.name;$('#adminHint').hidden=$('#pAdd').hidden=$('#peToggle').hidden=D.me.role!=='admin';
   status('');route();chatTick();pushSync();maybeInstallGuide(load.fresh);load.fresh=false}catch(e){fail(e)}
  tpiBootDone()
 }
@@ -940,15 +996,15 @@ const bagsTxt=(id,u)=>isBag(id)?` (${fmt(u*10)} bags)`:'';
 const galNote=(id,q)=>QUARTER.test(((P[id]&&P[id].name)||'').trim())?` · ${fmt(q*4)} gal`:'';
 const pname=id=>(P[id]&&P[id].name)||'Removed item';
 
-const SECS=['dash','log','chat','setH2','trucks','stock','history','inspect','account','setTrucks','setTechs'];
+const SECS=['dash','log','chat','setH2','setPrices','trucks','stock','history','inspect','account','setTrucks','setTechs'];
 // hash route -> section; "admin" routes are hidden from techs
-const ROUTES={'log':{top:'fleet',sec:'log'},'chat':{top:'chat',sec:'chat'},'settings/h2bro':{top:'settings',sec:'setH2',admin:1},'trucks':{top:'fleet',sec:'dash',admin:1},'trucks/inventory':{top:'fleet',sec:'trucks'},'trucks/inspections':{top:'fleet',sec:'inspect'},
+const ROUTES={'log':{top:'fleet',sec:'log'},'chat':{top:'chat',sec:'chat'},'settings/h2bro':{top:'settings',sec:'setH2',admin:1},'settings/prices':{top:'settings',sec:'setPrices',admin:1},'trucks':{top:'fleet',sec:'dash',admin:1},'trucks/inventory':{top:'fleet',sec:'trucks'},'trucks/inspections':{top:'fleet',sec:'inspect'},
  'stock':{top:'fleet',sec:'stock',admin:1},'settings':{top:'settings',sec:'account'},'settings/trucks':{top:'settings',sec:'setTrucks',admin:1},'settings/techs':{top:'settings',sec:'setTechs',admin:1},'settings/history':{top:'settings',sec:'history',admin:1}};
 const isAdm=()=>D&&D.me.role==='admin';
 const canSee=v=>D&&ROUTES[v]&&(isAdm()||!ROUTES[v].admin);
 // Fleet & Supply holds everything inventory: logging, trucks, inspections and shop stock
 const SUBS=()=>({fleet:isAdm()?[['log','Log items'],['trucks','Trucks'],['trucks/inventory','Truck inventory'],['trucks/inspections','Inspections'],['stock','Shop stock']]:[['log','Log items'],['trucks/inventory','My truck'],['trucks/inspections','Inspection']],
- settings:isAdm()?[['settings','My account'],['settings/trucks','Trucks'],['settings/techs','Techs & accounts'],['settings/h2bro','H2Bro'],['settings/history','History']]:[]});
+ settings:isAdm()?[['settings','My account'],['settings/trucks','Trucks'],['settings/techs','Techs & accounts'],['settings/h2bro','H2Bro'],['settings/prices','Supplier prices'],['settings/history','History']]:[]});
 function show(v){const r=ROUTES[v]||{};document.body.classList.toggle('chatting',r.sec==='chat'&&v!=='login');
  for(const n of ['login',...SECS])document.getElementById(n+'-sec').classList.toggle('on',v==='login'?n==='login':n===r.sec);
  for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.dataset.top===r.top);
@@ -961,7 +1017,7 @@ function route(){if(!D){show('login');return}let v=location.hash.slice(1);
  const legacy={dash:'trucks',inspect:'trucks/inspections',history:'settings/history',account:'settings'};if(legacy[v])v=legacy[v];
  if(!canSee(v))v='chat';show(v);render(ROUTES[v].sec)}
 addEventListener('hashchange',route);
-function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat();else if(sec==='setH2')renderH2Setup()}
+function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat();else if(sec==='setH2')renderH2Setup();else if(sec==='setPrices')renderPrices()}
 
 /* H2Bro private chat (inside Messages). Each chat is saved on this device; past chats live in the Chats panel. */
 const H2_BOT='H2Bro',h2On=()=>chatOn()&&CH.open==='h2bro';
@@ -1049,6 +1105,57 @@ $('#h2Setup').addEventListener('submit',async e=>{e.preventDefault();const b=$('
  try{const s=await call('h2SaveSetup',token,{notion:$('#h2N').value,claude:$('#h2C').value});$('#h2N').value='';$('#h2C').value='';$('#h2Stat').innerHTML=h2StatHTML(s);toast('Saved')}catch(err){fail(err)}finally{b.disabled=false;b.textContent='Save keys'}});
 $('#h2Sync').addEventListener('click',async()=>{const b=$('#h2Sync');b.disabled=true;b.textContent='Reading Notion…';
  try{const s=await call('h2SyncNow',token);$('#h2Stat').innerHTML=h2StatHTML(s);toast(`Read ${s.articles} articles`)}catch(err){fail(err)}finally{b.disabled=false;b.textContent='Sync knowledge base now'}});
+
+/* supplier prices (Settings): Heritage + SCP invoices from office@ set product costs */
+const SP={d:null,tab:'New',busy:false};
+const spMoney=n=>'$'+(+n||0).toFixed(2);
+const spWhen=t=>t?new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'never';
+async function renderPrices(){if(!SP.d)$('#spStat').innerHTML='Checking…';try{SP.d=await call('getSupplierPrices',token);drawPrices()}catch(e){$('#spStat').innerHTML='';fail(/Unknown request/.test(e.message)?new Error('The server update for supplier prices is not live yet. Try again in 5 minutes.'):e)}}
+function spSetupHTML(d){
+ const copy=(v,l)=>`<span style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap"><code style="user-select:all;word-break:break-all">${esc(v)}</code><button type="button" class="btn" data-spcopy="${esc(v)}" style="padding:4px 10px;font-size:13px">Copy ${esc(l)}</button></span>`;
+ if(!d.sa)return `<b>First set up phone alerts</b><p class="muted" style="margin:6px 0 0">The price reader signs in to Google with the same service account as phone alerts. Finish Settings &gt; My account &gt; Phone alerts, then come back here.</p>`;
+ return `<b>Connect the office inbox (one time)</b><ol style="margin:8px 0 0;padding-left:20px;display:grid;gap:10px">
+ <li>Turn on the Gmail API in the Google Cloud project <b>${esc(d.project)}</b>: <a href="https://console.cloud.google.com/apis/library/gmail.googleapis.com?project=${encodeURIComponent(d.project)}" target="_blank" rel="noopener">open it and click Enable</a>.</li>
+ <li>In Google Admin, open <a href="https://admin.google.com/ac/owl/domainwidedelegation" target="_blank" rel="noopener">Domain-wide delegation</a> and click <b>Add new</b>.<br>Client ID: ${d.clientId?copy(d.clientId,'ID'):'<i>could not read it yet, tap Check below</i>'}<br>OAuth scopes: ${copy('https://www.googleapis.com/auth/gmail.readonly','scope')}<br>Then click <b>Authorize</b>. This lets the app read mail (read-only) as ${esc(d.mailbox)}.</li>
+ <li>Wait about 5 minutes, then tap <b>Check for new invoices</b>.</li></ol>`+(d.claude?'':`<p class="tag r" style="margin-top:10px;white-space:normal">SCP invoices are PDFs that Claude reads. Save the Claude key in Settings &gt; H2Bro first.</p>`)}
+function drawPrices(){const d=SP.d;if(!d)return;
+ const connected=d.docs>0||(d.last&&!d.err);
+ let st=connected?`<b>${d.pending?'Catching up on past invoices…':'Reading '+esc(d.mailbox)+' every 30 minutes.'}</b><div class="muted" style="margin-top:6px">${d.docs} supplier emails read · last check ${esc(spWhen(d.last))}${d.pending?` · ${d.pending} still to read (this finishes on its own over the next few hours)`:''}</div>`:spSetupHTML(d);
+ if(d.err)st+=`<p class="tag r" style="margin-top:10px;white-space:normal">Last check failed: ${esc(d.err)}</p>`;
+ if(d.costs&&d.costs.length)st+=`<p style="margin:10px 0 0">Costs updated: ${d.costs.map(c=>esc(c.name)+' '+spMoney(c.from)+' → '+spMoney(c.to)).join(', ')}</p>`;
+ if(connected&&d.recent&&d.recent.length)st+=`<details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Latest emails read</summary>${d.recent.map(r=>`<div class="muted" style="font-size:13px;margin-top:4px">${esc(r.date)} · ${esc(r.supplier)} ${esc(r.doc)}${r.po?' · PO '+esc(r.po):''} · ${r.lines} line${r.lines===1?'':'s'}${r.status!=='Read'?' · '+esc(r.status):''}</div>`).join('')}</details>`;
+ $('#spStat').innerHTML=st;
+ const it=d.items||[],n={New:0,Linked:0,Ignored:0};it.forEach(x=>n[x.status==='Ignored'?'Ignored':x.pid?'Linked':'New']++);
+ $('#spTabs').innerHTML=[['New','Needs a product'],['Linked','Linked'],['Ignored','Ignored']].map(([k,l])=>`<button type="button" class="chip" aria-pressed="${SP.tab===k}" data-sptab="${k}">${l} <small class="muted">${n[k]}</small></button>`).join('');
+ const q=$('#spQ').value.trim().toLowerCase();
+ const rows=it.filter(x=>(x.status==='Ignored'?'Ignored':x.pid?'Linked':'New')===SP.tab).filter(x=>!q||[x.item,x.desc,x.supplier,pname(x.pid)].join(' ').toLowerCase().includes(q))
+  .sort((a,b)=>b.date.localeCompare(a.date));
+ const prods=D.products.slice().sort((a,b)=>a.name.localeCompare(b.name));
+ const opts=sel=>`<option value="">Pick a product…</option>`+prods.map(p=>`<option value="${esc(p.id)}"${p.id===sel?' selected':''}>${esc(p.name)}${p.part?' · '+esc(p.part):''}</option>`).join('');
+ $('#spList').innerHTML=rows.length?rows.slice(0,300).map(x=>`<div class="pr" data-sp="${esc(x.key)}">
+  <div class="ihead"><div><b>${esc(x.item)}</b> <span class="tag">${esc(x.supplier)}</span><small class="muted" style="display:block">${esc(x.desc)}</small></div><div style="text-align:right;flex-shrink:0"><b>${spMoney(x.price)}</b><small class="muted">/${esc(x.uom||'ea')}</small><small class="muted" style="display:block">${esc(x.date)}</small><small class="muted" style="display:block">#${esc(x.doc)}</small></div></div>
+  ${x.status==='Ignored'?`<div class="ifoot"><span class="muted">Ignored, so it never changes a cost.</span><button type="button" class="btn" data-spun>Un-ignore</button></div>`:
+  `<div class="prrow" style="grid-template-columns:minmax(0,1fr) 110px"><select data-spp aria-label="Product for ${esc(x.item)}">${opts(x.pid)}</select><label style="display:grid;gap:2px;font-size:12px" class="muted">Units in 1 of yours<input type="number" min="0.001" step="any" inputmode="decimal" value="${x.per||1}" data-spper></label></div>
+  <div class="ifoot"><span class="muted" style="font-size:13px">${x.pid?`Cost ${spMoney(x.price*(x.per||1))} per ${esc(pname(x.pid))}${x.status==='Auto-linked'?' · matched by part #':''}${x.set?' · last change '+esc(x.set):''}`:'Not linked yet'}</span><span style="display:flex;gap:8px">${x.pid?'<button type="button" class="btn" data-spun>Unlink</button>':'<button type="button" class="btn" data-spig>Ignore</button>'}<button type="button" class="btn p" data-spok>${x.pid?'Save':'Link'}</button></span></div>`}</div>`).join('')+(rows.length>300?`<div class="pr muted">Showing 300 of ${rows.length}. Search to narrow it down.</div>`:'')
+  :`<div class="pr muted">${SP.tab==='New'?(it.length?'Every supplier item is linked or ignored. 🎉':'No supplier items yet.'):'Nothing here.'}</div>`}
+$('#spQ').addEventListener('input',drawPrices);
+$('#spTabs').addEventListener('click',e=>{const b=e.target.closest('[data-sptab]');if(!b)return;SP.tab=b.dataset.sptab;drawPrices()});
+$('#spStat').addEventListener('click',async e=>{const b=e.target.closest('[data-spcopy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.spcopy);toast('Copied')}catch(err){toast('Select it and copy')}});
+$('#spScan').addEventListener('click',async()=>{if(SP.busy)return;const b=$('#spScan');SP.busy=true;b.disabled=true;b.textContent='Reading emails… (up to 2 minutes)';
+ try{SP.d=await call('supplierScanNow',token);const r=SP.d.result;drawPrices();
+  if(r&&!SP.d.err)toast(r.read?`Read ${r.read} email${r.read>1?'s':''}, ${r.lines} price line${r.lines===1?'':'s'}`:'No new invoices');if(r&&r.costs&&r.costs.length)await load(true)}
+ catch(err){fail(err)}finally{SP.busy=false;b.disabled=false;b.textContent='Check for new invoices'}});
+$('#spList').addEventListener('click',async e=>{const c=e.target.closest('[data-sp]');if(!c)return;
+ const ok=e.target.closest('[data-spok]'),ig=e.target.closest('[data-spig]'),un=e.target.closest('[data-spun]');if(!ok&&!ig&&!un)return;
+ let pid='',per=1;
+ if(ok){pid=c.querySelector('[data-spp]').value;per=+c.querySelector('[data-spper]').value||1;if(!pid)return status('Pick which product this supplier item is.',true)}
+ if(ig)pid='ignore';
+ const b=ok||ig||un;b.disabled=true;
+ try{SP.d=await call('linkSupplierItem',token,c.dataset.sp,pid,per);status('');drawPrices();
+  const ch=SP.d.costs||[];toast(ch.length?ch.map(x=>`${x.name}: ${spMoney(x.from)} → ${spMoney(x.to)}`).join(' · '):ig?'Ignored':un?'Done':'Linked');if(ch.length)await load(true)}
+ catch(err){b.disabled=false;fail(err)}});
+$('#spList').addEventListener('change',e=>{const s=e.target.closest('[data-spp]');if(!s)return;const c=s.closest('[data-sp]'),x=SP.d.items.find(i=>i.key===c.dataset.sp);
+ const k=c.querySelector('[data-spok]');if(k&&x)k.textContent=x.pid&&s.value===x.pid?'Save':'Link'});
 
 /* login */
 $('#lform').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lgo');b.disabled=true;b.textContent='Signing in…';
@@ -1148,9 +1255,20 @@ $('#cdlg').addEventListener('close',async()=>{
 });
 
 /* stock */
+// Product editor: S.pe holds unsaved edits from "Edit all products" (id -> changed fields) and the selection.
+S.pe={on:false,edits:{},sel:new Set()};
+const PF=['name','type','part','min','cost','onTruck','active'];
+const allProds=()=>[...D.products,...(D.hiddenProducts||[])];
+const pById=id=>allProds().find(p=>p.id===id);
+const pBase=p=>({name:p.name,type:p.type||'',part:p.part||'',min:+p.min||0,cost:+p.cost||0,onTruck:p.onTruck!==false,active:p.active!==false});
+const pCur=p=>Object.assign(pBase(p),S.pe.edits[p.id]||{});
+const peDirty=()=>Object.keys(S.pe.edits).length;
+function fillTypes(){const t=[...new Set([...allProds().map(p=>pCur(p).type),...Object.values(S.pe.edits).map(e=>e.type)].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ $('#pTypes').innerHTML=t.map(x=>`<option value="${esc(x)}">`).join('');return t}
 function renderStock(){
- const types=[...new Set(D.products.map(p=>p.type).filter(Boolean))].sort();
- if(S.stype&&!types.includes(S.stype))S.stype='';
+ const edit=S.pe.on&&isAdm(),src=edit?allProds():D.products,typeOf=p=>edit?pCur(p).type:p.type;
+ const types=[...new Set(src.map(typeOf).filter(Boolean))].sort();fillTypes();
+ if(S.stype&&!(edit&&S.stype==='__none')&&!types.includes(S.stype))S.stype='';
  const sel={value:S.stype||''};
  drawDash();loadPR();
  const onT={};for(const t in D.truck)for(const p in D.truck[t])onT[p]=(onT[p]||0)+Math.max(0,D.truck[t][p]);
@@ -1158,17 +1276,92 @@ function renderStock(){
  const val=all.reduce((a,r)=>a+Math.max(0,r.s+r.t)*r.p.cost,0),nre=all.filter(r=>r.re).length;
  const shopV=all.reduce((a,r)=>a+Math.max(0,r.s)*r.p.cost,0);
  $('#sfigs').innerHTML=`<button class="tile${nre?' w':''}" data-sre="1"><b>${nre}</b><span>Need reorder${S.sre?' · showing only these':''}</span></button><div class="tile"><b>${all.length}</b><span>Products</span></div><div class="tile"><b>${money(shopV)}</b><span>In the shop (at cost)</span></div><div class="tile"><b>${money(val-shopV)}</b><span>On trucks (at cost)</span></div>`;
- const cnt=t=>all.filter(r=>!t||r.p.type===t).length;
- $('#stypes').innerHTML=['',...types].map(t=>`<button class="chip" data-st="${esc(t)}" aria-pressed="${(S.stype||'')===t}">${esc(t||'All')} <small class="muted">${cnt(t)}</small></button>`).join('')+`<button class="chip" data-st="__re" aria-pressed="${!!S.sre}" style="margin-left:auto">Needs reorder <small class="muted">${nre}</small></button>`;
- const q=$('#sq').value.trim().toLowerCase(),ty=sel.value,adm=D.me.role==='admin';
+ const cnt=t=>src.filter(p=>!t||typeOf(p)===t).length;
+ const noType=edit&&src.some(p=>!typeOf(p));
+ $('#stypes').innerHTML=['',...types].map(t=>`<button class="chip" data-st="${esc(t)}" aria-pressed="${(S.stype||'')===t}">${esc(t||'All')} <small class="muted">${cnt(t)}</small></button>`).join('')
+  +(noType?`<button class="chip" data-st="__none" aria-pressed="${S.stype==='__none'}">No category <small class="muted">${src.filter(p=>!typeOf(p)).length}</small></button>`:'')
+  +(edit?'':`<button class="chip" data-st="__re" aria-pressed="${!!S.sre}" style="margin-left:auto">Needs reorder <small class="muted">${nre}</small></button>`);
+ const q=$('#sq').value.trim().toLowerCase(),ty=sel.value,adm=isAdm();
+ $('#peToggle').textContent=edit?'Done editing':'Edit all products';
+ $('#slist').hidden=edit;$('#pedit').hidden=!edit;
+ if(edit){
+  const list=src.filter(p=>{const c=pCur(p);return (!ty||(ty==='__none'?!c.type:c.type===ty))&&(!q||(c.name+' '+c.part+' '+p.name+' '+p.part).toLowerCase().includes(q))})
+   .sort((a,b)=>(b.active!==false)-(a.active!==false)||a.name.localeCompare(b.name));
+  S.pe.shown=list.map(p=>p.id);
+  const row=p=>{const c=pCur(p),ch=!!S.pe.edits[p.id];return `<div class="pe-row${ch?' ch':''}${c.active?'':' off'}" data-peid="${esc(p.id)}">
+<input type="checkbox" data-sel aria-label="Select ${esc(c.name)}"${S.pe.sel.has(p.id)?' checked':''}>
+<div><span data-l>Name</span><input type="text" data-f="name" value="${esc(c.name)}" maxlength="150" aria-label="Name"></div>
+<div><span data-l>Category</span><input type="text" data-f="type" value="${esc(c.type)}" list="pTypes" maxlength="60" aria-label="Category"></div>
+<div><span data-l>Part #</span><input type="text" data-f="part" value="${esc(c.part)}" maxlength="60" aria-label="Part number" placeholder="—"></div>
+<div><span data-l>Min</span><input type="number" data-f="min" value="${c.min}" step="any" min="0" inputmode="decimal" aria-label="Min stock"></div>
+<div><span data-l>Cost $</span><input type="number" data-f="cost" value="${c.cost||''}" step="any" min="0" inputmode="decimal" aria-label="Cost" placeholder="0"></div>
+<div><span data-l>Kept on</span><select data-f="onTruck" aria-label="Kept on trucks"><option value="1"${c.onTruck?' selected':''}>Trucks</option><option value="0"${c.onTruck?'':' selected'}>Shop only</option></select></div>
+<label class="chk pe-a"><input type="checkbox" data-f="active"${c.active?' checked':''}> Show</label></div>`};
+  $('#peList').innerHTML=list.length?`<div class="pe-row hd"><span></span><span>Name</span><span>Category</span><span>Part #</span><span>Min</span><span>Cost $</span><span>Kept on</span><span>Show</span></div>`+list.map(row).join(''):'<div class="empty">No products match.</div>';
+  peBar();return;
+ }
  const list=all.filter(r=>(!ty||r.p.type===ty)&&(!S.sre||r.re)&&(!q||(r.p.name+' '+r.p.part).toLowerCase().includes(q))).sort((a,b)=>(b.re-a.re)||a.p.name.localeCompare(b.p.name));
  $('#slist').innerHTML=list.length?`<table class="stack"><thead><tr><th>Product</th><th>Type</th><th class="n">In shop</th><th class="n">On trucks</th><th class="n">Min</th><th>Status</th></tr></thead><tbody>${list.map(r=>`<tr class="${adm?'click':''}" data-pid="${esc(r.p.id)}"><td>${esc(r.p.name)}${r.p.part?`<br><small class="muted">#${esc(r.p.part)}</small>`:''}</td><td>${esc(r.p.type)}</td><td class="n ${r.s<0?'neg':''}">${fmt(r.s)}</td><td class="n">${fmt(r.t)}</td><td class="n">${fmt(r.p.min)}</td><td>${r.re?'<span class="tag r">Reorder</span>':'<span class="tag">OK</span>'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No products match.</div>';
 }
+function peBar(){const n=peDirty(),k=S.pe.sel.size,shown=S.pe.shown||[];
+ $('#peN').textContent=n?`${n} changed, not saved`:'No changes yet';
+ $('#peSave').disabled=$('#peDiscard').disabled=!n;
+ $('#peSelN').textContent=k?`${k} selected`:'';
+ const all=$('#peAll');all.checked=shown.length>0&&shown.every(id=>S.pe.sel.has(id));all.indeterminate=!all.checked&&shown.some(id=>S.pe.sel.has(id))}
+function peSet(id,f,v){const p=pById(id);if(!p)return;const b=pBase(p),e=Object.assign({},S.pe.edits[id]||{});
+ if(f==='min'||f==='cost')v=v===''?0:+v;if(f==='name'||f==='type'||f==='part')v=String(v).replace(/\s+/g,' ').trim();
+ if(v===b[f])delete e[f];else e[f]=v;
+ if(Object.keys(e).length)S.pe.edits[id]=e;else delete S.pe.edits[id];
+ const r=$(`#peList [data-peid="${CSS.escape(id)}"]`);if(r){r.classList.toggle('ch',!!S.pe.edits[id]);r.classList.toggle('off',!pCur(p).active)}
+ peBar()}
+$('#peList').addEventListener('input',e=>{const r=e.target.closest('[data-peid]');if(!r)return;const id=r.dataset.peid;
+ if(e.target.matches('[data-sel]')){e.target.checked?S.pe.sel.add(id):S.pe.sel.delete(id);peBar();return}
+ const f=e.target.dataset.f;if(!f)return;
+ peSet(id,f,f==='active'?e.target.checked:f==='onTruck'?e.target.value==='1':e.target.value)});
+$('#peList').addEventListener('change',e=>{if(e.target.dataset.f==='type')fillTypes()});
+$('#peAll').addEventListener('change',e=>{for(const id of S.pe.shown||[])e.target.checked?S.pe.sel.add(id):S.pe.sel.delete(id);
+ for(const c of document.querySelectorAll('#peList [data-sel]'))c.checked=e.target.checked;peBar()});
+$('#peMove').addEventListener('click',()=>{const t=$('#peMoveTo').value.replace(/\s+/g,' ').trim(),ids=[...S.pe.sel];
+ if(!ids.length){toast('Tick the products to move first');return}
+ if(!t){toast('Type or pick a category first');$('#peMoveTo').focus();return}
+ for(const id of ids)peSet(id,'type',t);S.pe.sel.clear();$('#peMoveTo').value='';
+ toast(`Moved ${ids.length} to ${t}. Save changes to keep it.`);renderStock()});
+$('#peDiscard').addEventListener('click',()=>{S.pe.edits={};S.pe.sel.clear();renderStock();toast('Changes discarded')});
+$('#peSave').addEventListener('click',async()=>{const ids=Object.keys(S.pe.edits);if(!ids.length)return;
+ const items=ids.map(id=>{const p=pById(id);return p&&Object.assign({id},pCur(p))}).filter(Boolean);
+ const bad=items.find(i=>!i.name);if(bad){toast('Every product needs a name');return}
+ const b=$('#peSave');b.disabled=true;b.textContent='Saving…';
+ try{const r=await call('saveProducts',token,items);S.pe.edits={};toast(`Saved ${r.changed} product${r.changed===1?'':'s'}`);await load(true)}
+ catch(err){fail(/Unknown request/.test(err.message)?new Error('Editing products needs the new server code. It goes live within 5 minutes of being uploaded; try again shortly.'):err)}
+ finally{b.textContent='Save changes';peBar()}});
+$('#peToggle').addEventListener('click',()=>{if(S.pe.on&&peDirty()){toast('Save or discard your changes first');$('#peSave').scrollIntoView({behavior:'smooth',block:'center'});return}
+ S.pe.on=!S.pe.on;S.pe.sel.clear();if(!S.pe.on&&S.stype==='__none')S.stype='';renderStock()});
+addEventListener('beforeunload',e=>{if(S.pe.on&&peDirty()){e.preventDefault();e.returnValue=''}});
 $('#sq').addEventListener('input',renderStock);
 $('#stypes').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const v=b.dataset.st;if(v==='__re')S.sre=!S.sre;else S.stype=v;renderStock()});
+// One product: tap a row (or Add product) to edit name, category, part #, min, cost, shop count, shop-only and hidden.
 let adjId=null;
-$('#slist').addEventListener('click',e=>{const r=e.target.closest('[data-pid]');if(!r||D.me.role!=='admin')return;adjId=r.dataset.pid;$('#attl').textContent=pname(adjId);$('#acount').value=fmt(D.shop[adjId]);$('#adlg').showModal()});
-$('#adlg').addEventListener('close',async()=>{if($('#adlg').returnValue!=='ok'||!adjId)return;try{await call('setShopCount',token,adjId,+$('#acount').value||0);toast('Count saved');load(true)}catch(e){fail(e)}});
+function openProd(id){adjId=id||null;const p=id&&pById(id),c=p?pBase(p):{name:'',type:S.stype&&S.stype!=='__none'?S.stype:'',part:'',min:0,cost:0,onTruck:true,active:true};fillTypes();
+ $('#pttl').textContent=p?'Edit product':'Add a product';
+ $('#pName').value=c.name;$('#pType').value=c.type;$('#pPart').value=c.part;$('#pMin').value=c.min;$('#pCost').value=c.cost||'';
+ $('#pCount').value=p?fmt(D.shop[id]||0):'';$('#pCountL').textContent=p?'Shop count now':'Starting shop count';
+ $('#pTruck').value=c.onTruck?'1':'0';$('#pHide').checked=!c.active;$('#pHideL').hidden=!p;$('#pSave').disabled=false;
+ $('#pErr').hidden=true;$('#pdlg').showModal();if(p)document.activeElement.blur();else $('#pName').focus()}
+$('#slist').addEventListener('click',e=>{const r=e.target.closest('[data-pid]');if(!r||!isAdm())return;openProd(r.dataset.pid)});
+$('#pAdd').addEventListener('click',()=>openProd(null));
+$('#pCancel').addEventListener('click',()=>$('#pdlg').close());
+$('#pform').addEventListener('submit',async e=>{e.preventDefault();
+ const p=adjId&&pById(adjId),cnt=$('#pCount').value.trim();
+ const it={name:$('#pName').value.replace(/\s+/g,' ').trim(),type:$('#pType').value.replace(/\s+/g,' ').trim(),part:$('#pPart').value.trim(),
+  min:+$('#pMin').value||0,cost:+$('#pCost').value||0,onTruck:$('#pTruck').value==='1',active:!$('#pHide').checked};
+ if(p){it.id=p.id;if(cnt!==''&&+cnt!==(D.shop[p.id]||0))it.count=+cnt}else it.count=cnt===''?0:+cnt;
+ if(!it.name){toast('Give the product a name');return}
+ $('#pSave').disabled=true;
+ try{const r=await call('saveProducts',token,[it]);$('#pdlg').close();
+  delete S.pe.edits[it.id];toast(p?(r.counts?'Product and count saved':'Product saved'):`Added ${it.name}`);await load(true)}
+ catch(err){const m=/Unknown request/.test(err.message)?'Editing products needs the new server code. It goes live within 5 minutes of being uploaded; try again shortly.':err.message;
+  if(/SIGNED_OUT/.test(m)){$('#pdlg').close();fail(err)}else{$('#pErr').textContent=m;$('#pErr').hidden=false}}
+ finally{$('#pSave').disabled=false}});
 
 /* history */
 function renderHistory(){
@@ -1190,7 +1383,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instWrap').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 35 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 37 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
