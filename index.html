@@ -1115,7 +1115,7 @@ function drawPrices(){const d=SP.d;if(!d)return;
   ${grp(x)==='Ignored'?`<div class="ifoot"><span class="muted">${/skipped/i.test(x.status)?'Hidden as a one-time buy.':'Ignored, so it never changes a cost.'}</span><button type="button" class="btn" data-spun>Un-ignore</button></div>`:
   `${x.sug&&!x.pid?`<p style="margin:8px 0 0"><b>Is this ${esc(x.sugName)}?</b> <span class="muted" style="font-size:13px">Tap Link if yes, or pick the right product.</span></p>`:''}
   <div class="prrow" style="grid-template-columns:minmax(0,1fr) 110px"><select data-spp aria-label="Product for ${esc(x.item)}">${opts(x.pid||x.sug)}</select><label style="display:grid;gap:2px;font-size:12px" class="muted">Units in 1 of yours<input type="number" min="0.001" step="any" inputmode="decimal" value="${x.per||1}" data-spper></label></div>
-  <div class="ifoot"><span class="muted" style="font-size:13px">${x.pid?`Cost ${spMoney(x.price*(x.per||1))} per ${esc(pname(x.pid))}${x.status==='Auto-linked'?' · linked automatically':''}${x.set?' · last change '+esc(x.set):''}`:'Not linked yet'}</span><span style="display:flex;gap:8px">${x.pid?'<button type="button" class="btn" data-spun>Unlink</button>':x.sug?'<button type="button" class="btn" data-spno>Not this</button>':'<button type="button" class="btn" data-spig>Ignore</button>'}<button type="button" class="btn p" data-spok>${x.pid?'Save':'Link'}</button></span></div>`}</div>`;
+  <div class="ifoot" style="flex-wrap:wrap"><span class="muted" style="font-size:13px">${x.pid?`Cost ${spMoney(x.price*(x.per||1))} per ${esc(pname(x.pid))}${x.status==='Auto-linked'?' · linked automatically':''}${x.set?' · last change '+esc(x.set):''}`:'Not linked yet'}</span><span style="display:flex;gap:8px">${x.pid?'<button type="button" class="btn" data-spun>Unlink</button>':(x.sug?'<button type="button" class="btn" data-spno>Not this</button>':'<button type="button" class="btn" data-spig>Ignore</button>')+'<button type="button" class="btn" data-spnew>Add as product</button>'}<button type="button" class="btn p" data-spok>${x.pid?'Save':'Link'}</button></span></div>`}</div>`;
  const list=(r,max)=>r.slice(0,max).map(row).join('')+(r.length>max?`<div class="pr muted">Showing ${max} of ${r.length}. Search to narrow it down.</div>`:'');
  const head=(t,sub,btn)=>`<div class="pr" style="background:var(--mist)"><div class="ifoot" style="margin:0"><div><b>${t}</b>${sub?`<small class="muted" style="display:block">${sub}</small>`:''}</div>${btn||''}</div></div>`;
  let html;
@@ -1140,6 +1140,7 @@ $('#spList').addEventListener('click',async e=>{
   all.disabled=true;all.textContent='Hiding…';
   try{SP.d=await call('linkSupplierItems',token,once.map(x=>({key:x.key,pid:'skip'})));drawPrices();toast(`Hid ${once.length} one-time buys`)}catch(err){all.disabled=false;all.textContent='Hide all';fail(err)}return}
  const c=e.target.closest('[data-sp]');if(!c)return;
+ if(e.target.closest('[data-spnew]')){const x=SP.d.items.find(i=>i.key===c.dataset.sp);if(x)openProd(null,x);return}
  const ok=e.target.closest('[data-spok]'),ig=e.target.closest('[data-spig]'),un=e.target.closest('[data-spun]'),no=e.target.closest('[data-spno]');if(!ok&&!ig&&!un&&!no)return;
  let pid='',per=1;
  if(ok){pid=c.querySelector('[data-spp]').value;per=+c.querySelector('[data-spper]').value||1;if(!pid)return status('Pick which product this supplier item is.',true)}
@@ -1350,25 +1351,34 @@ async function phThumb(dataUrl){const i=await loadImg(dataUrl),s=Math.min(i.natu
 async function phFull(dataUrl){const i=await loadImg(dataUrl),k=Math.min(1,1000/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');
  c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.78)}
 function phSet(src){$('#pPhImg').hidden=!src;if(src)$('#pPhImg').src=src;$('#pPhNone').hidden=!!src;$('#pPhDel').hidden=!src;$('#pPhAdd').firstChild.textContent=src?'Change photo':'Add photo'}
-let phFor=null;
-async function phShow(id){phFor=id;const has=id&&D.photos&&D.photos[id];phSet(has&&TH[id]?TH[id].t:'');
- $('#pPhAdd').hidden=!id;$('#pPhNote').textContent=id?'':'Save the product first, then add its photo.';$('#pPhBox').disabled=!id;
+let phFor=null,phPending=null;
+async function phShow(id){phFor=id||'new';phPending=null;const has=id&&D.photos&&D.photos[id];phSet(has&&TH[id]?TH[id].t:'');
+ $('#pPhNote').textContent='';
  if(has){try{const r=await call('getProductPhoto',token,id);if(phFor===id&&r.data)phSet(r.data)}catch(e){}}}
 $('#pPhBox').addEventListener('click',()=>{if(phFor)$('#pPhFile').click()});
 $('#pPhFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!phFor)return;const id=phFor;
+ if(id==='new'){$('#pPhNote').textContent='Preparing photo…';try{const s=await shrink(f),full=await phFull(s.data),thumb=await phThumb(full);phPending={full,thumb};phSet(full);$('#pPhNote').textContent='Saves with the product'}catch(err){$('#pPhNote').textContent='';fail(err)}return}
  $('#pPhNote').textContent='Saving photo…';
  try{const s=await shrink(f),full=await phFull(s.data),thumb=await phThumb(full);phSet(full);
   const r=await call('setProductPhoto',token,id,full.split(',')[1],thumb.split(',')[1]);
   D.photos=Object.assign({},D.photos,{[id]:r.v});TH[id]={v:r.v,t:r.t};try{localStorage.setItem('pthumbs',JSON.stringify(TH))}catch(err){}
   if(phFor===id)$('#pPhNote').textContent='Photo saved';thumbRedraw()}
  catch(err){if(phFor===id){$('#pPhNote').textContent='';phShow(id)}fail(/Unknown request/.test(err.message)?new Error('Product photos need the new server code. It goes live within 5 minutes; try again shortly.'):err)}});
-$('#pPhDel').addEventListener('click',async()=>{const id=phFor;if(!id)return;$('#pPhNote').textContent='Removing…';
+$('#pPhDel').addEventListener('click',async()=>{const id=phFor;if(!id)return;if(id==='new'){phPending=null;phSet('');$('#pPhNote').textContent='';return}$('#pPhNote').textContent='Removing…';
  try{await call('setProductPhoto',token,id,'','');const v=Object.assign({},D.photos);delete v[id];D.photos=v;delete TH[id];try{localStorage.setItem('pthumbs',JSON.stringify(TH))}catch(e){}
   if(phFor===id){phSet('');$('#pPhNote').textContent='Photo removed'}thumbRedraw()}catch(err){$('#pPhNote').textContent='';fail(err)}});
 // One product: tap a row (or Add product) to edit name, category, part #, min, cost, shop count, shop-only and hidden.
 let adjId=null;
-function openProd(id){adjId=id||null;const p=id&&pById(id),c=p?pBase(p):{name:'',type:S.stype&&S.stype!=='__none'?S.stype:'',part:'',min:0,cost:0,onTruck:true,active:true};fillTypes();
- $('#pttl').textContent=p?'Edit product':'Add a product';
+// Name and part # for a product made from a supplier invoice line.
+function supName(d){d=String(d).replace(/Serial #.*$/i,'').replace(/Customer Notes:.*$/i,'').replace(/\s*\d{2}-[A-Z]-\d{2}\s*$/,'').replace(/[\s,]+$/,'');
+ const keep=/^(DE|PVC|CPVC|SS|UV|GFCI|VS|VSF|HP|LB|OZ|MFD|TDS|CYA|DPD|PH|QD|UWF|MPT|FPT|MIP|FIP|EPDM|ID|OD|CL|CC|LS|II|III)$/;
+ return d.trim().split(/\s+/).map(w=>/\d/.test(w)?w:w.replace(/[A-Za-z]+/g,s=>keep.test(s.toUpperCase())?s.toUpperCase():s.charAt(0).toUpperCase()+s.slice(1).toLowerCase())).join(' ')}
+function supPart(x){if(x.supplier==='SCP'){const f=String(x.desc).trim().split(/\s+/)[0];if(/\d/.test(f))return f}return x.item}
+let fromSup=null;
+function openProd(id,sup){adjId=id||null;fromSup=!id&&sup?sup:null;const p=id&&pById(id);
+ const c=p?pBase(p):fromSup?{name:supName(fromSup.desc),type:'Parts',part:supPart(fromSup),min:0,cost:+(fromSup.price||0).toFixed(2),onTruck:true,active:true}
+  :{name:'',type:S.stype&&S.stype!=='__none'?S.stype:'',part:'',min:0,cost:0,onTruck:true,active:true};fillTypes();
+ $('#pttl').textContent=p?'Edit product':fromSup?'Add as a product':'Add a product';
  $('#pName').value=c.name;$('#pType').value=c.type;$('#pPart').value=c.part;$('#pMin').value=c.min;$('#pCost').value=c.cost||'';
  $('#pCount').value=p?fmt(D.shop[id]||0):'';$('#pCountL').textContent=p?'Shop count now':'Starting shop count';
  $('#pTruck').value=c.onTruck?'1':'0';$('#pHide').checked=!c.active;$('#pHideL').hidden=!p;$('#pSave').disabled=false;
@@ -1385,7 +1395,10 @@ $('#pform').addEventListener('submit',async e=>{e.preventDefault();
  if(!it.name){toast('Give the product a name');return}
  $('#pSave').disabled=true;
  try{const r=await call('saveProducts',token,[it]);$('#pdlg').close();
-  delete S.pe.edits[it.id];toast(p?(r.counts?'Product and count saved':'Product saved'):`Added ${it.name}`);await load(true)}
+  delete S.pe.edits[it.id];const nid=!p&&r.ids&&r.ids[0];
+  if(nid&&phPending){try{const ph=await call('setProductPhoto',token,nid,phPending.full.split(',')[1],phPending.thumb.split(',')[1]);TH[nid]={v:ph.v,t:ph.t};try{localStorage.setItem('pthumbs',JSON.stringify(TH))}catch(e){}}catch(e){toast('Product added, but the photo did not save. Open it and add the photo again.')}}
+  if(nid&&fromSup){try{SP.d=await call('linkSupplierItem',token,fromSup.key,nid,1);drawPrices()}catch(e){toast('Product added. Link it to the invoice item from Supplier prices.')}}
+  phPending=null;toast(p?(r.counts?'Product and count saved':'Product saved'):`Added ${it.name}`);await load(true)}
  catch(err){const m=/Unknown request/.test(err.message)?'Editing products needs the new server code. It goes live within 5 minutes of being uploaded; try again shortly.':err.message;
   if(/SIGNED_OUT/.test(m)){$('#pdlg').close();fail(err)}else{$('#pErr').textContent=m;$('#pErr').hidden=false}}
  finally{$('#pSave').disabled=false}});
@@ -1410,7 +1423,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instWrap').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 39 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 40 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
