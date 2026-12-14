@@ -222,9 +222,13 @@ dialog#instdlg{width:min(460px,94vw);max-height:92dvh}
 #instdlg .seg{margin:4px 0 10px}
 #instdlg .chip[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
 .isteps{list-style:none;margin:0;padding:0;counter-reset:st}
-.isteps li{counter-increment:st;position:relative;padding:9px 0 9px 42px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.4}
+.isteps li{counter-increment:st;position:relative;padding:9px 8px 9px 50px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.4}
 .isteps li:last-child{border-bottom:0}
-.isteps li::before{content:counter(st);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:50%;background:var(--o);color:#fff;font-weight:700;display:grid;place-items:center;font-size:15px}
+.isteps li{cursor:pointer;transition:opacity .25s,background-color .25s;border-radius:10px}
+.isteps.live li:not(.now){opacity:.5}
+.isteps li.now{background:light-dark(#fff1e6,#2b1a0d);box-shadow:inset 3px 0 0 var(--o)}
+.isteps li.now::before{box-shadow:0 0 0 4px rgba(231,111,41,.25)}
+.isteps li::before{content:counter(st);position:absolute;left:10px;top:8px;width:28px;height:28px;border-radius:50%;background:var(--o);color:#fff;font-weight:700;display:grid;place-items:center;font-size:15px}
 .isteps small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 .ikey{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:26px;height:24px;padding:0 5px;border:1.5px solid var(--line);border-radius:7px;background:var(--mist);font-weight:700;vertical-align:-6px;color:var(--gd)}
 .ikey svg{width:17px;height:17px}
@@ -687,7 +691,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="seg" role="group" aria-label="Your phone"><button type="button" class="chip" data-os="ios">iPhone</button><button type="button" class="chip" data-os="android">Android</button></div>
 <div id="instIos">
 <figure class="phone ios" style="margin-bottom:0"><video id="vidIos" src="how-to/install-iphone.mp4?v=2" poster="how-to/install-iphone.jpg?v=2" muted playsinline loop preload="none" aria-label="Screen recording: adding tpiOS to an iPhone home screen"></video></figure>
-<p class="vcap" data-for="vidIos" data-caps='[[0, "Tap ••• at the bottom right"], [3, "Tap Share"], [5, "Scroll down, tap Add to Home Screen"], [9.3, "Keep Open as Web App on, tap Add"], [12.4, "Open tpiOS from your home screen"]]'></p>
+<p class="vcap" data-for="vidIos" data-caps='[[0, "Tap ••• at the bottom right", 0], [3, "Tap Share", 0], [5, "Scroll down, tap Add to Home Screen", 1], [9.3, "Keep Open as Web App on, tap Add", 2], [12.4, "Open tpiOS from your home screen", 3]]'></p>
 <ol class="isteps">
 <li>In <b>Safari</b>, tap the <b>Share</b> button <span class="ikey" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span><small>It's at the bottom of the screen. On newer iPhones, tap <span class="ikey">•••</span> at the bottom right first, then <b>Share</b>.</small></li>
 <li>Scroll down and tap <b>Add to Home Screen</b> <span class="ikey" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span><small>Don't see it? Tap <b>View More</b> or <b>Edit Actions</b> at the bottom of the list.</small></li>
@@ -699,7 +703,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div id="instAnd" hidden>
 <button type="button" class="go" id="instNow" hidden>Install tpiOS now</button>
 <figure class="phone and" style="margin-bottom:0"><video id="vidAnd" src="how-to/install-android.mp4?v=2" poster="how-to/install-android.jpg?v=2" muted playsinline loop preload="none" aria-label="Screen recording: installing tpiOS on Android"></video></figure>
-<p class="vcap" data-for="vidAnd" data-caps='[[0, "Tap ⋮ at the top right"], [2.8, "Tap Install and create shortcut"], [7, "Tap Install"], [9, "Open tpiOS from your apps"]]'></p>
+<p class="vcap" data-for="vidAnd" data-caps='[[0, "Tap ⋮ at the top right", 0], [2.8, "Tap Install and create shortcut", 1], [7, "Tap Install", 2], [9, "Open tpiOS from your apps", 3]]'></p>
 <ol class="isteps">
 <li>In <b>Chrome</b>, tap the menu button <span class="ikey" aria-label="Menu">⋮</span> at the top right.</li>
 <li>Tap <b>Install and create shortcut</b> <span class="ikey" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span><small>Older phones say <b>Add to home screen</b> or <b>Install app</b>.</small></li>
@@ -1270,9 +1274,12 @@ $('#instNow').addEventListener('click',async()=>{if(!instEvt)return;const e=inst
 $('#instDone').addEventListener('click',()=>ls.set('instDone','1'));
 $('#instShow').addEventListener('click',installGuide);
 for(const v of document.querySelectorAll('#instdlg video'))v.addEventListener('click',()=>v.paused?v.play().catch(()=>{}):v.pause());
-for(const c of document.querySelectorAll('#instdlg .vcap')){const v=document.getElementById(c.dataset.for),caps=JSON.parse(c.dataset.caps);let last=-1;
- const upd=()=>{let i=0;caps.forEach((x,k)=>{if(v.currentTime>=x[0])i=k});if(i===last)return;last=i;c.innerHTML='<b>'+(i+1)+'</b>'+esc(caps[i][1])};
- v.addEventListener('timeupdate',upd);upd()}
+// the caption under the phone and the written steps below follow the video; tapping a step jumps the video there
+for(const c of document.querySelectorAll('#instdlg .vcap')){const v=document.getElementById(c.dataset.for),caps=JSON.parse(c.dataset.caps),ol=c.parentElement.querySelector('.isteps'),lis=[...ol.children];let last=-1;
+ const upd=()=>{let i=0;caps.forEach((x,k)=>{if(v.currentTime>=x[0])i=k});ol.classList.toggle('live',!v.paused||v.currentTime>0);if(i===last)return;last=i;const st=caps[i][2];
+  c.innerHTML='<b>'+(st+1)+'</b>'+esc(caps[i][1]);lis.forEach((li,k)=>li.classList.toggle('now',k===st))};
+ v.addEventListener('timeupdate',upd);v.addEventListener('play',upd);upd();
+ lis.forEach((li,k)=>li.addEventListener('click',()=>{const x=caps.find(y=>y[2]===k);if(!x)return;v.currentTime=x[0];v.play().catch(()=>{});upd()}))}
 $('#instdlg').addEventListener('close',()=>{for(const v of document.querySelectorAll('#instdlg video'))v.pause()});
 /* ---------------- team messaging (Discord style) ---------------- */
 const CH={reads:{},ver:'',open:'',want:'',data:null,info:null,people:[],msgs:[],more:false,loadedFor:'',pend:[],timer:0,busy:false,again:0,reply:null,edit:null,files:[],src:{},media:{},local:{},sel:null,stick:true,keep:0,last:'',err:''};
