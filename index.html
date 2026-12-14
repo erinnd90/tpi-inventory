@@ -561,6 +561,12 @@ dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bac
 <label class="l" for="h2C">2. Claude API key (starts with sk-ant-)</label><input id="h2C" type="password" autocomplete="off" placeholder="Leave blank to keep the saved key">
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn p" id="h2Save">Save keys</button><button type="button" class="btn" id="h2Sync">Sync knowledge base now</button></div>
 </form>
+<h3 style="margin-top:32px">Personality</h3>
+<p class="muted">Describe how H2Bro should sound: its attitude, sense of humor, catchphrases, how it talks to the techs. This only changes the voice. It still answers from the knowledge base, puts safety first, and keeps answers short.</p>
+<form id="h2Persona">
+<textarea id="h2P" rows="6" maxlength="3000" placeholder="Example: Laid-back, upbeat pool bro from Texas. Calls techs &quot;bro&quot; or by name, keeps it real, throws in a quick pool pun now and then, but gets dead serious about chemical and electrical safety."></textarea>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn p" id="h2PSave">Save personality</button><a class="btn" href="#h2bro" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">Try it in Ask H2Bro</a></div>
+</form>
 </div>
 </section>
 <section id="chat-sec" class="sec">
@@ -738,9 +744,11 @@ $('#h2New').addEventListener('click',()=>{h2Save([]);renderH2();$('#h2In').focus
 function h2StatHTML(s){
  const ago=s.synced?new Date(s.synced).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'never';
  const ok=(b,t)=>`<div>${b?'✅':'⬜'} ${t}</div>`;
- return `<b>${s.ready?'H2Bro is live for everyone.':'H2Bro is not set up yet.'}</b><div style="margin-top:8px;display:grid;gap:4px">${ok(s.notion,'Notion key saved')}${ok(s.claude,'Claude key saved')}${ok(s.articles>0,`Knowledge base: ${s.articles||0} articles · last read ${esc(ago)}`)}</div>`+
+ return `<b>${s.ready?'H2Bro is live for everyone.':'H2Bro is not set up yet.'}</b><div style="margin-top:8px;display:grid;gap:4px">${ok(s.notion,'Notion key saved')}${ok(s.claude,'Claude key saved')}${ok(s.articles>0,`Knowledge base: ${s.articles||0} articles · last read ${esc(ago)}`)}</div>`+(s.model?`<p class="muted" style="margin:8px 0 0">Model: ${esc({'claude-sonnet-5-5':'Claude Sonnet 5.5','claude-opus-5-5':'Claude Opus 5.5','claude-haiku-5-5':'Claude Haiku 5.5'}[s.model]||s.model)}</p>`:'')+
   (s.syncErr?`<p class="tag r" style="margin-top:10px;white-space:normal">Last sync failed: ${esc(s.syncErr)}</p>`:'')}
-async function renderH2Setup(){$('#h2Stat').innerHTML='Checking…';try{$('#h2Stat').innerHTML=h2StatHTML(await call('h2GetSetup',token))}catch(e){fail(e)}}
+async function renderH2Setup(){$('#h2Stat').innerHTML='Checking…';try{const s=await call('h2GetSetup',token);$('#h2Stat').innerHTML=h2StatHTML(s);if(document.activeElement!==$('#h2P'))$('#h2P').value=s.persona||''}catch(e){fail(e)}}
+$('#h2Persona').addEventListener('submit',async e=>{e.preventDefault();const b=$('#h2PSave');b.disabled=true;b.textContent='Saving…';
+ try{const s=await call('h2SaveSetup',token,{persona:$('#h2P').value});$('#h2P').value=s.persona||'';$('#h2Stat').innerHTML=h2StatHTML(s);toast(s.persona?'Personality saved':'Personality cleared')}catch(err){fail(err)}finally{b.disabled=false;b.textContent='Save personality'}});
 $('#h2Setup').addEventListener('submit',async e=>{e.preventDefault();const b=$('#h2Save');b.disabled=true;b.textContent='Checking keys…';
  try{const s=await call('h2SaveSetup',token,{notion:$('#h2N').value,claude:$('#h2C').value});$('#h2N').value='';$('#h2C').value='';$('#h2Stat').innerHTML=h2StatHTML(s);toast('Saved')}catch(err){fail(err)}finally{b.disabled=false;b.textContent='Save keys'}});
 $('#h2Sync').addEventListener('click',async()=>{const b=$('#h2Sync');b.disabled=true;b.textContent='Reading Notion…';
@@ -883,7 +891,7 @@ function renderHistory(){
 /* account: admin assigns trucks */
 function renderAccount(){
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 20 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 21 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
