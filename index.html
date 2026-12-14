@@ -5,7 +5,7 @@
 <title>tpiOS</title>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<link rel="manifest" href="manifest.webmanifest?v=24">
+<link rel="manifest" href="manifest.webmanifest?v=25">
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#000000">
@@ -213,6 +213,23 @@ h2::after{content:"";display:block;width:44px;height:3px;background:var(--o);bor
 .panel h3 a{color:var(--ot)}
 #lform{background:var(--card);border-top:3px solid var(--o);border-radius:14px;padding:22px 20px 18px;box-shadow:var(--shl);margin:8px auto 0}
 dialog{border-top:3px solid var(--o);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+/* install guide (first sign-in on a phone browser) */
+dialog#instdlg{width:min(460px,94vw);max-height:92dvh}
+#instdlg form{padding:20px 18px 16px}
+#instdlg h3{font-size:20px}
+#instdlg .lead{margin:0 0 10px;color:var(--mute);font-size:14px;line-height:1.4}
+#instdlg .drow{position:sticky;bottom:-16px;background:var(--bg);margin:8px -18px -16px;padding:12px 18px 16px;border-top:1px solid var(--line)}
+#instdlg .seg{margin:4px 0 10px}
+#instdlg .chip[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.isteps{list-style:none;margin:0;padding:0;counter-reset:st}
+.isteps li{counter-increment:st;position:relative;padding:9px 0 9px 42px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.4}
+.isteps li:last-child{border-bottom:0}
+.isteps li::before{content:counter(st);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:50%;background:var(--o);color:#fff;font-weight:700;display:grid;place-items:center;font-size:15px}
+.isteps small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.ikey{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:26px;height:24px;padding:0 5px;border:1.5px solid var(--line);border-radius:7px;background:var(--mist);font-weight:700;vertical-align:-6px;color:var(--gd)}
+.ikey svg{width:17px;height:17px}
+.inote{background:var(--mist);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+#instNow{width:100%;margin:2px 0 12px}
 .empty,.cart{background:var(--card)}
 /* team messaging (Discord-style) */
 .nbadge{display:inline-block;background:#e5383b;color:#fff;border-radius:999px;font-size:11px;font-weight:700;line-height:1;padding:3px 6px;margin-left:6px;vertical-align:2px;letter-spacing:0}
@@ -539,7 +556,8 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <label class="l" for="npw">New password</label><input id="npw" type="password" autocomplete="new-password" minlength="4" required>
 <button class="btn p" style="margin-top:16px">Change password</button>
 </form>
-<button class="btn" id="signout" style="margin-top:32px">Sign out</button>
+<p id="instWrap" style="margin:32px 0 0"><button class="btn" id="instShow" type="button">How to put tpiOS on your phone's home screen</button></p>
+<button class="btn" id="signout" style="margin-top:16px">Sign out</button>
 <p class="muted" id="ver" style="margin-top:24px"></p>
 </section>
 <section id="setTrucks-sec" class="sec">
@@ -652,6 +670,31 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="drow"><button class="btn" value="cancel">Cancel</button><button class="btn p" value="ok">Save</button></div>
 </form></dialog>
 
+<dialog id="instdlg" aria-labelledby="instT"><form method="dialog">
+<h3 id="instT">Put tpiOS on your home screen</h3>
+<p class="lead">Do this once so tpiOS opens like an app with one tap and can send you team messages and alerts.</p>
+<div class="seg" role="group" aria-label="Your phone"><button type="button" class="chip" data-os="ios">iPhone</button><button type="button" class="chip" data-os="android">Android</button></div>
+<div id="instIos">
+<ol class="isteps">
+<li>In <b>Safari</b>, tap the <b>Share</b> button <span class="ikey" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span><small>It's at the bottom of the screen. On newer iPhones, tap <span class="ikey">•••</span> at the bottom right first, then <b>Share</b>.</small></li>
+<li>Scroll down and tap <b>Add to Home Screen</b> <span class="ikey" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span><small>Don't see it? Tap <b>View More</b> or <b>Edit Actions</b> at the bottom of the list.</small></li>
+<li>Leave <b>Open as Web App</b> turned on, then tap <b>Add</b> at the top right.</li>
+<li>Go to your home screen, tap the <b>tpiOS</b> icon and sign in once more.<small>From now on, always open tpiOS from that icon.</small></li>
+</ol>
+<p class="inote">Using Chrome on your iPhone? Tap the Share button <span class="ikey" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span> next to the address bar, then <b>Add to Home Screen</b>. Phone alerts only work on iPhone once the app is on your home screen.</p>
+</div>
+<div id="instAnd" hidden>
+<button type="button" class="go" id="instNow" hidden>Install tpiOS now</button>
+<ol class="isteps">
+<li>In <b>Chrome</b>, tap the menu button <span class="ikey" aria-label="Menu">⋮</span> at the top right.</li>
+<li>Tap <b>Add to home screen</b> <span class="ikey" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span><small>On some phones it says <b>Install app</b>.</small></li>
+<li>Tap <b>Install</b>, then <b>Install</b> again if your phone asks.</li>
+<li>Open <b>tpiOS</b> from your home screen or app list.<small>From now on, always open tpiOS from that icon.</small></li>
+</ol>
+<p class="inote">Using Samsung Internet? Tap the menu <span class="ikey">≡</span> at the bottom right, then <b>Add page to</b> &gt; <b>Home screen</b>.</p>
+</div>
+<div class="drow"><button class="btn" value="later" id="instLater">Not now</button><button class="btn p" value="done" id="instDone">I've added it</button></div>
+</form></dialog>
 <dialog id="lbx"><div class="lb-top"><span id="lbName"></span><a id="lbOpen" href="#" target="_blank" rel="noopener">Open in Drive</a><button type="button" id="lbClose" aria-label="Close">✕</button></div><div class="lb-in" id="lbIn"></div></dialog>
 
 <dialog id="chdlg"><form method="dialog">
@@ -704,7 +747,7 @@ async function load(quiet){
   $('#nav').hidden=false;$('#who').textContent='Signed in as '+D.me.name;$('#accName').textContent=D.me.name;$('#adminHint').hidden=D.me.role!=='admin';
   for(const a of document.querySelectorAll('#nav a'))a.hidden=!canSee(a.getAttribute('href').slice(1))&&a.id!=='navTrucks';
   $('#navTrucks').textContent=isAdm()?'Trucks':'My truck';
-  status('');route();chatTick();pushSync()}catch(e){fail(e)}
+  status('');route();chatTick();pushSync();maybeInstallGuide(load.fresh);load.fresh=false}catch(e){fail(e)}
  tpiBootDone()
 }
 // Quantity steps: liquid chlorine and acid in quarter cases (0.25 = 1 gal); spin disks whole boxes only.
@@ -793,7 +836,7 @@ $('#h2Sync').addEventListener('click',async()=>{const b=$('#h2Sync');b.disabled=
 
 /* login */
 $('#lform').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lgo');b.disabled=true;b.textContent='Signing in…';
- try{const r=await call('login',$('#lname').value,$('#lpw').value);token=r.token;ls.set('tok',token);$('#lpw').value='';status('');await load()}catch(err){status((err&&err.message)||'Could not sign in.',true)}
+ try{const r=await call('login',$('#lname').value,$('#lpw').value);token=r.token;ls.set('tok',token);$('#lpw').value='';status('');load.fresh=true;await load()}catch(err){status((err&&err.message)||'Could not sign in.',true)}
  b.disabled=false;b.textContent='Sign in'});
 $('#signout').addEventListener('click',async()=>{try{if(ls.get('fcmTok')){await call('removePushToken',token,ls.get('fcmTok'));ls.set('fcmTok',null);ls.set('fcmKey',null)}}catch(e){}try{await call('logout',token)}catch(e){}signedOut();status('')});
 $('#pwform').addEventListener('submit',async e=>{e.preventDefault();try{await call('changePassword',token,$('#opw').value,$('#npw').value);$('#opw').value='';$('#npw').value='';toast('Password changed')}catch(err){fail(err)}});
@@ -927,8 +970,9 @@ function renderHistory(){
 ['#hact','#htech','#htruck'].forEach(s=>$(s).addEventListener('change',()=>{S.hlim=60;renderHistory()}));
 /* account: admin assigns trucks */
 function renderAccount(){
+ $('#instWrap').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 24 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 25 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -1188,11 +1232,27 @@ async function pushSync(){if(syncing||!token||!D||!canPush())return;syncing=true
   if(!PC||!PC.status||!PC.status.ready)return;
   const perm=Notification.permission;
   if(perm==='granted'&&ls.get('alWant')!=='0')await registerPush(false);
-  else if(perm==='default'&&ls.get('alWant')!=='0'&&Date.now()-(+ls.get('askT')||0)>864e5)$('#askbar').hidden=false;
+  else if(perm==='default'&&ls.get('alWant')!=='0'&&Date.now()-(+ls.get('askT')||0)>864e5&&!$('#instdlg').open)$('#askbar').hidden=false;
  }catch(e){console.warn('alert sync',e)}finally{syncing=false;chatNudge()}
 }
 $('#askYes').addEventListener('click',async()=>{const b=$('#askYes');b.disabled=true;try{await enableAlerts()}catch(err){$('#askbar').hidden=true;fail(err)}b.disabled=false;chatNudge()});
 $('#askNo').addEventListener('click',()=>{ls.set('askT',String(Date.now()));$('#askbar').hidden=true});
+
+/* install guide: shown after signing in on a phone in the browser (not on computers, not in the installed app) */
+const isAndroid=/Android/i.test(navigator.userAgent);
+const onPhone=isIOS||isAndroid;
+let instEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;const b=$('#instNow');if(b)b.hidden=false});
+addEventListener('appinstalled',()=>{ls.set('instDone','1');const d=$('#instdlg');if(d.open)d.close('installed');toast('tpiOS is installed. Open it from your home screen.')});
+function instOS(os){for(const b of document.querySelectorAll('#instdlg [data-os]'))b.setAttribute('aria-pressed',String(b.dataset.os===os));$('#instIos').hidden=os!=='ios';$('#instAnd').hidden=os!=='android'}
+function installGuide(){const d=$('#instdlg');if(d.open)return;instOS(isAndroid?'android':'ios');$('#instNow').hidden=!instEvt;$('#askbar').hidden=true;d.showModal()}
+// after a fresh sign-in always; on later opens in the phone browser, at most once a day until they say it's done
+function maybeInstallGuide(fresh){if(!onPhone||standalone||!D||ls.get('instDone'))return;
+ if(!fresh&&Date.now()-(+ls.get('instT')||0)<864e5)return;ls.set('instT',String(Date.now()));installGuide()}
+for(const b of document.querySelectorAll('#instdlg [data-os]'))b.addEventListener('click',()=>instOS(b.dataset.os));
+$('#instNow').addEventListener('click',async()=>{if(!instEvt)return;const e=instEvt;instEvt=null;$('#instNow').hidden=true;try{await e.prompt();const c=await e.userChoice;if(c&&c.outcome==='accepted'){ls.set('instDone','1');$('#instdlg').close('installed')}}catch(err){}});
+$('#instDone').addEventListener('click',()=>ls.set('instDone','1'));
+$('#instShow').addEventListener('click',installGuide);
 /* ---------------- team messaging (Discord style) ---------------- */
 const CH={reads:{},ver:'',open:'',want:'',data:null,info:null,people:[],msgs:[],more:false,loadedFor:'',pend:[],timer:0,busy:false,again:0,reply:null,edit:null,files:[],src:{},media:{},local:{},sel:null,stick:true,keep:0,last:'',err:''};
 const EMO=['👍','❤️','😂','😮','😢','🙏','✅','🔥','👀','🎉','💯','🙌','👏','🤔','😎','💪','⚠️','🏊'];
