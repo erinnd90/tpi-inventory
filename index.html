@@ -775,7 +775,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <section id="setPrices-sec" class="sec">
 <div style="max-width:760px">
 <h3>Supplier prices</h3>
-<p class="muted">The app reads Heritage order emails and SCP invoices in the office inbox and keeps each product's cost at the newest price you paid. Link each supplier item to a product once. After that, new invoices update the cost on their own. Products with a matching part # are linked for you.</p>
+<p class="muted">The app reads Heritage order emails and SCP invoices in the office inbox and keeps each product's cost at the newest price you paid. Link each supplier item to a product once. After that, new invoices update the cost on their own. Items whose number matches a product's part # are linked for you, so adding part #s to your products links more on their own.</p>
 <div id="spStat" class="panel" style="padding:14px;margin:14px 0"></div>
 <div class="tools"><input type="search" id="spQ" placeholder="Search supplier items, part # or product"><button type="button" class="btn" id="spScan">Check for new invoices</button></div>
 <div class="seg" id="spTabs"></div>
@@ -1117,7 +1117,7 @@ function spSetupHTML(d){
  return `<b>Connect the office inbox (one time)</b><ol style="margin:8px 0 0;padding-left:20px;display:grid;gap:10px">
  <li>Turn on the Gmail API in the Google Cloud project <b>${esc(d.project)}</b>: <a href="https://console.cloud.google.com/apis/library/gmail.googleapis.com?project=${encodeURIComponent(d.project)}" target="_blank" rel="noopener">open it and click Enable</a>.</li>
  <li>In Google Admin, open <a href="https://admin.google.com/ac/owl/domainwidedelegation" target="_blank" rel="noopener">Domain-wide delegation</a> and click <b>Add new</b>.<br>Client ID: ${d.clientId?copy(d.clientId,'ID'):'<i>could not read it yet, tap Check below</i>'}<br>OAuth scopes: ${copy('https://www.googleapis.com/auth/gmail.readonly','scope')}<br>Then click <b>Authorize</b>. This lets the app read mail (read-only) as ${esc(d.mailbox)}.</li>
- <li>Wait about 5 minutes, then tap <b>Check for new invoices</b>.</li></ol>`+(d.claude?'':`<p class="tag r" style="margin-top:10px;white-space:normal">SCP invoices are PDFs that Claude reads. Save the Claude key in Settings &gt; H2Bro first.</p>`)}
+ <li>Wait about 5 minutes, then tap <b>Check for new invoices</b>.</li></ol>`}
 function drawPrices(){const d=SP.d;if(!d)return;
  const connected=d.docs>0||(d.last&&!d.err);
  let st=connected?`<b>${d.pending?'Catching up on past invoices…':'Reading '+esc(d.mailbox)+' every 30 minutes.'}</b><div class="muted" style="margin-top:6px">${d.docs} supplier emails read · last check ${esc(spWhen(d.last))}${d.pending?` · ${d.pending} still to read (this finishes on its own over the next few hours)`:''}</div>`:spSetupHTML(d);
@@ -1125,19 +1125,30 @@ function drawPrices(){const d=SP.d;if(!d)return;
  if(d.costs&&d.costs.length)st+=`<p style="margin:10px 0 0">Costs updated: ${d.costs.map(c=>esc(c.name)+' '+spMoney(c.from)+' → '+spMoney(c.to)).join(', ')}</p>`;
  if(connected&&d.recent&&d.recent.length)st+=`<details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Latest emails read</summary>${d.recent.map(r=>`<div class="muted" style="font-size:13px;margin-top:4px">${esc(r.date)} · ${esc(r.supplier)} ${esc(r.doc)}${r.po?' · PO '+esc(r.po):''} · ${r.lines} line${r.lines===1?'':'s'}${r.status!=='Read'?' · '+esc(r.status):''}</div>`).join('')}</details>`;
  $('#spStat').innerHTML=st;
- const it=d.items||[],n={New:0,Linked:0,Ignored:0};it.forEach(x=>n[x.status==='Ignored'?'Ignored':x.pid?'Linked':'New']++);
+ const it=d.items||[],grp=x=>/^(ignored|skipped)$/i.test(x.status)?'Ignored':x.pid?'Linked':'New',n={New:0,Linked:0,Ignored:0};it.forEach(x=>n[grp(x)]++);
  $('#spTabs').innerHTML=[['New','Needs a product'],['Linked','Linked'],['Ignored','Ignored']].map(([k,l])=>`<button type="button" class="chip" aria-pressed="${SP.tab===k}" data-sptab="${k}">${l} <small class="muted">${n[k]}</small></button>`).join('');
  const q=$('#spQ').value.trim().toLowerCase();
- const rows=it.filter(x=>(x.status==='Ignored'?'Ignored':x.pid?'Linked':'New')===SP.tab).filter(x=>!q||[x.item,x.desc,x.supplier,pname(x.pid)].join(' ').toLowerCase().includes(q))
+ const rows=it.filter(x=>grp(x)===SP.tab).filter(x=>!q||[x.item,x.desc,x.supplier,pname(x.pid),x.sugName||''].join(' ').toLowerCase().includes(q))
   .sort((a,b)=>b.date.localeCompare(a.date));
  const prods=D.products.slice().sort((a,b)=>a.name.localeCompare(b.name));
  const opts=sel=>`<option value="">Pick a product…</option>`+prods.map(p=>`<option value="${esc(p.id)}"${p.id===sel?' selected':''}>${esc(p.name)}${p.part?' · '+esc(p.part):''}</option>`).join('');
- $('#spList').innerHTML=rows.length?rows.slice(0,300).map(x=>`<div class="pr" data-sp="${esc(x.key)}">
-  <div class="ihead"><div><b>${esc(x.item)}</b> <span class="tag">${esc(x.supplier)}</span><small class="muted" style="display:block">${esc(x.desc)}</small></div><div style="text-align:right;flex-shrink:0"><b>${spMoney(x.price)}</b><small class="muted">/${esc(x.uom||'ea')}</small><small class="muted" style="display:block">${esc(x.date)}</small><small class="muted" style="display:block">#${esc(x.doc)}</small></div></div>
-  ${x.status==='Ignored'?`<div class="ifoot"><span class="muted">Ignored, so it never changes a cost.</span><button type="button" class="btn" data-spun>Un-ignore</button></div>`:
-  `<div class="prrow" style="grid-template-columns:minmax(0,1fr) 110px"><select data-spp aria-label="Product for ${esc(x.item)}">${opts(x.pid)}</select><label style="display:grid;gap:2px;font-size:12px" class="muted">Units in 1 of yours<input type="number" min="0.001" step="any" inputmode="decimal" value="${x.per||1}" data-spper></label></div>
-  <div class="ifoot"><span class="muted" style="font-size:13px">${x.pid?`Cost ${spMoney(x.price*(x.per||1))} per ${esc(pname(x.pid))}${x.status==='Auto-linked'?' · matched by part #':''}${x.set?' · last change '+esc(x.set):''}`:'Not linked yet'}</span><span style="display:flex;gap:8px">${x.pid?'<button type="button" class="btn" data-spun>Unlink</button>':'<button type="button" class="btn" data-spig>Ignore</button>'}<button type="button" class="btn p" data-spok>${x.pid?'Save':'Link'}</button></span></div>`}</div>`).join('')+(rows.length>300?`<div class="pr muted">Showing 300 of ${rows.length}. Search to narrow it down.</div>`:'')
-  :`<div class="pr muted">${SP.tab==='New'?(it.length?'Every supplier item is linked or ignored. 🎉':'No supplier items yet.'):'Nothing here.'}</div>`}
+ const row=x=>`<div class="pr" data-sp="${esc(x.key)}">
+  <div class="ihead"><div><b>${esc(x.item)}</b> <span class="tag">${esc(x.supplier)}</span>${x.times>1?` <span class="tag">bought ${x.times}×</span>`:''}<small class="muted" style="display:block">${esc(x.desc)}</small></div><div style="text-align:right;flex-shrink:0"><b>${spMoney(x.price)}</b><small class="muted">/${esc(x.uom||'ea')}</small><small class="muted" style="display:block">${esc(x.date)}</small><small class="muted" style="display:block">#${esc(x.doc)}</small></div></div>
+  ${grp(x)==='Ignored'?`<div class="ifoot"><span class="muted">${/skipped/i.test(x.status)?'Hidden as a one-time buy.':'Ignored, so it never changes a cost.'}</span><button type="button" class="btn" data-spun>Un-ignore</button></div>`:
+  `${x.sug&&!x.pid?`<p style="margin:8px 0 0"><b>Is this ${esc(x.sugName)}?</b> <span class="muted" style="font-size:13px">Tap Link if yes, or pick the right product.</span></p>`:''}
+  <div class="prrow" style="grid-template-columns:minmax(0,1fr) 110px"><select data-spp aria-label="Product for ${esc(x.item)}">${opts(x.pid||x.sug)}</select><label style="display:grid;gap:2px;font-size:12px" class="muted">Units in 1 of yours<input type="number" min="0.001" step="any" inputmode="decimal" value="${x.per||1}" data-spper></label></div>
+  <div class="ifoot"><span class="muted" style="font-size:13px">${x.pid?`Cost ${spMoney(x.price*(x.per||1))} per ${esc(pname(x.pid))}${x.status==='Auto-linked'?' · linked automatically':''}${x.set?' · last change '+esc(x.set):''}`:'Not linked yet'}</span><span style="display:flex;gap:8px">${x.pid?'<button type="button" class="btn" data-spun>Unlink</button>':x.sug?'<button type="button" class="btn" data-spno>Not this</button>':'<button type="button" class="btn" data-spig>Ignore</button>'}<button type="button" class="btn p" data-spok>${x.pid?'Save':'Link'}</button></span></div>`}</div>`;
+ const list=(r,max)=>r.slice(0,max).map(row).join('')+(r.length>max?`<div class="pr muted">Showing ${max} of ${r.length}. Search to narrow it down.</div>`:'');
+ const head=(t,sub,btn)=>`<div class="pr" style="background:var(--mist)"><div class="ifoot" style="margin:0"><div><b>${t}</b>${sub?`<small class="muted" style="display:block">${sub}</small>`:''}</div>${btn||''}</div></div>`;
+ let html;
+ if(!rows.length)html=`<div class="pr muted">${SP.tab==='New'?(it.length?'Every supplier item is linked or ignored. 🎉':'No supplier items yet.'):'Nothing here.'}</div>`;
+ else if(SP.tab!=='New')html=list(rows,300);
+ else{const sug=rows.filter(x=>x.sug),rest=rows.filter(x=>!x.sug),often=rest.filter(x=>x.times>1),once=rest.filter(x=>x.times<=1);SP.once=once.map(x=>x.key);
+  html=(sug.length?head(`Possible matches (${sug.length})`,'These look like one of your products. Check the product and tap Link, or Not this.')+list(sug,150):'')
+   +(often.length?head(`Bought more than once (${often.length})`,'No product looks like these. Link one if you stock it, or Ignore it.')+list(often,150):'')
+   +(once.length?head(`Bought once (${once.length})`,'Mostly parts for one customer job. Hide them all in one tap. They move to Ignored, and if you later give a product the same part #, they link on their own.',`<button type="button" class="btn p" id="spSkipAll" style="flex-shrink:0">Hide all ${once.length}</button>`)
+     +`<details class="pr" style="padding:0"><summary class="muted" style="cursor:pointer;padding:12px 14px">Show them</summary>${list(once,300)}</details>`:'');}
+ $('#spList').innerHTML=html}
 $('#spQ').addEventListener('input',drawPrices);
 $('#spTabs').addEventListener('click',e=>{const b=e.target.closest('[data-sptab]');if(!b)return;SP.tab=b.dataset.sptab;drawPrices()});
 $('#spStat').addEventListener('click',async e=>{const b=e.target.closest('[data-spcopy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.spcopy);toast('Copied')}catch(err){toast('Select it and copy')}});
@@ -1145,14 +1156,20 @@ $('#spScan').addEventListener('click',async()=>{if(SP.busy)return;const b=$('#sp
  try{SP.d=await call('supplierScanNow',token);const r=SP.d.result;drawPrices();
   if(r&&!SP.d.err)toast(r.read?`Read ${r.read} email${r.read>1?'s':''}, ${r.lines} price line${r.lines===1?'':'s'}`:'No new invoices');if(r&&r.costs&&r.costs.length)await load(true)}
  catch(err){fail(err)}finally{SP.busy=false;b.disabled=false;b.textContent='Check for new invoices'}});
-$('#spList').addEventListener('click',async e=>{const c=e.target.closest('[data-sp]');if(!c)return;
- const ok=e.target.closest('[data-spok]'),ig=e.target.closest('[data-spig]'),un=e.target.closest('[data-spun]');if(!ok&&!ig&&!un)return;
+$('#spList').addEventListener('click',async e=>{
+ const all=e.target.closest('#spSkipAll');
+ if(all){const once=(SP.once||[]).map(k=>({key:k}));if(!once.length)return;
+  all.disabled=true;all.textContent='Hiding…';
+  try{SP.d=await call('linkSupplierItems',token,once.map(x=>({key:x.key,pid:'skip'})));drawPrices();toast(`Hid ${once.length} one-time buys`)}catch(err){all.disabled=false;all.textContent='Hide all';fail(err)}return}
+ const c=e.target.closest('[data-sp]');if(!c)return;
+ const ok=e.target.closest('[data-spok]'),ig=e.target.closest('[data-spig]'),un=e.target.closest('[data-spun]'),no=e.target.closest('[data-spno]');if(!ok&&!ig&&!un&&!no)return;
  let pid='',per=1;
  if(ok){pid=c.querySelector('[data-spp]').value;per=+c.querySelector('[data-spper]').value||1;if(!pid)return status('Pick which product this supplier item is.',true)}
  if(ig)pid='ignore';
- const b=ok||ig||un;b.disabled=true;
+ if(no){const x=SP.d.items.find(i=>i.key===c.dataset.sp);pid='no:'+(x&&x.sug||'')}
+ const b=ok||ig||un||no;b.disabled=true;
  try{SP.d=await call('linkSupplierItem',token,c.dataset.sp,pid,per);status('');drawPrices();
-  const ch=SP.d.costs||[];toast(ch.length?ch.map(x=>`${x.name}: ${spMoney(x.from)} → ${spMoney(x.to)}`).join(' · '):ig?'Ignored':un?'Done':'Linked');if(ch.length)await load(true)}
+  const ch=SP.d.costs||[];toast(ch.length?ch.map(x=>`${x.name}: ${spMoney(x.from)} → ${spMoney(x.to)}`).join(' · '):ig?'Ignored':no?'Okay, not that one':un?'Done':'Linked');if(ch.length)await load(true)}
  catch(err){b.disabled=false;fail(err)}});
 $('#spList').addEventListener('change',e=>{const s=e.target.closest('[data-spp]');if(!s)return;const c=s.closest('[data-sp]'),x=SP.d.items.find(i=>i.key===c.dataset.sp);
  const k=c.querySelector('[data-spok]');if(k&&x)k.textContent=x.pid&&s.value===x.pid?'Save':'Link'});
@@ -1383,7 +1400,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instWrap').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 37 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 39 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
