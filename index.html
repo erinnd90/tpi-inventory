@@ -388,6 +388,7 @@ dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bac
 .h2{max-width:760px;margin:auto;display:flex;flex-direction:column;gap:14px}
 .h2-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .h2-head h2{font-size:26px}.h2-head p{margin:2px 0 0}
+.h2-voice{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.h2-voice label{font-weight:600;font-size:14px}.h2-voice select{width:auto;min-width:200px;flex:none}
 .h2-list{display:flex;flex-direction:column;gap:12px}
 .h2-q{align-self:flex-end;max-width:85%;background:var(--g);color:#fff;border-radius:16px 16px 4px 16px;padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
 .h2-a{align-self:flex-start;max-width:92%;background:var(--card);border:1.5px solid var(--line);border-left:4px solid var(--o);border-radius:4px 16px 16px 16px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:var(--sh)}
@@ -547,6 +548,7 @@ dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bac
 <div class="h2">
 <div class="h2-head"><div><h2>Ask H2Bro</h2><p class="muted">Answers from the TPI Knowledge Base. Double-check anything that doesn't look right with the office.</p></div>
 <button type="button" class="btn" id="h2New">New chat</button></div>
+<div class="h2-voice"><label for="h2V">H2Bro's voice</label><select id="h2V" aria-describedby="h2VB"><option value="">Loading…</option></select><small class="muted" id="h2VB"></small></div>
 <div class="h2-list" id="h2List" aria-live="polite"></div>
 <form class="h2-form" id="h2Form"><textarea id="h2In" rows="1" maxlength="2000" placeholder="Ask about chemistry, equipment, error codes…" aria-label="Your question"></textarea><button class="btn p" id="h2Go">Ask</button></form>
 </div>
@@ -561,11 +563,11 @@ dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bac
 <label class="l" for="h2C">2. Claude API key (starts with sk-ant-)</label><input id="h2C" type="password" autocomplete="off" placeholder="Leave blank to keep the saved key">
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn p" id="h2Save">Save keys</button><button type="button" class="btn" id="h2Sync">Sync knowledge base now</button></div>
 </form>
-<h3 style="margin-top:32px">Personality</h3>
-<p class="muted">Describe how H2Bro should sound: its attitude, sense of humor, catchphrases, how it talks to the techs. This only changes the voice. It still answers from the knowledge base, puts safety first, and keeps answers short.</p>
+<h3 style="margin-top:32px">TPI house style</h3>
+<p class="muted">Each tech picks H2Bro's voice at the top of the Ask H2Bro tab (Straight shooter, Pool Bro, Drill Sergeant, Southern Charm, The Professor, Hype Coach). Write your own voice here and it becomes "TPI house style", the first choice and everyone's default. Leave it empty to skip it. Voices only change the tone: H2Bro still answers from the knowledge base, puts safety first, and keeps answers short.</p>
 <form id="h2Persona">
 <textarea id="h2P" rows="6" maxlength="3000" placeholder="Example: Laid-back, upbeat pool bro from Texas. Calls techs &quot;bro&quot; or by name, keeps it real, throws in a quick pool pun now and then, but gets dead serious about chemical and electrical safety."></textarea>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn p" id="h2PSave">Save personality</button><a class="btn" href="#h2bro" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">Try it in Ask H2Bro</a></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn p" id="h2PSave">Save house style</button><a class="btn" href="#h2bro" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">Try it in Ask H2Bro</a></div>
 </form>
 </div>
 </section>
@@ -666,7 +668,7 @@ let P={};
 function status(m,bad){const s=$('#status');s.textContent=m||'';s.className='status'+(m?' on':'')+(bad?' bad':'')}
 let tt;function toast(m,undo){$('#tmsg').textContent=m;const u=$('#tundo');u.hidden=!undo;u.onclick=undo?async()=>{$('#toast').classList.remove('on');await undo()}:null;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),undo?8000:3000)}
 function fail(e){const m=(e&&e.message)||String(e);if(/SIGNED_OUT/.test(m)){signedOut();status('Please sign in again.',true)}else status(m,true)}
-function signedOut(){clearTimeout(CH.timer);Object.assign(CH,{ver:'',open:'',data:null,info:null,msgs:[],pend:[],loadedFor:'',last:''});$('#chatBadge').hidden=true;token=null;ls.set('tok',null);D=null;$('#nav').hidden=true;$('#who').textContent='Log what you grab, use and return.';location.hash='';show('login')}
+function signedOut(){clearTimeout(CH.timer);Object.assign(CH,{ver:'',open:'',data:null,info:null,msgs:[],pend:[],loadedFor:'',last:''});$('#chatBadge').hidden=true;token=null;ls.set('tok',null);D=null;H2.voices=null;$('#nav').hidden=true;$('#who').textContent='Log what you grab, use and return.';location.hash='';show('login')}
 
 async function load(quiet){
  if(!token){show('login');return}
@@ -715,6 +717,13 @@ const H2={busy:false};
 const h2Key=()=>'h2chat_'+((D&&D.me.name)||'').toLowerCase();
 const h2Load=()=>{try{return JSON.parse(ls.get(h2Key())||'[]')}catch(e){return []}};
 const h2Save=t=>ls.set(h2Key(),JSON.stringify(t.slice(-20)));
+const h2VKey=()=>'h2voice_'+((D&&D.me.name)||'').toLowerCase();
+function h2Voice(){const v=H2.voices||[],saved=ls.get(h2VKey());return (v.find(x=>x.id===saved)||v[0]||{id:''}).id}
+function h2VoiceUI(){const v=H2.voices||[],cur=h2Voice(),sel=$('#h2V');
+ sel.innerHTML=v.length?v.map(x=>`<option value="${esc(x.id)}"${x.id===cur?' selected':''}>${esc(x.name)}</option>`).join(''):'<option value="">Default</option>';
+ const c=v.find(x=>x.id===cur);$('#h2VB').textContent=c?c.blurb:''}
+async function h2LoadVoices(){if(H2.voices||H2.vLoading)return;H2.vLoading=1;try{const s=await call('h2GetSetup',token);H2.voices=s.voices||[];h2VoiceUI()}catch(e){}finally{H2.vLoading=0}}
+$('#h2V').addEventListener('change',e=>{ls.set(h2VKey(),e.target.value);h2VoiceUI();toast('Voice: '+e.target.selectedOptions[0].textContent)});
 const H2_IDEAS=['Pool turned green overnight. Where do I start?','Heater is showing an error code','Salt cell isn\'t making chlorine','How do I test a pump capacitor?'];
 function h2Bubble(t){
  const src=t.src&&t.src.length?`<div class="h2-src">From: ${t.src.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:'';
@@ -724,14 +733,14 @@ function renderH2(){
  const t=h2Load(),list=$('#h2List');
  list.innerHTML=t.length?t.map(h2Bubble).join(''):`<div class="empty" style="text-align:left"><b>Hey, I'm H2Bro.</b> Ask me anything that's in the TPI Knowledge Base: water chemistry, equipment troubleshooting, heater codes, procedures.<div class="h2-ideas" style="margin-top:12px;text-align:left">${H2_IDEAS.map(q=>`<button type="button" class="chip" data-h2q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`;
  if(H2.pending)list.insertAdjacentHTML('beforeend',h2Bubble({q:H2.pending}));
- $('#h2Go').disabled=H2.busy;$('#h2New').hidden=!t.length;
+ $('#h2Go').disabled=H2.busy;$('#h2New').hidden=!t.length;h2VoiceUI();h2LoadVoices();
  const last=list.lastElementChild;if(last&&(t.length||H2.pending))last.scrollIntoView({block:'end'})}
 async function h2Ask(q){
  q=String(q||'').trim();if(!q||H2.busy)return;
  H2.busy=true;H2.pending=q;$('#h2In').value='';h2Grow();renderH2();
  const hist=h2Load().filter(x=>!x.err).slice(-6).map(x=>({q:x.q,a:x.a}));
  let turn;
- try{const r=await call('h2Ask',token,q,hist);turn={q,a:r.answer,src:r.sources||[]}}
+ try{const r=await call('h2Ask',token,q,hist,h2Voice());turn={q,a:r.answer,src:r.sources||[]}}
  catch(e){const m=(e&&e.message)||String(e);if(/SIGNED_OUT/.test(m)){H2.busy=false;H2.pending=null;fail(e);return}turn={q,a:m,err:1}}
  const t=h2Load();t.push(turn);h2Save(t);H2.busy=false;H2.pending=null;
  if(document.getElementById('h2bro-sec').classList.contains('on'))renderH2()}
@@ -746,9 +755,9 @@ function h2StatHTML(s){
  const ok=(b,t)=>`<div>${b?'✅':'⬜'} ${t}</div>`;
  return `<b>${s.ready?'H2Bro is live for everyone.':'H2Bro is not set up yet.'}</b><div style="margin-top:8px;display:grid;gap:4px">${ok(s.notion,'Notion key saved')}${ok(s.claude,'Claude key saved')}${ok(s.articles>0,`Knowledge base: ${s.articles||0} articles · last read ${esc(ago)}`)}</div>`+(s.model?`<p class="muted" style="margin:8px 0 0">Model: ${esc({'claude-sonnet-5-5':'Claude Sonnet 5.5','claude-opus-5-5':'Claude Opus 5.5','claude-haiku-5-5':'Claude Haiku 5.5'}[s.model]||s.model)}</p>`:'')+
   (s.syncErr?`<p class="tag r" style="margin-top:10px;white-space:normal">Last sync failed: ${esc(s.syncErr)}</p>`:'')}
-async function renderH2Setup(){$('#h2Stat').innerHTML='Checking…';try{const s=await call('h2GetSetup',token);$('#h2Stat').innerHTML=h2StatHTML(s);if(document.activeElement!==$('#h2P'))$('#h2P').value=s.persona||''}catch(e){fail(e)}}
+async function renderH2Setup(){$('#h2Stat').innerHTML='Checking…';try{const s=await call('h2GetSetup',token);$('#h2Stat').innerHTML=h2StatHTML(s);H2.voices=s.voices||H2.voices;if(document.activeElement!==$('#h2P'))$('#h2P').value=s.persona||''}catch(e){fail(e)}}
 $('#h2Persona').addEventListener('submit',async e=>{e.preventDefault();const b=$('#h2PSave');b.disabled=true;b.textContent='Saving…';
- try{const s=await call('h2SaveSetup',token,{persona:$('#h2P').value});$('#h2P').value=s.persona||'';$('#h2Stat').innerHTML=h2StatHTML(s);toast(s.persona?'Personality saved':'Personality cleared')}catch(err){fail(err)}finally{b.disabled=false;b.textContent='Save personality'}});
+ try{const s=await call('h2SaveSetup',token,{persona:$('#h2P').value});$('#h2P').value=s.persona||'';$('#h2Stat').innerHTML=h2StatHTML(s);toast(s.persona?'House style saved':'House style removed');H2.voices=s.voices}catch(err){fail(err)}finally{b.disabled=false;b.textContent='Save house style'}});
 $('#h2Setup').addEventListener('submit',async e=>{e.preventDefault();const b=$('#h2Save');b.disabled=true;b.textContent='Checking keys…';
  try{const s=await call('h2SaveSetup',token,{notion:$('#h2N').value,claude:$('#h2C').value});$('#h2N').value='';$('#h2C').value='';$('#h2Stat').innerHTML=h2StatHTML(s);toast('Saved')}catch(err){fail(err)}finally{b.disabled=false;b.textContent='Save keys'}});
 $('#h2Sync').addEventListener('click',async()=>{const b=$('#h2Sync');b.disabled=true;b.textContent='Reading Notion…';
@@ -891,7 +900,7 @@ function renderHistory(){
 /* account: admin assigns trucks */
 function renderAccount(){
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 21 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 22 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
