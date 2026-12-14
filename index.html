@@ -230,6 +230,8 @@ dialog#instdlg{width:min(460px,94vw);max-height:92dvh}
 .ikey svg{width:17px;height:17px}
 .inote{background:var(--mist);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
 #instNow{width:100%;margin:2px 0 12px}
+.ivid{display:block;margin:0 auto 10px;max-width:100%;max-height:min(52dvh,460px);border-radius:14px;background:#000;box-shadow:var(--sh)}
+.ivid[hidden]{display:none}
 .empty,.cart{background:var(--card)}
 /* team messaging (Discord-style) */
 .nbadge{display:inline-block;background:#e5383b;color:#fff;border-radius:999px;font-size:11px;font-weight:700;line-height:1;padding:3px 6px;margin-left:6px;vertical-align:2px;letter-spacing:0}
@@ -685,9 +687,10 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 </div>
 <div id="instAnd" hidden>
 <button type="button" class="go" id="instNow" hidden>Install tpiOS now</button>
+<video class="ivid" id="vidAnd" src="how-to/install-android.mp4" poster="how-to/install-android.jpg" muted playsinline loop preload="none" aria-label="Screen recording: installing tpiOS on Android"></video>
 <ol class="isteps">
 <li>In <b>Chrome</b>, tap the menu button <span class="ikey" aria-label="Menu">⋮</span> at the top right.</li>
-<li>Tap <b>Add to home screen</b> <span class="ikey" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span><small>On some phones it says <b>Install app</b>.</small></li>
+<li>Tap <b>Install and create shortcut</b> <span class="ikey" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span><small>Older phones say <b>Add to home screen</b> or <b>Install app</b>.</small></li>
 <li>Tap <b>Install</b>, then <b>Install</b> again if your phone asks.</li>
 <li>Open <b>tpiOS</b> from your home screen or app list.<small>From now on, always open tpiOS from that icon.</small></li>
 </ol>
@@ -1244,8 +1247,9 @@ const onPhone=isIOS||isAndroid;
 let instEvt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;const b=$('#instNow');if(b)b.hidden=false});
 addEventListener('appinstalled',()=>{ls.set('instDone','1');const d=$('#instdlg');if(d.open)d.close('installed');toast('tpiOS is installed. Open it from your home screen.')});
-function instOS(os){for(const b of document.querySelectorAll('#instdlg [data-os]'))b.setAttribute('aria-pressed',String(b.dataset.os===os));$('#instIos').hidden=os!=='ios';$('#instAnd').hidden=os!=='android'}
-function installGuide(){const d=$('#instdlg');if(d.open)return;instOS(isAndroid?'android':'ios');$('#instNow').hidden=!instEvt;$('#askbar').hidden=true;d.showModal()}
+function instOS(os){for(const b of document.querySelectorAll('#instdlg [data-os]'))b.setAttribute('aria-pressed',String(b.dataset.os===os));$('#instIos').hidden=os!=='ios';$('#instAnd').hidden=os!=='android';
+ for(const v of document.querySelectorAll('#instdlg video')){if(v.closest('[hidden]')||!$('#instdlg').open)v.pause();else v.play().catch(()=>{})}}
+function installGuide(){const d=$('#instdlg');if(d.open)return;$('#instNow').hidden=!instEvt;$('#askbar').hidden=true;d.showModal();instOS(isAndroid?'android':'ios')}
 // after a fresh sign-in always; on later opens in the phone browser, at most once a day until they say it's done
 function maybeInstallGuide(fresh){if(!onPhone||standalone||!D||ls.get('instDone'))return;
  if(!fresh&&Date.now()-(+ls.get('instT')||0)<864e5)return;ls.set('instT',String(Date.now()));installGuide()}
@@ -1253,6 +1257,8 @@ for(const b of document.querySelectorAll('#instdlg [data-os]'))b.addEventListene
 $('#instNow').addEventListener('click',async()=>{if(!instEvt)return;const e=instEvt;instEvt=null;$('#instNow').hidden=true;try{await e.prompt();const c=await e.userChoice;if(c&&c.outcome==='accepted'){ls.set('instDone','1');$('#instdlg').close('installed')}}catch(err){}});
 $('#instDone').addEventListener('click',()=>ls.set('instDone','1'));
 $('#instShow').addEventListener('click',installGuide);
+for(const v of document.querySelectorAll('#instdlg video'))v.addEventListener('click',()=>v.paused?v.play().catch(()=>{}):v.pause());
+$('#instdlg').addEventListener('close',()=>{for(const v of document.querySelectorAll('#instdlg video'))v.pause()});
 /* ---------------- team messaging (Discord style) ---------------- */
 const CH={reads:{},ver:'',open:'',want:'',data:null,info:null,people:[],msgs:[],more:false,loadedFor:'',pend:[],timer:0,busy:false,again:0,reply:null,edit:null,files:[],src:{},media:{},local:{},sel:null,stick:true,keep:0,last:'',err:''};
 const EMO=['👍','❤️','😂','😮','😢','🙏','✅','🔥','👀','🎉','💯','🙌','👏','🤔','😎','💪','⚠️','🏊'];
