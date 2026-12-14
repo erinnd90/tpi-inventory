@@ -497,15 +497,38 @@ dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bac
 .dc-botit .dc-role{margin-left:0}
 .dc-botp{flex:1;display:flex;flex-direction:column;min-height:0}
 .dc:not(.bot) .dc-botp,.dc.bot .dc-msgs,.dc.bot .dc-comp{display:none}
-.dc-botp .h2-voice{padding:8px 16px;border-bottom:1px solid var(--line);gap:8px}
-.dc-botp .h2-voice select{min-width:170px;min-height:38px;padding:6px 10px}
-.dc-botp .h2-list{flex:1;overflow-y:auto;padding:16px;overscroll-behavior:contain}
-.dc-botp .h2-form{position:static;background:var(--card);padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.dc-botp{position:relative}
+.dc-botp .h2-list{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 0 14px;overscroll-behavior:contain;display:block}
+.dc-botp .dc-start .h2-ideas{margin-top:12px}
+.h2-m .dc-txt{white-space:normal}
+.h2-err{color:var(--warn)}
+.h2-m .h2-src{margin-top:6px}
+.h2-comp{padding:0 14px calc(10px + env(safe-area-inset-bottom))}
+.h2-box textarea#h2In{flex:1;border:0;background:transparent;resize:none;min-height:40px;max-height:160px;padding:8px 10px;font-size:16px;line-height:1.4;box-shadow:none;border-radius:0}
+.h2-box textarea#h2In:focus{box-shadow:none;border:0;outline:none}
+.dc-botp .h2-voice{gap:8px;padding:6px 2px 0;font-size:13px}
+.dc-botp .h2-voice label{font-size:13px;color:var(--mute)}
+.dc-botp .h2-voice select{min-width:0;width:auto;min-height:32px;padding:3px 8px;font-size:13px;border-radius:8px}
+.dc-botp .h2-voice small{font-size:12px}
+.h2-hist{position:absolute;inset:0;background:var(--card);z-index:6;display:flex;flex-direction:column}
+.h2-hist[hidden]{display:none}
+.h2-hist-top{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 4px 16px}
+.h2-hist-top b{font-size:17px}
+.h2-hist-tools{display:flex;gap:8px;padding:6px 16px 10px;border-bottom:1px solid var(--line)}
+.h2-hist-tools input{flex:1;min-width:0}
+.h2-hist-tools .btn{flex:none}
+.h2-hist-list{flex:1;overflow-y:auto;padding:6px 8px}
+.h2-hi{display:flex;align-items:center;gap:4px;border-radius:10px}
+.h2-hi:hover,.h2-hi.on{background:var(--mist)}
+.h2-hopen{flex:1;min-width:0;border:0;background:none;text-align:left;padding:10px;color:var(--ink);cursor:pointer;min-height:52px}
+.h2-hopen b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.h2-hopen small{color:var(--mute);font-size:12.5px}
+.h2-hist-note{font-size:12.5px;padding:8px 16px calc(10px + env(safe-area-inset-bottom));margin:0;border-top:1px solid var(--line)}
 .dc-newc{min-height:36px;padding:6px 12px;font-size:14px;flex:none}
 .dc-typing{display:flex;align-items:center;gap:10px;padding:10px 16px 0;color:var(--mute);font-size:14px}
 .dc-typing .av{width:26px;height:26px;font-size:10px}
 .dc-typing .h2-dots span{width:6px;height:6px}
-@media(max-width:819px){.dc-botp .h2-voice small{display:none}.dc-botp .h2-list{padding:12px}}
+@media(max-width:819px){.dc-botp .h2-voice small{display:none}.h2-comp{padding:0 8px calc(8px + env(safe-area-inset-bottom))}.dc-newc span{display:none}.dc-newc{min-width:40px;padding:6px 10px}}
 /* H2Bro bubbles */
 .h2{max-width:760px;margin:auto;display:flex;flex-direction:column;gap:14px}
 .h2-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -719,12 +742,18 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="dc-me" id="dcMe"></div>
 </aside>
 <div class="dc-main" id="dcMain">
-<div class="dc-head"><button type="button" class="dc-back" id="dcBack" aria-label="Back to channels">‹</button><span id="dcHIcon"></span><b id="dcTitle"></b><span class="dc-desc" id="dcDesc"></span><button type="button" class="dc-hb" id="dcBell" hidden></button><button type="button" class="btn dc-newc" id="h2New" hidden>New chat</button><button type="button" class="dc-hb" id="dcGear" title="Channel settings" aria-label="Channel settings" hidden>⚙</button></div>
+<div class="dc-head"><button type="button" class="dc-back" id="dcBack" aria-label="Back to channels">‹</button><span id="dcHIcon"></span><b id="dcTitle"></b><span class="dc-desc" id="dcDesc"></span><button type="button" class="dc-hb" id="dcBell" hidden></button><button type="button" class="btn dc-newc" id="h2Hist" hidden aria-haspopup="dialog">🕘 <span>Chats</span></button><button type="button" class="btn dc-newc" id="h2New" hidden>＋ <span>New chat</span></button><button type="button" class="dc-hb" id="dcGear" title="Channel settings" aria-label="Channel settings" hidden>⚙</button></div>
 <div class="dc-msgs" id="dcMsgs" aria-live="polite"></div>
 <div class="dc-botp" id="dcBot">
-<div class="h2-voice"><label for="h2V">Voice</label><select id="h2V" aria-describedby="h2VB"><option value="">Loading…</option></select><small class="muted" id="h2VB"></small></div>
 <div class="h2-list" id="h2List" aria-live="polite"></div>
-<form class="h2-form" id="h2Form"><textarea id="h2In" rows="1" maxlength="2000" placeholder="Ask H2Bro a question…" aria-label="Your question" enterkeyhint="send"></textarea><button class="btn p" id="h2Go">Ask</button></form>
+<div class="h2-comp"><form class="dc-box h2-box" id="h2Form"><textarea id="h2In" rows="1" maxlength="2000" placeholder="Message H2Bro" aria-label="Your question for H2Bro" enterkeyhint="send"></textarea><button class="dc-send" id="h2Go" aria-label="Ask H2Bro" disabled>➤</button></form>
+<div class="h2-voice"><label for="h2V">Voice</label><select id="h2V" aria-describedby="h2VB"><option value="">Loading…</option></select><small class="muted" id="h2VB"></small></div></div>
+<div class="h2-hist" id="h2HistP" hidden role="dialog" aria-label="Past H2Bro chats">
+<div class="h2-hist-top"><b>Your H2Bro chats</b><button type="button" class="dc-hb" id="h2HistX" aria-label="Close">✕</button></div>
+<div class="h2-hist-tools"><input type="search" id="h2HistQ" placeholder="Search your chats" autocomplete="off" aria-label="Search your chats"><button type="button" class="btn p" id="h2HistNew">＋ New chat</button></div>
+<div class="h2-hist-list" id="h2HistL"></div>
+<p class="muted h2-hist-note">Chats are saved on this phone or computer. After 8 quiet hours H2Bro starts a fresh chat on its own.</p>
+</div>
 </div>
 <div class="dc-comp" id="dcComp">
 <div id="dcSchBar"></div><div id="dcBar"></div>
@@ -897,13 +926,27 @@ function route(){if(!D){show('login');return}let v=location.hash.slice(1);
 addEventListener('hashchange',route);
 function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat();else if(sec==='setH2')renderH2Setup()}
 
-/* H2Bro private chat (inside Messages): kept on this phone (last 20 turns), sent to the server for context */
+/* H2Bro private chat (inside Messages). Each chat is saved on this device; past chats live in the Chats panel. */
 const H2_BOT='H2Bro',h2On=()=>chatOn()&&CH.open==='h2bro';
-const H2={busy:false};
-const h2Key=()=>'h2chat_'+((D&&D.me.name)||'').toLowerCase();
-const h2Load=()=>{try{return JSON.parse(ls.get(h2Key())||'[]')}catch(e){return []}};
-const h2Save=t=>ls.set(h2Key(),JSON.stringify(t.slice(-20)));
-const h2VKey=()=>'h2voice_'+((D&&D.me.name)||'').toLowerCase();
+const H2={busy:false,pendFor:'',q:''};
+const H2_IDLE=8*36e5;   // a chat untouched this long is put away and the next visit starts fresh
+const h2Who=()=>((D&&D.me.name)||'').toLowerCase();
+const h2CKey=()=>'h2convs_'+h2Who(),h2CurKey=()=>'h2cur_'+h2Who();
+function h2Convs(){if(!h2Who())return [];let c;try{c=JSON.parse(ls.get(h2CKey())||'null')}catch(e){c=null}
+ if(!c){c=[];let old=[];try{old=JSON.parse(ls.get('h2chat_'+h2Who())||'[]')}catch(e){}   // chat saved before past chats existed
+  if(old.length){const id='c'+Date.now();c.push({id,title:old[0].q.slice(0,80),ts:Date.now(),turns:old});ls.set(h2CurKey(),id)}
+  ls.set(h2CKey(),JSON.stringify(c));ls.set('h2chat_'+h2Who(),null)}
+ return c}
+const h2SaveConvs=c=>{c.sort((x,y)=>y.ts-x.ts);ls.set(h2CKey(),JSON.stringify(c.slice(0,60)))};
+const h2CurId=()=>ls.get(h2CurKey())||'';
+const h2Cur=()=>{const all=h2Convs(),id=h2CurId();return id?all.find(x=>x.id===id)||null:null};
+const h2Load=()=>{const c=h2Cur();return c?c.turns:[]};
+function h2Push(cid,turn){const all=h2Convs();let c=cid&&all.find(x=>x.id===cid);
+ if(!c){c={id:cid||'c'+Date.now(),title:turn.q.replace(/\s+/g,' ').slice(0,80),ts:0,turns:[]};all.push(c)}
+ c.turns.push(turn);c.turns=c.turns.slice(-40);c.ts=Date.now();h2SaveConvs(all);return c.id}
+function h2Fresh(){const c=h2Cur();if(c&&!H2.busy&&Date.now()-c.ts>H2_IDLE)ls.set(h2CurKey(),null)}
+function h2NewChat(){if(H2.busy)return;ls.set(h2CurKey(),null);h2HistClose();renderH2();drawHead();if(!coarse())$('#h2In').focus()}
+const h2VKey=()=>'h2voice_'+h2Who();
 function h2Voice(){const v=H2.voices||[],saved=ls.get(h2VKey());return (v.find(x=>x.id===saved)||v[0]||{id:''}).id}
 function h2VoiceUI(){const v=H2.voices||[],cur=h2Voice(),sel=$('#h2V');
  sel.innerHTML=v.length?v.map(x=>`<option value="${esc(x.id)}"${x.id===cur?' selected':''}>${esc(x.name)}</option>`).join(''):'<option value="">Default</option>';
@@ -911,31 +954,52 @@ function h2VoiceUI(){const v=H2.voices||[],cur=h2Voice(),sel=$('#h2V');
 async function h2LoadVoices(){if(H2.voices||H2.vLoading)return;H2.vLoading=1;try{const s=await call('h2GetSetup',token);H2.voices=s.voices||[];h2VoiceUI()}catch(e){}finally{H2.vLoading=0}}
 $('#h2V').addEventListener('change',e=>{ls.set(h2VKey(),e.target.value);h2VoiceUI();toast('Voice: '+e.target.selectedOptions[0].textContent)});
 const H2_IDEAS=['Pool turned green overnight. Where do I start?','Heater is showing an error code','Salt cell isn\'t making chlorine','How do I test a pump capacitor?'];
-function h2Bubble(t){
- const src=t.src&&t.src.length?`<div class="h2-src">From: ${t.src.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:'';
- return `<div class="h2-q">${esc(t.q)}</div>`+(t.a!=null?`<div class="h2-a${t.err?' err':''}"><div class="h2-who">H2Bro</div>${esc(t.a)}${src}</div>`:
-  `<div class="h2-a"><div class="h2-who">H2Bro</div><span class="h2-dots" aria-label="Thinking"><span></span><span></span><span></span></span></div>`)}
+// one question and its answer, drawn like Messages: avatar, name, time
+function h2Rows(t){const me=D?D.me.name:'Me',src=t.src&&t.src.length?`<div class="h2-src">From: ${t.src.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:'';
+ const row=(who,avh,ts,body,tag)=>`<div class="dc-m h2-m">${avh}<div class="dc-b"><div class="dc-meta"><b style="color:${who===H2_BOT?'var(--o)':`color-mix(in srgb,${avc(who)} 78%,var(--ink))`}">${esc(who)}</b>${tag||''}${ts?`<time>${esc(stamp(ts))}</time>`:''}</div>${body}</div></div>`;
+ return row(me,av(me),t.qts,`<div class="dc-txt">${esc(t.q).replace(/\n/g,'<br>')}</div>`)+
+  row(H2_BOT,botAv(),t.ats,t.a!=null?`<div class="dc-txt${t.err?' h2-err':''}">${fmtText(t.a)}</div>${src}`:'<div class="dc-txt"><span class="h2-dots" aria-label="H2Bro is thinking"><span></span><span></span><span></span></span></div>','<span class="dc-role bot">BOT</span>')}
 function renderH2(){
- const t=h2Load(),list=$('#h2List');
- list.innerHTML=t.length?t.map(h2Bubble).join(''):`<div class="empty" style="text-align:left"><b>Hey, I'm H2Bro.</b> Ask me anything that's in the TPI Knowledge Base: water chemistry, equipment troubleshooting, heater codes, procedures. Only you see this chat.<p class="muted" style="margin:8px 0 0">Want the team to see the answer? Type <b>@H2Bro</b> and your question in any channel.</p><div class="h2-ideas" style="margin-top:12px;text-align:left">${H2_IDEAS.map(q=>`<button type="button" class="chip" data-h2q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`;
- if(H2.pending)list.insertAdjacentHTML('beforeend',h2Bubble({q:H2.pending}));
- $('#h2Go').disabled=H2.busy;$('#h2New').hidden=!t.length;h2VoiceUI();h2LoadVoices();
- if(t.length||H2.pending)list.scrollTop=list.scrollHeight}
+ const c=h2Cur(),t=c?c.turns:[],list=$('#h2List'),pend=H2.busy&&H2.pendFor===(c?c.id:'');
+ let h=`<div class="dc-start">${botAv()}<h3>${c?esc(c.title):'H2Bro'}</h3><p>${c?`Chat started ${esc(stamp(c.turns[0]&&c.turns[0].qts||c.ts).replace(/^(Today|Yesterday)/,x=>x.toLowerCase()))}. Only you see it.`:'Ask me anything in the TPI Knowledge Base: water chemistry, equipment troubleshooting, heater codes, procedures. Only you see this chat.'}</p>`+
+  (t.length||pend?'':`<p class="muted" style="margin-top:8px">Want the team to see the answer? Type <b>@H2Bro</b> and your question in any channel.</p><div class="h2-ideas">${H2_IDEAS.map(q=>`<button type="button" class="chip" data-h2q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`)+'</div>';
+ let pd='';for(const x of t){const d=new Date(x.qts||c.ts).toDateString();if(x.qts&&d!==pd){h+=`<div class="dc-day"><span>${esc(dayLabel(x.qts))}</span></div>`;pd=d}h+=h2Rows(x)}
+ if(pend)h+=h2Rows({q:H2.q,qts:Date.now()});
+ list.innerHTML=h;h2Send();h2VoiceUI();h2LoadVoices();
+ list.scrollTop=t.length||pend?list.scrollHeight:0}
+const h2Send=()=>{$('#h2Go').disabled=H2.busy||!$('#h2In').value.trim()};
 async function h2Ask(q){
  q=String(q||'').trim();if(!q||H2.busy)return;
- H2.busy=true;H2.pending=q;$('#h2In').value='';h2Grow();renderH2();
- const hist=h2Load().filter(x=>!x.err).slice(-6).map(x=>({q:x.q,a:x.a}));
- let turn;
- try{const r=await call('h2Ask',token,q,hist,h2Voice());turn={q,a:r.answer,src:r.sources||[]}}
- catch(e){const m=(e&&e.message)||String(e);if(/SIGNED_OUT/.test(m)){H2.busy=false;H2.pending=null;fail(e);return}turn={q,a:m,err:1}}
- const t=h2Load();t.push(turn);h2Save(t);H2.busy=false;H2.pending=null;
- if(h2On())renderH2()}
-function h2Grow(){const i=$('#h2In');i.style.height='auto';i.style.height=Math.min(i.scrollHeight,160)+'px'}
+ const c=h2Cur(),cid=c?c.id:'c'+Date.now();
+ H2.busy=true;H2.pendFor=c?c.id:'';H2.q=q;$('#h2In').value='';h2Grow();renderH2();
+ const hist=(c?c.turns:[]).filter(x=>!x.err).slice(-6).map(x=>({q:x.q,a:x.a}));
+ let turn;const qts=Date.now();
+ try{const r=await call('h2Ask',token,q,hist,h2Voice());turn={q,qts,a:r.answer,src:r.sources||[],ats:Date.now()}}
+ catch(e){const m=(e&&e.message)||String(e);if(/SIGNED_OUT/.test(m)){H2.busy=false;fail(e);return}turn={q,qts,a:m,err:1,ats:Date.now()}}
+ h2Push(cid,turn);if(h2CurId()===(c?c.id:''))ls.set(h2CurKey(),cid);   // still on this chat: keep it open
+ H2.busy=false;H2.pendFor='';
+ if(h2On()){renderH2();drawHead()}}
+function h2Grow(){const i=$('#h2In');i.style.height='auto';i.style.height=Math.min(i.scrollHeight,160)+'px';h2Send()}
 $('#h2Form').addEventListener('submit',e=>{e.preventDefault();h2Ask($('#h2In').value)});
 $('#h2In').addEventListener('input',h2Grow);
-$('#h2In').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(hover:hover)').matches){e.preventDefault();h2Ask($('#h2In').value)}});
+$('#h2In').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!coarse()){e.preventDefault();h2Ask($('#h2In').value)}});
 $('#h2List').addEventListener('click',e=>{const b=e.target.closest('[data-h2q]');if(b)h2Ask(b.dataset.h2q)});
-$('#h2New').addEventListener('click',()=>{h2Save([]);renderH2();$('#h2In').focus()});
+$('#h2New').addEventListener('click',h2NewChat);
+/* Past chats */
+function h2HistDraw(){const q=$('#h2HistQ').value.trim().toLowerCase(),cur=h2CurId();
+ const l=h2Convs().filter(c=>!q||c.title.toLowerCase().includes(q)||c.turns.some(t=>(t.q+' '+(t.a||'')).toLowerCase().includes(q)));
+ $('#h2HistL').innerHTML=l.length?l.map(c=>`<div class="h2-hi${c.id===cur?' on':''}"><button type="button" class="h2-hopen" data-cid="${esc(c.id)}"><b>${esc(c.title)}</b><small>${esc(dayLabel(c.ts))} · ${c.turns.length} question${c.turns.length>1?'s':''}</small></button><button type="button" class="dc-hb" data-cdel="${esc(c.id)}" aria-label="Delete this chat" title="Delete this chat">🗑</button></div>`).join('')
+  :`<p class="muted" style="padding:16px">${q?'No chats match that.':'No saved chats yet. Ask H2Bro something and it shows up here.'}</p>`}
+function h2HistOpen(){const p=$('#h2HistP');if(!p.hidden){h2HistClose();return}$('#h2HistQ').value='';h2HistDraw();p.hidden=false;$('#h2Hist').setAttribute('aria-expanded','true');if(!coarse())$('#h2HistQ').focus()}
+function h2HistClose(){$('#h2HistP').hidden=true;$('#h2Hist').setAttribute('aria-expanded','false')}
+$('#h2Hist').addEventListener('click',h2HistOpen);$('#h2HistX').addEventListener('click',h2HistClose);$('#h2HistNew').addEventListener('click',h2NewChat);
+$('#h2HistQ').addEventListener('input',h2HistDraw);
+$('#h2HistP').addEventListener('keydown',e=>{if(e.key==='Escape')h2HistClose()});
+$('#h2HistL').addEventListener('click',e=>{const o=e.target.closest('[data-cid]'),d=e.target.closest('[data-cdel]');
+ if(o){ls.set(h2CurKey(),o.dataset.cid);h2HistClose();renderH2();drawHead();return}
+ if(d){const id=d.dataset.cdel,all=h2Convs(),c=all.find(x=>x.id===id);if(!c||(H2.busy&&H2.pendFor===id))return;
+  h2SaveConvs(all.filter(x=>x!==c));if(h2CurId()===id){ls.set(h2CurKey(),null);renderH2();drawHead()}h2HistDraw();
+  toast('Chat deleted',async()=>{const a=h2Convs();a.push(c);h2SaveConvs(a);h2HistDraw();renderH2();drawHead()})}});
 function h2StatHTML(s){
  const ago=s.synced?new Date(s.synced).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'never';
  const ok=(b,t)=>`<div>${b?'✅':'⬜'} ${t}</div>`;
@@ -1089,7 +1153,7 @@ function renderHistory(){
 function renderAccount(){
  $('#instWrap').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 32 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 33 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -1452,6 +1516,7 @@ function renderChat(){
  let id=CH.want||'';
  if(!id&&!narrow())id=ls.get('chatCh')||'general';
  if(id!==CH.open){CH.open=id;drawSchBar();CH.msgs=[];CH.more=false;CH.loadedFor='';CH.info=null;CH.reply=null;CH.edit=null;CH.sel=null;CH.stick=true;CH.last='';closeEmo();$('#dcPop').hidden=true;
+  h2HistClose();if(id==='h2bro')h2Fresh();
   if(id&&id!=='h2bro'){const t=$('#dcText');t.value=ls.get('draft:'+id)||'';fitTa()}}
  if(id)ls.set('chatCh',id);
  scrollTo(0,0);drawSide();drawMain();drawCompose();fitChat();
@@ -1473,8 +1538,8 @@ function chInfo(){const d=CH.data;if(CH.info&&CH.info.id===CH.open)return CH.inf
  const c=d.channels.find(x=>x.id===CH.open);if(c)return {id:c.id,name:c.name,desc:c.desc,post:c.post,see:c.see,members:c.members,canPost:c.post!=='admins'||isAdm()};
  const m=d.dms.find(x=>x.id===CH.open);if(m)return {id:m.id,dm:true,name:m.name,other:m.name,canPost:true};return CH.info}
 const botAv=()=>'<span class="av bot" aria-hidden="true">H₂</span>';
-function drawHead(){const o=chInfo();$('#h2New').hidden=true;
- if(CH.open==='h2bro'){$('#dcHIcon').innerHTML=botAv();$('#dcTitle').textContent='H2Bro';$('#dcDesc').textContent='Your private chat · answers from the TPI Knowledge Base';$('#dcBell').hidden=$('#dcGear').hidden=true;$('#h2New').hidden=!h2Load().length;return}
+function drawHead(){const o=chInfo();$('#h2New').hidden=$('#h2Hist').hidden=true;
+ if(CH.open==='h2bro'){const c=h2Cur();$('#dcHIcon').innerHTML=botAv();$('#dcTitle').textContent='H2Bro';$('#dcDesc').textContent=c?c.title:'New chat · answers from the TPI Knowledge Base';$('#dcBell').hidden=$('#dcGear').hidden=true;$('#h2New').hidden=!c;$('#h2Hist').hidden=false;return}
  if(!o||o.missing){$('#dcHIcon').innerHTML='';$('#dcTitle').textContent=o?'Not found':'';$('#dcDesc').textContent='';$('#dcBell').hidden=$('#dcGear').hidden=true;return}
  const p=CH.people.find(x=>x.name===o.other);
  $('#dcHIcon').innerHTML=o.dm?av(o.name,!!(p&&p.online)):o.see&&o.see!=='everyone'?`<span class="dc-hash" title="${esc(privNote(o))}"><small class="dc-pv">🔒</small></span>`:'<span class="dc-hash">#</span>';
