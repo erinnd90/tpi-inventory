@@ -752,6 +752,17 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 </form>
 </div>
 </section>
+<section id="setPrices-sec" class="sec">
+<div style="max-width:760px">
+<h3>Supplier prices</h3>
+<p class="muted">The app reads Heritage order emails and SCP invoices in the office inbox and keeps each product's cost at the newest price you paid. Link each supplier item to a product once. After that, new invoices update the cost on their own. Products with a matching part # are linked for you.</p>
+<div id="spStat" class="panel" style="padding:14px;margin:14px 0"></div>
+<div class="tools"><input type="search" id="spQ" placeholder="Search supplier items, part # or product"><button type="button" class="btn" id="spScan">Check for new invoices</button></div>
+<div class="seg" id="spTabs"></div>
+<div class="panel" id="spList"></div>
+<p class="muted" style="margin-top:12px">"Units in 1 of yours" is how many of the supplier's units make one of the units you count in the app. Example: if the app counts spin disks by the box of 10 bags and the invoice prices each bag, enter 10. The cost becomes the newest price × that number. Every price line is also saved in the "Supplier prices" tab of the sheet.</p>
+</div>
+</section>
 <section id="setH2-sec" class="sec">
 <div style="max-width:640px">
 <h3>H2Bro</h3>
@@ -955,15 +966,15 @@ const bagsTxt=(id,u)=>isBag(id)?` (${fmt(u*10)} bags)`:'';
 const galNote=(id,q)=>QUARTER.test(((P[id]&&P[id].name)||'').trim())?` · ${fmt(q*4)} gal`:'';
 const pname=id=>(P[id]&&P[id].name)||'Removed item';
 
-const SECS=['dash','log','chat','setH2','trucks','stock','history','inspect','account','setTrucks','setTechs'];
+const SECS=['dash','log','chat','setH2','setPrices','trucks','stock','history','inspect','account','setTrucks','setTechs'];
 // hash route -> section; "admin" routes are hidden from techs
-const ROUTES={'log':{top:'fleet',sec:'log'},'chat':{top:'chat',sec:'chat'},'settings/h2bro':{top:'settings',sec:'setH2',admin:1},'trucks':{top:'fleet',sec:'dash',admin:1},'trucks/inventory':{top:'fleet',sec:'trucks'},'trucks/inspections':{top:'fleet',sec:'inspect'},
+const ROUTES={'log':{top:'fleet',sec:'log'},'chat':{top:'chat',sec:'chat'},'settings/h2bro':{top:'settings',sec:'setH2',admin:1},'settings/prices':{top:'settings',sec:'setPrices',admin:1},'trucks':{top:'fleet',sec:'dash',admin:1},'trucks/inventory':{top:'fleet',sec:'trucks'},'trucks/inspections':{top:'fleet',sec:'inspect'},
  'stock':{top:'fleet',sec:'stock',admin:1},'settings':{top:'settings',sec:'account'},'settings/trucks':{top:'settings',sec:'setTrucks',admin:1},'settings/techs':{top:'settings',sec:'setTechs',admin:1},'settings/history':{top:'settings',sec:'history',admin:1}};
 const isAdm=()=>D&&D.me.role==='admin';
 const canSee=v=>D&&ROUTES[v]&&(isAdm()||!ROUTES[v].admin);
 // Fleet & Supply holds everything inventory: logging, trucks, inspections and shop stock
 const SUBS=()=>({fleet:isAdm()?[['log','Log items'],['trucks','Trucks'],['trucks/inventory','Truck inventory'],['trucks/inspections','Inspections'],['stock','Shop stock']]:[['log','Log items'],['trucks/inventory','My truck'],['trucks/inspections','Inspection']],
- settings:isAdm()?[['settings','My account'],['settings/trucks','Trucks'],['settings/techs','Techs & accounts'],['settings/h2bro','H2Bro'],['settings/history','History']]:[]});
+ settings:isAdm()?[['settings','My account'],['settings/trucks','Trucks'],['settings/techs','Techs & accounts'],['settings/h2bro','H2Bro'],['settings/prices','Supplier prices'],['settings/history','History']]:[]});
 function show(v){const r=ROUTES[v]||{};document.body.classList.toggle('chatting',r.sec==='chat'&&v!=='login');
  for(const n of ['login',...SECS])document.getElementById(n+'-sec').classList.toggle('on',v==='login'?n==='login':n===r.sec);
  for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.dataset.top===r.top);
@@ -976,7 +987,7 @@ function route(){if(!D){show('login');return}let v=location.hash.slice(1);
  const legacy={dash:'trucks',inspect:'trucks/inspections',history:'settings/history',account:'settings'};if(legacy[v])v=legacy[v];
  if(!canSee(v))v='chat';show(v);render(ROUTES[v].sec)}
 addEventListener('hashchange',route);
-function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat();else if(sec==='setH2')renderH2Setup()}
+function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat();else if(sec==='setH2')renderH2Setup();else if(sec==='setPrices')renderPrices()}
 
 /* H2Bro private chat (inside Messages). Each chat is saved on this device; past chats live in the Chats panel. */
 const H2_BOT='H2Bro',h2On=()=>chatOn()&&CH.open==='h2bro';
@@ -1064,6 +1075,57 @@ $('#h2Setup').addEventListener('submit',async e=>{e.preventDefault();const b=$('
  try{const s=await call('h2SaveSetup',token,{notion:$('#h2N').value,claude:$('#h2C').value});$('#h2N').value='';$('#h2C').value='';$('#h2Stat').innerHTML=h2StatHTML(s);toast('Saved')}catch(err){fail(err)}finally{b.disabled=false;b.textContent='Save keys'}});
 $('#h2Sync').addEventListener('click',async()=>{const b=$('#h2Sync');b.disabled=true;b.textContent='Reading Notion…';
  try{const s=await call('h2SyncNow',token);$('#h2Stat').innerHTML=h2StatHTML(s);toast(`Read ${s.articles} articles`)}catch(err){fail(err)}finally{b.disabled=false;b.textContent='Sync knowledge base now'}});
+
+/* supplier prices (Settings): Heritage + SCP invoices from office@ set product costs */
+const SP={d:null,tab:'New',busy:false};
+const spMoney=n=>'$'+(+n||0).toFixed(2);
+const spWhen=t=>t?new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'never';
+async function renderPrices(){if(!SP.d)$('#spStat').innerHTML='Checking…';try{SP.d=await call('getSupplierPrices',token);drawPrices()}catch(e){$('#spStat').innerHTML='';fail(/Unknown request/.test(e.message)?new Error('The server update for supplier prices is not live yet. Try again in 5 minutes.'):e)}}
+function spSetupHTML(d){
+ const copy=(v,l)=>`<span style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap"><code style="user-select:all;word-break:break-all">${esc(v)}</code><button type="button" class="btn" data-spcopy="${esc(v)}" style="padding:4px 10px;font-size:13px">Copy ${esc(l)}</button></span>`;
+ if(!d.sa)return `<b>First set up phone alerts</b><p class="muted" style="margin:6px 0 0">The price reader signs in to Google with the same service account as phone alerts. Finish Settings &gt; My account &gt; Phone alerts, then come back here.</p>`;
+ return `<b>Connect the office inbox (one time)</b><ol style="margin:8px 0 0;padding-left:20px;display:grid;gap:10px">
+ <li>Turn on the Gmail API in the Google Cloud project <b>${esc(d.project)}</b>: <a href="https://console.cloud.google.com/apis/library/gmail.googleapis.com?project=${encodeURIComponent(d.project)}" target="_blank" rel="noopener">open it and click Enable</a>.</li>
+ <li>In Google Admin, open <a href="https://admin.google.com/ac/owl/domainwidedelegation" target="_blank" rel="noopener">Domain-wide delegation</a> and click <b>Add new</b>.<br>Client ID: ${d.clientId?copy(d.clientId,'ID'):'<i>could not read it yet, tap Check below</i>'}<br>OAuth scopes: ${copy('https://www.googleapis.com/auth/gmail.readonly','scope')}<br>Then click <b>Authorize</b>. This lets the app read mail (read-only) as ${esc(d.mailbox)}.</li>
+ <li>Wait about 5 minutes, then tap <b>Check for new invoices</b>.</li></ol>`+(d.claude?'':`<p class="tag r" style="margin-top:10px;white-space:normal">SCP invoices are PDFs that Claude reads. Save the Claude key in Settings &gt; H2Bro first.</p>`)}
+function drawPrices(){const d=SP.d;if(!d)return;
+ const connected=d.docs>0||(d.last&&!d.err);
+ let st=connected?`<b>${d.pending?'Catching up on past invoices…':'Reading '+esc(d.mailbox)+' every 30 minutes.'}</b><div class="muted" style="margin-top:6px">${d.docs} supplier emails read · last check ${esc(spWhen(d.last))}${d.pending?` · ${d.pending} still to read (this finishes on its own over the next few hours)`:''}</div>`:spSetupHTML(d);
+ if(d.err)st+=`<p class="tag r" style="margin-top:10px;white-space:normal">Last check failed: ${esc(d.err)}</p>`;
+ if(d.costs&&d.costs.length)st+=`<p style="margin:10px 0 0">Costs updated: ${d.costs.map(c=>esc(c.name)+' '+spMoney(c.from)+' → '+spMoney(c.to)).join(', ')}</p>`;
+ if(connected&&d.recent&&d.recent.length)st+=`<details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Latest emails read</summary>${d.recent.map(r=>`<div class="muted" style="font-size:13px;margin-top:4px">${esc(r.date)} · ${esc(r.supplier)} ${esc(r.doc)}${r.po?' · PO '+esc(r.po):''} · ${r.lines} line${r.lines===1?'':'s'}${r.status!=='Read'?' · '+esc(r.status):''}</div>`).join('')}</details>`;
+ $('#spStat').innerHTML=st;
+ const it=d.items||[],n={New:0,Linked:0,Ignored:0};it.forEach(x=>n[x.status==='Ignored'?'Ignored':x.pid?'Linked':'New']++);
+ $('#spTabs').innerHTML=[['New','Needs a product'],['Linked','Linked'],['Ignored','Ignored']].map(([k,l])=>`<button type="button" class="chip" aria-pressed="${SP.tab===k}" data-sptab="${k}">${l} <small class="muted">${n[k]}</small></button>`).join('');
+ const q=$('#spQ').value.trim().toLowerCase();
+ const rows=it.filter(x=>(x.status==='Ignored'?'Ignored':x.pid?'Linked':'New')===SP.tab).filter(x=>!q||[x.item,x.desc,x.supplier,pname(x.pid)].join(' ').toLowerCase().includes(q))
+  .sort((a,b)=>b.date.localeCompare(a.date));
+ const prods=D.products.slice().sort((a,b)=>a.name.localeCompare(b.name));
+ const opts=sel=>`<option value="">Pick a product…</option>`+prods.map(p=>`<option value="${esc(p.id)}"${p.id===sel?' selected':''}>${esc(p.name)}${p.part?' · '+esc(p.part):''}</option>`).join('');
+ $('#spList').innerHTML=rows.length?rows.slice(0,300).map(x=>`<div class="pr" data-sp="${esc(x.key)}">
+  <div class="ihead"><div><b>${esc(x.item)}</b> <span class="tag">${esc(x.supplier)}</span><small class="muted" style="display:block">${esc(x.desc)}</small></div><div style="text-align:right;flex-shrink:0"><b>${spMoney(x.price)}</b><small class="muted">/${esc(x.uom||'ea')}</small><small class="muted" style="display:block">${esc(x.date)}</small><small class="muted" style="display:block">#${esc(x.doc)}</small></div></div>
+  ${x.status==='Ignored'?`<div class="ifoot"><span class="muted">Ignored, so it never changes a cost.</span><button type="button" class="btn" data-spun>Un-ignore</button></div>`:
+  `<div class="prrow" style="grid-template-columns:minmax(0,1fr) 110px"><select data-spp aria-label="Product for ${esc(x.item)}">${opts(x.pid)}</select><label style="display:grid;gap:2px;font-size:12px" class="muted">Units in 1 of yours<input type="number" min="0.001" step="any" inputmode="decimal" value="${x.per||1}" data-spper></label></div>
+  <div class="ifoot"><span class="muted" style="font-size:13px">${x.pid?`Cost ${spMoney(x.price*(x.per||1))} per ${esc(pname(x.pid))}${x.status==='Auto-linked'?' · matched by part #':''}${x.set?' · last change '+esc(x.set):''}`:'Not linked yet'}</span><span style="display:flex;gap:8px">${x.pid?'<button type="button" class="btn" data-spun>Unlink</button>':'<button type="button" class="btn" data-spig>Ignore</button>'}<button type="button" class="btn p" data-spok>${x.pid?'Save':'Link'}</button></span></div>`}</div>`).join('')+(rows.length>300?`<div class="pr muted">Showing 300 of ${rows.length}. Search to narrow it down.</div>`:'')
+  :`<div class="pr muted">${SP.tab==='New'?(it.length?'Every supplier item is linked or ignored. 🎉':'No supplier items yet.'):'Nothing here.'}</div>`}
+$('#spQ').addEventListener('input',drawPrices);
+$('#spTabs').addEventListener('click',e=>{const b=e.target.closest('[data-sptab]');if(!b)return;SP.tab=b.dataset.sptab;drawPrices()});
+$('#spStat').addEventListener('click',async e=>{const b=e.target.closest('[data-spcopy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.spcopy);toast('Copied')}catch(err){toast('Select it and copy')}});
+$('#spScan').addEventListener('click',async()=>{if(SP.busy)return;const b=$('#spScan');SP.busy=true;b.disabled=true;b.textContent='Reading emails… (up to 2 minutes)';
+ try{SP.d=await call('supplierScanNow',token);const r=SP.d.result;drawPrices();
+  if(r&&!SP.d.err)toast(r.read?`Read ${r.read} email${r.read>1?'s':''}, ${r.lines} price line${r.lines===1?'':'s'}`:'No new invoices');if(r&&r.costs&&r.costs.length)await load(true)}
+ catch(err){fail(err)}finally{SP.busy=false;b.disabled=false;b.textContent='Check for new invoices'}});
+$('#spList').addEventListener('click',async e=>{const c=e.target.closest('[data-sp]');if(!c)return;
+ const ok=e.target.closest('[data-spok]'),ig=e.target.closest('[data-spig]'),un=e.target.closest('[data-spun]');if(!ok&&!ig&&!un)return;
+ let pid='',per=1;
+ if(ok){pid=c.querySelector('[data-spp]').value;per=+c.querySelector('[data-spper]').value||1;if(!pid)return status('Pick which product this supplier item is.',true)}
+ if(ig)pid='ignore';
+ const b=ok||ig||un;b.disabled=true;
+ try{SP.d=await call('linkSupplierItem',token,c.dataset.sp,pid,per);status('');drawPrices();
+  const ch=SP.d.costs||[];toast(ch.length?ch.map(x=>`${x.name}: ${spMoney(x.from)} → ${spMoney(x.to)}`).join(' · '):ig?'Ignored':un?'Done':'Linked');if(ch.length)await load(true)}
+ catch(err){b.disabled=false;fail(err)}});
+$('#spList').addEventListener('change',e=>{const s=e.target.closest('[data-spp]');if(!s)return;const c=s.closest('[data-sp]'),x=SP.d.items.find(i=>i.key===c.dataset.sp);
+ const k=c.querySelector('[data-spok]');if(k&&x)k.textContent=x.pid&&s.value===x.pid?'Save':'Link'});
 
 /* login */
 $('#lform').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lgo');b.disabled=true;b.textContent='Signing in…';
@@ -1291,7 +1353,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instWrap').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 35 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 36 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
