@@ -447,7 +447,24 @@ dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bac
  .dc-comp{padding:0 8px 8px}
  .dc-it{min-height:48px;font-size:17px}
 }
-/* Ask H2Bro */
+/* H2Bro inside Messages */
+.av.bot{background:linear-gradient(135deg,#e76f29,#015eb8);font-size:14px;letter-spacing:0;font-family:system-ui,sans-serif}
+.dc-botp .empty{padding:14px}
+.dc-role.bot{background:#5865f2;color:#fff}
+.dc-botit{color:var(--ink);font-weight:700;margin-top:8px}
+.dc-botit .dc-role{margin-left:0}
+.dc-botp{flex:1;display:flex;flex-direction:column;min-height:0}
+.dc:not(.bot) .dc-botp,.dc.bot .dc-msgs,.dc.bot .dc-comp{display:none}
+.dc-botp .h2-voice{padding:8px 16px;border-bottom:1px solid var(--line);gap:8px}
+.dc-botp .h2-voice select{min-width:170px;min-height:38px;padding:6px 10px}
+.dc-botp .h2-list{flex:1;overflow-y:auto;padding:16px;overscroll-behavior:contain}
+.dc-botp .h2-form{position:static;background:var(--card);padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.dc-newc{min-height:36px;padding:6px 12px;font-size:14px;flex:none}
+.dc-typing{display:flex;align-items:center;gap:10px;padding:10px 16px 0;color:var(--mute);font-size:14px}
+.dc-typing .av{width:26px;height:26px;font-size:10px}
+.dc-typing .h2-dots span{width:6px;height:6px}
+@media(max-width:819px){.dc-botp .h2-voice small{display:none}.dc-botp .h2-list{padding:12px}}
+/* H2Bro bubbles */
 .h2{max-width:760px;margin:auto;display:flex;flex-direction:column;gap:14px}
 .h2-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .h2-head h2{font-size:26px}.h2-head p{margin:2px 0 0}
@@ -487,9 +504,9 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 </script>
 <header class="top"><div class="in">
 <div class="brand"><img src="logo.png" alt="TPI, The Pool Initiative" width="135" height="56"><div><h1>tpiOS</h1>
-<p id="who">Log what you grab, use and return.</p></div></div>
+<p id="who">Team chat, H2Bro and truck supplies.</p></div></div>
 <nav id="nav" hidden>
-<a href="#log">Log items</a><a href="#chat" id="navChat">Messages<span class="nbadge" id="chatBadge" hidden></span></a><a href="#h2bro">Ask H2Bro</a><a href="#trucks" id="navTrucks">Trucks</a><a href="#stock">Shop stock</a><a href="#settings">Settings</a>
+<a href="#chat" id="navChat" data-top="chat">Messages<span class="nbadge" id="chatBadge" hidden></span></a><a href="#log" data-top="fleet">Fleet &amp; Supply</a><a href="#settings" data-top="settings">Settings</a>
 </nav>
 </div></header>
 <main>
@@ -626,19 +643,11 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 </form>
 </div>
 </section>
-<section id="h2bro-sec" class="sec">
-<div class="h2">
-<div class="h2-head"><div><h2>Ask H2Bro</h2><p class="muted">Answers from the TPI Knowledge Base. Double-check anything that doesn't look right with the office.</p></div>
-<button type="button" class="btn" id="h2New">New chat</button></div>
-<div class="h2-voice"><label for="h2V">H2Bro's voice</label><select id="h2V" aria-describedby="h2VB"><option value="">Loading…</option></select><small class="muted" id="h2VB"></small></div>
-<div class="h2-list" id="h2List" aria-live="polite"></div>
-<form class="h2-form" id="h2Form"><textarea id="h2In" rows="1" maxlength="2000" placeholder="Ask about chemistry, equipment, error codes…" aria-label="Your question"></textarea><button class="btn p" id="h2Go">Ask</button></form>
-</div>
-</section>
 <section id="setH2-sec" class="sec">
 <div style="max-width:640px">
 <h3>H2Bro</h3>
 <p class="muted">H2Bro answers techs' questions from the TPI Knowledge Base in Notion. It reads the knowledge base every 6 hours, so new or edited articles show up on their own. Every question is saved in the "H2Bro questions" tab of the sheet.</p>
+<p class="muted">H2Bro lives in Messages. Techs can chat with it privately (H2Bro at the top of the channel list), or type <b>@H2Bro</b> in any channel or DM and it answers right there for everyone to see. Replying to one of its answers keeps the conversation going.</p>
 <div id="h2Stat" class="panel" style="padding:14px;margin:14px 0"></div>
 <form id="h2Setup">
 <label class="l" for="h2N">1. Notion key (starts with ntn_)</label><input id="h2N" type="password" autocomplete="off" placeholder="Leave blank to keep the saved key">
@@ -646,10 +655,10 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn p" id="h2Save">Save keys</button><button type="button" class="btn" id="h2Sync">Sync knowledge base now</button></div>
 </form>
 <h3 style="margin-top:32px">TPI house style</h3>
-<p class="muted">Each tech picks H2Bro's voice at the top of the Ask H2Bro tab (Straight shooter, Pool Bro, Drill Sergeant, Southern Charm, The Professor, Hype Coach). Write your own voice here and it becomes "TPI house style", the first choice and everyone's default. Leave it empty to skip it. Voices only change the tone: H2Bro still answers from the knowledge base, puts safety first, and keeps answers short.</p>
+<p class="muted">Each tech picks H2Bro's voice at the top of their H2Bro chat in Messages (Straight shooter, Pool Bro, Drill Sergeant, Southern Charm, The Professor, Hype Coach). Write your own voice here and it becomes "TPI house style", the first choice and everyone's default. Leave it empty to skip it. Voices only change the tone: H2Bro still answers from the knowledge base, puts safety first, and keeps answers short.</p>
 <form id="h2Persona">
 <textarea id="h2P" rows="6" maxlength="3000" placeholder="Example: Laid-back, upbeat pool bro from Texas. Calls techs &quot;bro&quot; or by name, keeps it real, throws in a quick pool pun now and then, but gets dead serious about chemical and electrical safety."></textarea>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn p" id="h2PSave">Save house style</button><a class="btn" href="#h2bro" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">Try it in Ask H2Bro</a></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn p" id="h2PSave">Save house style</button><a class="btn" href="#chat/h2bro" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">Try it in Messages</a></div>
 </form>
 </div>
 </section>
@@ -658,6 +667,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <aside class="dc-side" aria-label="Channels">
 <div class="dc-server"><img src="logo.png" alt="" width="67" height="28"><b>TPI Team</b></div>
 <div class="dc-scroll">
+<a class="dc-it dc-botit" id="dcBotIt" href="#chat/h2bro"><span class="av bot" aria-hidden="true">H₂</span><span class="dc-nm">H2Bro</span><span class="dc-role bot">BOT</span></a>
 <div class="dc-cat"><span>Text channels</span><button type="button" id="dcAddCh" title="Add a channel" aria-label="Add a channel" hidden>+</button></div>
 <div id="dcChans"></div>
 <div class="dc-cat"><span>Direct messages</span></div>
@@ -667,8 +677,13 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="dc-me" id="dcMe"></div>
 </aside>
 <div class="dc-main" id="dcMain">
-<div class="dc-head"><button type="button" class="dc-back" id="dcBack" aria-label="Back to channels">‹</button><span id="dcHIcon"></span><b id="dcTitle"></b><span class="dc-desc" id="dcDesc"></span><button type="button" class="dc-hb" id="dcBell" hidden></button><button type="button" class="dc-hb" id="dcGear" title="Channel settings" aria-label="Channel settings" hidden>⚙</button></div>
+<div class="dc-head"><button type="button" class="dc-back" id="dcBack" aria-label="Back to channels">‹</button><span id="dcHIcon"></span><b id="dcTitle"></b><span class="dc-desc" id="dcDesc"></span><button type="button" class="dc-hb" id="dcBell" hidden></button><button type="button" class="btn dc-newc" id="h2New" hidden>New chat</button><button type="button" class="dc-hb" id="dcGear" title="Channel settings" aria-label="Channel settings" hidden>⚙</button></div>
 <div class="dc-msgs" id="dcMsgs" aria-live="polite"></div>
+<div class="dc-botp" id="dcBot">
+<div class="h2-voice"><label for="h2V">Voice</label><select id="h2V" aria-describedby="h2VB"><option value="">Loading…</option></select><small class="muted" id="h2VB"></small></div>
+<div class="h2-list" id="h2List" aria-live="polite"></div>
+<form class="h2-form" id="h2Form"><textarea id="h2In" rows="1" maxlength="2000" placeholder="Ask H2Bro a question…" aria-label="Your question" enterkeyhint="send"></textarea><button class="btn p" id="h2Go">Ask</button></form>
+</div>
 <div class="dc-comp" id="dcComp">
 <div id="dcBar"></div>
 <div class="dc-files" id="dcFiles"></div>
@@ -779,15 +794,13 @@ let P={};
 function status(m,bad){const s=$('#status');s.textContent=m||'';s.className='status'+(m?' on':'')+(bad?' bad':'')}
 let tt;function toast(m,undo){$('#tmsg').textContent=m;const u=$('#tundo');u.hidden=!undo;u.onclick=undo?async()=>{$('#toast').classList.remove('on');await undo()}:null;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),undo?8000:3000)}
 function fail(e){const m=(e&&e.message)||String(e);if(/SIGNED_OUT/.test(m)){signedOut();status('Please sign in again.',true)}else status(m,true)}
-function signedOut(){clearTimeout(CH.timer);Object.assign(CH,{ver:'',open:'',data:null,info:null,msgs:[],pend:[],loadedFor:'',last:''});$('#chatBadge').hidden=true;token=null;ls.set('tok',null);D=null;H2.voices=null;$('#nav').hidden=true;$('#who').textContent='Log what you grab, use and return.';location.hash='';show('login')}
+function signedOut(){clearTimeout(CH.timer);Object.assign(CH,{ver:'',open:'',data:null,info:null,msgs:[],pend:[],loadedFor:'',last:''});$('#chatBadge').hidden=true;token=null;ls.set('tok',null);D=null;H2.voices=null;$('#nav').hidden=true;$('#who').textContent='Team chat, H2Bro and truck supplies.';location.hash='';show('login')}
 
 async function load(quiet){
  if(!token){show('login');tpiBootDone();return}
  if(!quiet)status('Loading…');
  try{D=await call('getState',token);P={};for(const p of D.products)P[p.id]=p;
   $('#nav').hidden=false;$('#who').textContent='Signed in as '+D.me.name;$('#accName').textContent=D.me.name;$('#adminHint').hidden=D.me.role!=='admin';
-  for(const a of document.querySelectorAll('#nav a'))a.hidden=!canSee(a.getAttribute('href').slice(1))&&a.id!=='navTrucks';
-  $('#navTrucks').textContent=isAdm()?'Trucks':'My truck';
   status('');route();chatTick();pushSync();maybeInstallGuide(load.fresh);load.fresh=false}catch(e){fail(e)}
  tpiBootDone()
 }
@@ -803,28 +816,31 @@ const bagsTxt=(id,u)=>isBag(id)?` (${fmt(u*10)} bags)`:'';
 const galNote=(id,q)=>QUARTER.test(((P[id]&&P[id].name)||'').trim())?` · ${fmt(q*4)} gal`:'';
 const pname=id=>(P[id]&&P[id].name)||'Removed item';
 
-const SECS=['dash','log','chat','h2bro','setH2','trucks','stock','history','inspect','account','setTrucks','setTechs'];
+const SECS=['dash','log','chat','setH2','trucks','stock','history','inspect','account','setTrucks','setTechs'];
 // hash route -> section; "admin" routes are hidden from techs
-const ROUTES={'log':{top:'log',sec:'log'},'chat':{top:'chat',sec:'chat'},'h2bro':{top:'h2bro',sec:'h2bro'},'settings/h2bro':{top:'settings',sec:'setH2',admin:1},'trucks':{top:'trucks',sec:'dash',admin:1},'trucks/inventory':{top:'trucks',sec:'trucks'},'trucks/inspections':{top:'trucks',sec:'inspect'},
- 'stock':{top:'stock',sec:'stock',admin:1},'settings':{top:'settings',sec:'account'},'settings/trucks':{top:'settings',sec:'setTrucks',admin:1},'settings/techs':{top:'settings',sec:'setTechs',admin:1},'settings/history':{top:'settings',sec:'history',admin:1}};
+const ROUTES={'log':{top:'fleet',sec:'log'},'chat':{top:'chat',sec:'chat'},'settings/h2bro':{top:'settings',sec:'setH2',admin:1},'trucks':{top:'fleet',sec:'dash',admin:1},'trucks/inventory':{top:'fleet',sec:'trucks'},'trucks/inspections':{top:'fleet',sec:'inspect'},
+ 'stock':{top:'fleet',sec:'stock',admin:1},'settings':{top:'settings',sec:'account'},'settings/trucks':{top:'settings',sec:'setTrucks',admin:1},'settings/techs':{top:'settings',sec:'setTechs',admin:1},'settings/history':{top:'settings',sec:'history',admin:1}};
 const isAdm=()=>D&&D.me.role==='admin';
 const canSee=v=>D&&ROUTES[v]&&(isAdm()||!ROUTES[v].admin);
-const SUBS=()=>({trucks:isAdm()?[['trucks','Overview'],['trucks/inventory','Inventory'],['trucks/inspections','Inspections']]:[['trucks/inventory','Inventory'],['trucks/inspections','Inspection']],
+// Fleet & Supply holds everything inventory: logging, trucks, inspections and shop stock
+const SUBS=()=>({fleet:isAdm()?[['log','Log items'],['trucks','Trucks'],['trucks/inventory','Truck inventory'],['trucks/inspections','Inspections'],['stock','Shop stock']]:[['log','Log items'],['trucks/inventory','My truck'],['trucks/inspections','Inspection']],
  settings:isAdm()?[['settings','My account'],['settings/trucks','Trucks'],['settings/techs','Techs & accounts'],['settings/h2bro','H2Bro'],['settings/history','History']]:[]});
 function show(v){const r=ROUTES[v]||{};document.body.classList.toggle('chatting',r.sec==='chat'&&v!=='login');
  for(const n of ['login',...SECS])document.getElementById(n+'-sec').classList.toggle('on',v==='login'?n==='login':n===r.sec);
- for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+r.top);
+ for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.dataset.top===r.top);
  const subs=(D&&SUBS()[r.top])||[],sn=$('#subnav');sn.hidden=subs.length<2;
  sn.innerHTML=subs.map(([h,l])=>`<a class="chip" href="#${h}"${h===v?' aria-current="page"':''}>${esc(l)}</a>`).join('');}
 function route(){if(!D){show('login');return}let v=location.hash.slice(1);
+ if(v==='h2bro'){v='chat/h2bro';history.replaceState(null,'','#chat/h2bro')}   // old Ask H2Bro tab now lives in Messages
  if(v.startsWith('chat/')){try{CH.want=decodeURIComponent(v.slice(5))}catch(e){CH.want=''}v='chat'}else if(v==='chat')CH.want='';
  if(v==='trucks'&&!isAdm())v='trucks/inventory';
  const legacy={dash:'trucks',inspect:'trucks/inspections',history:'settings/history',account:'settings'};if(legacy[v])v=legacy[v];
- if(!canSee(v))v=isAdm()?'trucks':'log';show(v);render(ROUTES[v].sec)}
+ if(!canSee(v))v='chat';show(v);render(ROUTES[v].sec)}
 addEventListener('hashchange',route);
-function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat();else if(sec==='h2bro')renderH2();else if(sec==='setH2')renderH2Setup()}
+function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat();else if(sec==='setH2')renderH2Setup()}
 
-/* Ask H2Bro: chat kept on this phone (last 20 turns), sent to the server for context */
+/* H2Bro private chat (inside Messages): kept on this phone (last 20 turns), sent to the server for context */
+const H2_BOT='H2Bro',h2On=()=>chatOn()&&CH.open==='h2bro';
 const H2={busy:false};
 const h2Key=()=>'h2chat_'+((D&&D.me.name)||'').toLowerCase();
 const h2Load=()=>{try{return JSON.parse(ls.get(h2Key())||'[]')}catch(e){return []}};
@@ -843,10 +859,10 @@ function h2Bubble(t){
   `<div class="h2-a"><div class="h2-who">H2Bro</div><span class="h2-dots" aria-label="Thinking"><span></span><span></span><span></span></span></div>`)}
 function renderH2(){
  const t=h2Load(),list=$('#h2List');
- list.innerHTML=t.length?t.map(h2Bubble).join(''):`<div class="empty" style="text-align:left"><b>Hey, I'm H2Bro.</b> Ask me anything that's in the TPI Knowledge Base: water chemistry, equipment troubleshooting, heater codes, procedures.<div class="h2-ideas" style="margin-top:12px;text-align:left">${H2_IDEAS.map(q=>`<button type="button" class="chip" data-h2q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`;
+ list.innerHTML=t.length?t.map(h2Bubble).join(''):`<div class="empty" style="text-align:left"><b>Hey, I'm H2Bro.</b> Ask me anything that's in the TPI Knowledge Base: water chemistry, equipment troubleshooting, heater codes, procedures. Only you see this chat.<p class="muted" style="margin:8px 0 0">Want the team to see the answer? Type <b>@H2Bro</b> and your question in any channel.</p><div class="h2-ideas" style="margin-top:12px;text-align:left">${H2_IDEAS.map(q=>`<button type="button" class="chip" data-h2q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`;
  if(H2.pending)list.insertAdjacentHTML('beforeend',h2Bubble({q:H2.pending}));
  $('#h2Go').disabled=H2.busy;$('#h2New').hidden=!t.length;h2VoiceUI();h2LoadVoices();
- const last=list.lastElementChild;if(last&&(t.length||H2.pending))last.scrollIntoView({block:'end'})}
+ if(t.length||H2.pending)list.scrollTop=list.scrollHeight}
 async function h2Ask(q){
  q=String(q||'').trim();if(!q||H2.busy)return;
  H2.busy=true;H2.pending=q;$('#h2In').value='';h2Grow();renderH2();
@@ -855,7 +871,7 @@ async function h2Ask(q){
  try{const r=await call('h2Ask',token,q,hist,h2Voice());turn={q,a:r.answer,src:r.sources||[]}}
  catch(e){const m=(e&&e.message)||String(e);if(/SIGNED_OUT/.test(m)){H2.busy=false;H2.pending=null;fail(e);return}turn={q,a:m,err:1}}
  const t=h2Load();t.push(turn);h2Save(t);H2.busy=false;H2.pending=null;
- if(document.getElementById('h2bro-sec').classList.contains('on'))renderH2()}
+ if(h2On())renderH2()}
 function h2Grow(){const i=$('#h2In');i.style.height='auto';i.style.height=Math.min(i.scrollHeight,160)+'px'}
 $('#h2Form').addEventListener('submit',e=>{e.preventDefault();h2Ask($('#h2In').value)});
 $('#h2In').addEventListener('input',h2Grow);
@@ -1015,7 +1031,7 @@ function renderHistory(){
 function renderAccount(){
  $('#instWrap').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 28 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 30 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -1310,7 +1326,7 @@ for(const box of document.querySelectorAll('#instdlg .scard')){const v=document.
  v.addEventListener('timeupdate',upd);v.addEventListener('seeked',upd);upd()}
 $('#instdlg').addEventListener('close',()=>{for(const v of document.querySelectorAll('#instdlg video'))v.pause()});
 /* ---------------- team messaging (Discord style) ---------------- */
-const CH={reads:{},ver:'',open:'',want:'',data:null,info:null,people:[],msgs:[],more:false,loadedFor:'',pend:[],timer:0,busy:false,again:0,reply:null,edit:null,files:[],src:{},media:{},local:{},sel:null,stick:true,keep:0,last:'',err:''};
+const CH={h2wait:{},h2typing:false,reads:{},ver:'',open:'',want:'',data:null,info:null,people:[],msgs:[],more:false,loadedFor:'',pend:[],timer:0,busy:false,again:0,reply:null,edit:null,files:[],src:{},media:{},local:{},sel:null,stick:true,keep:0,last:'',err:''};
 const EMO=['👍','❤️','😂','😮','😢','🙏','✅','🔥','👀','🎉','💯','🙌','👏','🤔','😎','💪','⚠️','🏊'];
 const emCount=()=>{try{return JSON.parse(ls.get('emoCount')||'{}')}catch(e){return {}}};
 function useEmo(e){const c=emCount();c[e]=(c[e]||0)+1;ls.set('emoCount',JSON.stringify(c))}
@@ -1344,7 +1360,7 @@ async function chatTick(force){
  if(!token||!D)return;
  if(CH.busy){CH.again=Math.max(CH.again,force?2:1);return}
  CH.busy=true;
- const open=inChat()&&CH.open?CH.open:'';
+ const open=inChat()&&CH.open&&CH.open!=='h2bro'?CH.open:'';
  try{const r=await call('chatPoll',token,open,force?'':CH.ver,{read:!!open});chatApply(r,open)}
  catch(e){if(/SIGNED_OUT/.test(e.message)){CH.busy=false;fail(e);return}
   CH.err=/Unknown request/.test(e.message)?'Messages need the newest server code. It goes live within 5 minutes of an update, so try again shortly.':(CH.data?'':e.message);
@@ -1359,7 +1375,7 @@ function chatApply(r,open){
  if(r.same){drawSide();drawHead();return}
  CH.ver=r.ver;CH.data=r;
  if(open&&open===CH.open){
-  CH.info=r.open||{missing:true};CH.reads=r.reads||{};
+  CH.info=r.open||{missing:true};CH.reads=r.reads||{};CH.h2typing=!!r.h2typing;
   const first=r.msgs[0];
   let older=CH.loadedFor===CH.open&&first?CH.msgs.filter(m=>m.ts<first.ts):[];
   if(!older.length)CH.more=r.more;
@@ -1378,17 +1394,17 @@ function renderChat(){
  let id=CH.want||'';
  if(!id&&!narrow())id=ls.get('chatCh')||'general';
  if(id!==CH.open){CH.open=id;CH.msgs=[];CH.more=false;CH.loadedFor='';CH.info=null;CH.reply=null;CH.edit=null;CH.sel=null;CH.stick=true;CH.last='';closeEmo();$('#dcPop').hidden=true;
-  if(id){const t=$('#dcText');t.value=ls.get('draft:'+id)||'';fitTa()}}
+  if(id&&id!=='h2bro'){const t=$('#dcText');t.value=ls.get('draft:'+id)||'';fitTa()}}
  if(id)ls.set('chatCh',id);
  scrollTo(0,0);drawSide();drawMain();drawCompose();fitChat();
  chatTick(true);
- if(id&&!coarse())setTimeout(()=>$('#dcText').focus(),0);
+ if(id&&!coarse())setTimeout(()=>$(id==='h2bro'?'#h2In':'#dcText').focus(),0);
 }
 function drawSide(){
  const d=CH.data,on=new Set(CH.people.filter(p=>p.online).map(p=>p.name));
  $('#dcAddCh').hidden=!isAdm();
  $('#dcMe').innerHTML=D?`${av(D.me.name,true)}<div><b>${esc(D.me.name)}</b><small>${isAdm()?'Admin':'Tech'}</small></div>`:'';
- chatNudge();
+ chatNudge();$('#dcBotIt').classList.toggle('on',CH.open==='h2bro');
  if(!d){$('#dcChans').innerHTML=`<p class="muted" style="padding:6px 10px">${esc(CH.err||'Loading…')}</p>`;$('#dcDms').innerHTML='';return}
  const cnt=(n,red)=>n?`<span class="dc-n${red?' r':''}">${n>99?'99+':n}</span>`:'';
  $('#dcChans').innerHTML=d.channels.map(c=>`<a class="dc-it${c.id===CH.open?' on':''}${c.unread&&!c.muted&&c.id!==CH.open?' un':''}${c.muted?' mu':''}" href="#chat/${encodeURIComponent(c.id)}"><span class="dc-hash"${c.see&&c.see!=='everyone'?` title="${esc(privNote(c))}"`:''}>${c.see&&c.see!=='everyone'?'<small class="dc-pv">🔒</small>':'#'}</span><span class="dc-nm">${esc(c.name)}</span>${c.post==='admins'?'<span class="dc-lock" title="Only admins post here">📣</span>':''}${c.muted?'<span class="dc-lock" title="Muted">🔕</span>':''}${c.id===CH.open?'':c.ment?cnt(c.ment,1):c.muted?'':cnt(c.unread)}</a>`).join('');
@@ -1398,7 +1414,9 @@ function drawSide(){
 function chInfo(){const d=CH.data;if(CH.info&&CH.info.id===CH.open)return CH.info;if(!d)return null;
  const c=d.channels.find(x=>x.id===CH.open);if(c)return {id:c.id,name:c.name,desc:c.desc,post:c.post,see:c.see,members:c.members,canPost:c.post!=='admins'||isAdm()};
  const m=d.dms.find(x=>x.id===CH.open);if(m)return {id:m.id,dm:true,name:m.name,other:m.name,canPost:true};return CH.info}
-function drawHead(){const o=chInfo();
+const botAv=()=>'<span class="av bot" aria-hidden="true">H₂</span>';
+function drawHead(){const o=chInfo();$('#h2New').hidden=true;
+ if(CH.open==='h2bro'){$('#dcHIcon').innerHTML=botAv();$('#dcTitle').textContent='H2Bro';$('#dcDesc').textContent='Your private chat · answers from the TPI Knowledge Base';$('#dcBell').hidden=$('#dcGear').hidden=true;$('#h2New').hidden=!h2Load().length;return}
  if(!o||o.missing){$('#dcHIcon').innerHTML='';$('#dcTitle').textContent=o?'Not found':'';$('#dcDesc').textContent='';$('#dcBell').hidden=$('#dcGear').hidden=true;return}
  const p=CH.people.find(x=>x.name===o.other);
  $('#dcHIcon').innerHTML=o.dm?av(o.name,!!(p&&p.online)):o.see&&o.see!=='everyone'?`<span class="dc-hash" title="${esc(privNote(o))}"><small class="dc-pv">🔒</small></span>`:'<span class="dc-hash">#</span>';
@@ -1409,8 +1427,9 @@ function drawHead(){const o=chInfo();
  $('#dcGear').hidden=o.dm||!isAdm()||!c;
 }
 function drawMain(){
- $('#dc').classList.toggle('open',!!CH.open);
+ $('#dc').classList.toggle('open',!!CH.open);$('#dc').classList.toggle('bot',CH.open==='h2bro');
  drawHead();
+ if(CH.open==='h2bro'){renderH2();return}
  const box=$('#dcMsgs'),o=chInfo();
  if(!CH.open){box.innerHTML='';return}
  if(!CH.data||(!o&&!CH.err)){box.innerHTML=`<div class="dc-start"><p>${esc(CH.err||'Loading…')}</p></div>`;return}
@@ -1427,6 +1446,7 @@ function drawMain(){
  for(const m of all){const day=new Date(m.ts).toDateString();
   if(day!==pd){h+=`<div class="dc-day"><span>${esc(dayLabel(m.ts))}</span></div>`;prev=null;pd=day}
   h+=msgHtml(m,!!(prev&&prev.from===m.from&&m.ts-prev.ts<7*6e4&&!m.reply))+(seen[m.id]?seenHtml(seen[m.id],o):'');prev=m}
+ if(CH.h2typing||CH.h2wait[CH.open])h+=`<div class="dc-typing">${botAv()}<span><b>H2Bro</b> is looking it up</span><span class="h2-dots" aria-hidden="true"><span></span><span></span><span></span></span></div>`;
  if(h===CH.last&&!CH.keep)return;
  const stick=CH.stick;CH.last=h;box.innerHTML=h;hydrate(box);
  if(CH.keep){box.scrollTop=box.scrollHeight-CH.keep;CH.keep=0}else if(stick)toBottom();
@@ -1440,23 +1460,24 @@ function fmtText(t){
  let h=esc(t);
  h=h.replace(/\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)\]]/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
  h=h.replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+)\*(?=$|[\s).,!?])/g,'$1<i>$2</i>');
- const names=CH.people.map(p=>p.name).concat(['everyone']).sort((a,b)=>b.length-a.length);
+ const names=CH.people.map(p=>p.name).concat(['everyone',H2_BOT]).sort((a,b)=>b.length-a.length);
  if(names.length)h=h.replace(new RegExp('(^|[^\\w/])(@(?:'+names.map(n=>escRe(esc(n))).join('|')+'))(?![\\w])','gi'),'$1<span class="dc-at">$2</span>');
  return h.replace(/\n/g,'<br>');
 }
 const bigEmoji=t=>/^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|️|‍|\s){1,20}$/u.test(t)&&[...t.replace(/\s/g,'')].filter(c=>/\p{Extended_Pictographic}/u.test(c)).length<=3;
 function msgHtml(m,cont){
- const key=m.pending?m.tmp:m.id,mine=isMe(m.from),p=CH.people.find(x=>x.name===m.from);
- const role=p&&p.role==='admin'?'<span class="dc-role">Admin</span>':'';
- const rep=m.reply?`<div class="dc-rep" data-jump="${esc(m.reply.id||'')}">${m.reply.gone?'<span><i>Original message was deleted</i></span>':`${av(m.reply.from)}<b style="color:${avc(m.reply.from)}">${esc(m.reply.from)}</b><span>${m.reply.text?esc(m.reply.text):'<i>Photo or file</i>'}</span>`}</div>`:'';
- const text=m.text?`<div class="dc-txt${bigEmoji(m.text)?' big':''}">${fmtText(m.text)}${m.edited?' <small class="dc-ed">(edited)</small>':''}</div>`:'';
+ const key=m.pending?m.tmp:m.id,mine=isMe(m.from),p=CH.people.find(x=>x.name===m.from),bot=m.from===H2_BOT;
+ const role=bot?'<span class="dc-role bot">BOT</span>':p&&p.role==='admin'?'<span class="dc-role">Admin</span>':'';
+ let srcs='';if(bot&&m.text){const k=m.text.lastIndexOf('\n\n📚 ');if(k>=0){srcs=`<div class="h2-src">From: ${m.text.slice(k+4).split(' · ').map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`;m={...m,text:m.text.slice(0,k)}}}
+ const rep=m.reply?`<div class="dc-rep" data-jump="${esc(m.reply.id||'')}">${m.reply.gone?'<span><i>Original message was deleted</i></span>':`${m.reply.from===H2_BOT?botAv():av(m.reply.from)}<b style="color:${avc(m.reply.from)}">${esc(m.reply.from)}</b><span>${m.reply.text?esc(m.reply.text.replace(/\s*📚.*$/s,'')):'<i>Photo or file</i>'}</span>`}</div>`:'';
+ const text=m.text?`<div class="dc-txt${bigEmoji(m.text)?' big':''}">${fmtText(m.text)}${m.edited?' <small class="dc-ed">(edited)</small>':''}</div>${srcs}`:'';
  const at=m.att||[],att=at.length?`<div class="dc-att n${Math.min(at.length,4)}">${at.map((a,i)=>attHtml(a,i,at.length===1)).join('')}</div>`:'';
  const rk=Object.keys(m.react||{});
  const reacts=rk.length?`<div class="dc-reacts">${rk.map(e=>{const ns=m.react[e];return `<button type="button" class="dc-r${ns.some(isMe)?' me':''}" data-react="${esc(e)}" title="${esc(ns.join(', '))}">${esc(e)}<b>${ns.length}</b></button>`}).join('')}</div>`:'';
  const tools=m.pending?'':`<div class="dc-tools">${topEmo(coarse()?5:6).map(e=>`<button type="button" data-react="${e}" aria-label="React ${e}">${e}</button>`).join('')}<button type="button" data-act="emoji" class="dc-more-e" title="More reactions" aria-label="More reactions">More</button><button type="button" data-act="reply" title="Reply" aria-label="Reply">↩</button>${mine&&m.text?'<button type="button" data-act="edit" title="Edit" aria-label="Edit">✎</button>':''}${mine||isAdm()?'<button type="button" data-act="del" title="Delete" aria-label="Delete">🗑</button>':''}</div>`;
  const pend=m.pending?`<div class="dc-pend${m.failed?' bad':''}">${m.failed?`Not sent: ${esc(m.failed)} <button type="button" data-act="retry">Retry</button><button type="button" data-act="drop">Remove</button>`:esc(m.progress||'Sending…')}</div>`:'';
  const head=cont?'':`<div class="dc-meta"><b style="color:color-mix(in srgb,${avc(m.from)} 78%,var(--ink))">${esc(m.from)}</b>${role}<time>${esc(stamp(m.ts))}</time></div>`;
- return `<div class="dc-m${cont?' cont':''}${!mine&&mentionsMe(m.text)?' ment':''}${m.pending?' pending':''}${CH.sel===key?' sel':''}" data-id="${esc(key)}">${rep}${cont?`<time class="dc-gut">${esc(tm(m.ts))}</time>`:av(m.from)}<div class="dc-b">${head}${text}${att}${reacts}${pend}</div>${tools}</div>`;
+ return `<div class="dc-m${cont?' cont':''}${!mine&&mentionsMe(m.text)?' ment':''}${m.pending?' pending':''}${CH.sel===key?' sel':''}" data-id="${esc(key)}">${rep}${cont?`<time class="dc-gut">${esc(tm(m.ts))}</time>`:bot?botAv():av(m.from)}<div class="dc-b">${head}${text}${att}${reacts}${pend}</div>${tools}</div>`;
 }
 const ar=(a,one)=>one&&a.w&&a.h?` style="aspect-ratio:${a.w}/${a.h};width:min(${Math.round(340*a.w/a.h)}px,100%)"`:'';
 const gifOk=u=>/^https:\/\/([a-z0-9-]+\.)*(klipy\.com|giphy\.com)\//i.test(String(u||''));
@@ -1567,9 +1588,17 @@ async function sendPending(p){
   p.progress='Sending…';drawPend(p);
   const r=await call('chatSend',token,p.ch,p.text,att,p.replyTo||'');
   p.id=r.id;
+  if(asksBot(p))h2InChat(p.ch,r.id);
   await chatTick(true);
  }catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);p.failed=e.message.replace(/\.$/,'');CH.last='';drawMain()}
 }
+
+/* @H2Bro in a channel or DM (or a reply to H2Bro): H2Bro answers in the channel for everyone */
+const asksBot=p=>/(^|[^\w@])@h2bro(?![\w])/i.test(p.text||'')||!!(p.reply&&p.reply.from===H2_BOT);
+function h2InChat(ch,id){CH.h2wait[ch]=(CH.h2wait[ch]||0)+1;CH.last='';if(ch===CH.open)drawMain();
+ call('h2Chat',token,ch,id,ls.get(h2VKey())||'').catch(e=>{if(/SIGNED_OUT/.test(e.message))return fail(e);
+  toast(/Unknown request/.test(e.message)?'H2Bro in Messages needs the newest server code. Try again in a few minutes.':e.message)})
+ .finally(()=>{CH.h2wait[ch]=Math.max(0,(CH.h2wait[ch]||1)-1);CH.last='';chatTick(true)})}
 
 /* message actions */
 async function react(id,e){
@@ -1753,9 +1782,9 @@ if(matchMedia('(pointer:coarse)').matches&&CSS.supports('-webkit-user-modify','r
 function mentionPop(){
  const pop=$('#dcPop'),m=ta.value.slice(0,ta.selectionStart).match(/(^|\s)@([^\s@]*)$/);
  if(!m){pop.hidden=true;return}
- const q=m[2].toLowerCase(),list=CH.people.filter(p=>!isMe(p.name)).map(p=>p.name).concat(['everyone']).filter(n=>n.toLowerCase().startsWith(q)).slice(0,8);
+ const q=m[2].toLowerCase(),list=[H2_BOT].concat(CH.people.filter(p=>!isMe(p.name)).map(p=>p.name),['everyone']).filter(n=>n.toLowerCase().startsWith(q)).slice(0,8);
  if(!list.length){pop.hidden=true;return}
- pop.innerHTML=list.map((n,i)=>`<button type="button" data-at="${esc(n)}"${i?'':' class="hi"'}>${n==='everyone'?'<span class="av" style="background:var(--o)">@</span>':av(n)}<span><b>${esc(n)}</b>${n==='everyone'?' <small class="muted">alerts the whole team</small>':''}</span></button>`).join('');pop.hidden=false;
+ pop.innerHTML=list.map((n,i)=>`<button type="button" data-at="${esc(n)}"${i?'':' class="hi"'}>${n==='everyone'?'<span class="av" style="background:var(--o)">@</span>':n===H2_BOT?botAv():av(n)}<span><b>${esc(n)}</b>${n==='everyone'?' <small class="muted">alerts the whole team</small>':n===H2_BOT?' <small class="muted">answers here for everyone</small>':''}</span></button>`).join('');pop.hidden=false;
 }
 $('#dcPop').addEventListener('click',e=>{const b=e.target.closest('[data-at]');if(!b)return;const pos=ta.selectionStart,before=ta.value.slice(0,pos).replace(/@([^\s@]*)$/,'@'+b.dataset.at+' ');
  ta.value=before+ta.value.slice(pos);ta.setSelectionRange(before.length,before.length);$('#dcPop').hidden=true;ta.focus();updSend();fitTa()});
