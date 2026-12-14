@@ -413,7 +413,11 @@ dialog#instdlg{width:min(460px,94vw);max-height:92dvh}
 .gf-set label{display:flex;gap:8px;align-items:center}
 .gf-set input[type=radio]{width:auto;min-height:0}
 .dc-a.gif{cursor:zoom-in}
-.dc-sch{filter:none;opacity:.85;font-size:20px}
+.dc-send{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.dc-sendmenu{position:absolute;right:14px;bottom:calc(100% - 6px);display:flex;flex-direction:column;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shl);padding:6px;z-index:7}
+.dc-sendmenu[hidden]{display:none}
+.dc-sendmenu button{border:0;background:none;color:var(--ink);text-align:left;padding:12px 14px;border-radius:10px;font:600 16px Raleway,sans-serif;cursor:pointer}
+.dc-sendmenu button:hover,.dc-sendmenu button:focus-visible{background:var(--mist)}
 #dcSchBar:empty{display:none}
 .dc-schbar{display:flex;align-items:center;gap:8px;width:100%;border:0;background:color-mix(in srgb,var(--o) 12%,transparent);color:var(--ink);border-radius:10px;padding:8px 12px;margin-bottom:6px;font:600 14px Raleway,sans-serif;text-align:left;cursor:pointer}
 .dc-schbar span{margin-left:auto;color:var(--o);text-decoration:underline}
@@ -701,10 +705,11 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="dc-comp" id="dcComp">
 <div id="dcSchBar"></div><div id="dcBar"></div>
 <div class="dc-files" id="dcFiles"></div>
-<div class="dc-box" id="dcBox"><label class="dc-plus" title="Add photos, videos or files" aria-label="Add photos, videos or files">+<input type="file" id="dcFile" multiple hidden></label><textarea id="dcText" rows="1" placeholder="Message" aria-label="Message" enterkeyhint="send"></textarea><button type="button" class="dc-gifb" id="dcGifB" aria-label="GIFs" aria-expanded="false" title="GIFs">GIF</button><button type="button" class="dc-emb" id="dcEmb" aria-label="Emoji" aria-expanded="false" title="Emoji">😊</button><button type="button" class="dc-emb dc-sch" id="dcSch" aria-label="Schedule message" title="Schedule message" hidden>🕒</button><button type="button" class="dc-send" id="dcSend" aria-label="Send" disabled>➤</button></div>
+<div class="dc-box" id="dcBox"><label class="dc-plus" title="Add photos, videos or files" aria-label="Add photos, videos or files">+<input type="file" id="dcFile" multiple hidden></label><textarea id="dcText" rows="1" placeholder="Message" aria-label="Message" enterkeyhint="send"></textarea><button type="button" class="dc-gifb" id="dcGifB" aria-label="GIFs" aria-expanded="false" title="GIFs">GIF</button><button type="button" class="dc-emb" id="dcEmb" aria-label="Emoji" aria-expanded="false" title="Emoji">😊</button><button type="button" class="dc-send" id="dcSend" aria-label="Send" disabled>➤</button></div>
 <div class="dc-ro" id="dcRO" hidden></div>
 <div class="dc-pop" id="dcPop" hidden></div>
 <div class="dc-quick" id="dcQuick" hidden></div>
+<div class="dc-sendmenu" id="dcSendMenu" hidden role="menu"><button type="button" role="menuitem" data-sm="sched">🕒 Schedule message</button><button type="button" role="menuitem" data-sm="send">➤ Send now</button></div>
 <div class="dc-emo dc-gif" id="dcGif" hidden role="dialog" aria-label="GIFs"><div class="em-top"><input type="search" id="gfQ" placeholder="Search GIFs" autocomplete="off" enterkeyhint="search" aria-label="Search GIFs"></div><div class="gf-grid" id="gfGrid"><div class="gf-cols" id="gfCols"><div></div><div></div></div><div class="em-none" id="gfMsg"></div></div><div class="em-foot gf-foot" id="gfFoot"></div></div>
 <div class="dc-emo" id="dcEmo" hidden role="dialog" aria-label="Emoji"><div class="em-top"><input type="search" id="emQ" placeholder="Search emoji" autocomplete="off" aria-label="Search emoji"></div><div class="em-tabs" id="emTabs"></div><div class="em-grid" id="emGrid"></div><div class="em-foot" id="emFoot"></div></div>
 </div>
@@ -1060,7 +1065,7 @@ function renderHistory(){
 function renderAccount(){
  $('#instWrap').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 30 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 31 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -1540,7 +1545,7 @@ function drawCompose(){
  $('#dcFiles').innerHTML=CH.files.map((f,i)=>`<div class="dc-fc">${f.prev?`<img src="${esc(f.prev)}" alt="">`:`<span>${f.kind==='video'?'🎥':'📄'}<br>${esc(f.name.slice(0,24))}</span>`}${f.kind==='video'&&f.prev?'<span class="dc-play">▶</span>':''}<button type="button" data-rm="${i}" aria-label="Remove ${esc(f.name)}">✕</button></div>`).join('');
  updSend();
 }
-const updSend=()=>{const has=!!$('#dcText').value.trim()||!!CH.files.length;$('#dcSend').disabled=!has;$('#dcSch').hidden=!has||!!CH.edit};
+const updSend=()=>{const has=!!$('#dcText').value.trim()||!!CH.files.length;$('#dcSend').disabled=!has;if(!has||CH.edit)$('#dcSendMenu').hidden=true};
 function fitTa(){const t=$('#dcText');t.style.height='auto';t.style.height=Math.min(168,t.scrollHeight)+'px'}
 function fitChat(){if(!chatOn())return;const dc=$('#dc'),vv=window.visualViewport,H=vv?vv.height:innerHeight;
  dc.style.height=Math.max(320,Math.floor(H-Math.max(0,dc.getBoundingClientRect().top)-(narrow()?0:20)))+'px';if(CH.stick)toBottom()}
@@ -1747,7 +1752,7 @@ async function schAct(id,act){const all=[...document.querySelectorAll('#schItems
   if(act==='edit'){$('#schList').close();const move=CH.open!==r.ch;if(move)location.hash='#chat/'+encodeURIComponent(r.ch);
    setTimeout(()=>{CH.edit=null;CH.reply=null;const ta=$('#dcText');ta.value=r.text||'';
     CH.files=(r.att||[]).map(a=>({done:a,kind:a.kind,name:a.name||'file',w:a.w,h:a.h,prev:a.kind==='gif'?a.url:CH.src[a.f]||CH.src[a.thumb]||''}));
-    CH.schAt=r.at;fitTa();drawCompose();ta.focus();toast('Back in the message box. Tap 🕒 to schedule it again.')},move?500:0)}
+    CH.schAt=r.at;fitTa();drawCompose();ta.focus();toast('Back in the message box. Hold Send to schedule it again.')},move?500:0)}
   else toast(act==='now'?'Sent':'Scheduled message deleted');
   drawSchBar();drawSchList();if(act==='now')chatTick(true)}
  catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);toast(e.message);all.forEach(b=>b.disabled=false)}}
@@ -1776,7 +1781,16 @@ function schFromInputs(){const dv=$('#schD').value,tv=$('#schT').value;if(!dv||!
 $('#schD').addEventListener('input',schFromInputs);$('#schT').addEventListener('input',schFromInputs);
 $('#schQuick').addEventListener('click',e=>{const b=e.target.closest('[data-at]');if(b)schSet(+b.dataset.at)});
 $('#schGo').addEventListener('click',()=>{if(!(schPick>Date.now()+45e3))return;$('#schDlg').close();CH.schAt=0;chatSendNow(schPick)});
-$('#dcSch').addEventListener('click',openSched);
+// press and hold Send (or right-click it) for "Schedule message"
+let smT=0,smHeld=false;
+function openSendMenu(){if($('#dcSend').disabled||CH.edit)return;const o=chInfo();if(!o||!o.canPost)return;closeEmo();closeGif();$('#dcQuick').hidden=true;
+ $('#dcSendMenu').hidden=false;if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}}
+const sb=$('#dcSend');
+sb.addEventListener('pointerdown',e=>{if(e.button&&e.button!==0)return;smHeld=false;clearTimeout(smT);smT=setTimeout(()=>{smHeld=true;openSendMenu()},450)});
+for(const ev of ['pointerup','pointerleave','pointercancel'])sb.addEventListener(ev,()=>clearTimeout(smT));
+sb.addEventListener('contextmenu',e=>{e.preventDefault();clearTimeout(smT);smHeld=true;openSendMenu()});
+$('#dcSendMenu').addEventListener('click',e=>{const b=e.target.closest('[data-sm]');if(!b)return;$('#dcSendMenu').hidden=true;if(b.dataset.sm==='sched')openSched();else chatSendNow()});
+document.addEventListener('click',e=>{if(!e.target.closest('#dcSendMenu,#dcSend'))$('#dcSendMenu').hidden=true});
 $('#dcSchBar').addEventListener('click',e=>{if(e.target.closest('#schOpen')){drawSchList();$('#schList').showModal()}});
 $('#schItems').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const it=b.closest('[data-sid]');
  if(b.dataset.s==='cancel'&&!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to delete';return}
@@ -1839,7 +1853,7 @@ $('#dcMsgs').addEventListener('scroll',()=>{const b=$('#dcMsgs');CH.stick=b.scro
 async function loadOlder(){const first=CH.msgs[0];if(!first)return;const box=$('#dcMsgs'),b=$('#dcOlder');b.disabled=true;b.textContent='Loading…';
  try{const ch=CH.open,r=await call('chatOlder',token,ch,first.ts);if(ch!==CH.open)return;CH.keep=box.scrollHeight-box.scrollTop;CH.msgs=r.msgs.concat(CH.msgs);CH.more=r.more;CH.stick=false;drawMain()}catch(e){b.disabled=false;b.textContent='Load older messages';toast(e.message)}}
 
-$('#dcSend').addEventListener('click',chatSendNow);
+$('#dcSend').addEventListener('click',e=>{if(smHeld){smHeld=false;e.preventDefault();return}$('#dcSendMenu').hidden=true;chatSendNow()});
 $('#dcFile').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
 $('#dcFiles').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;CH.files.splice(+b.dataset.rm,1);drawCompose()});
 $('#dcBar').addEventListener('click',e=>{if(e.target.closest('[data-bar]'))cancelBar()});
