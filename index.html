@@ -1060,11 +1060,7 @@ function renderHistory(){
 function renderAccount(){
  $('#instWrap').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
-<<<<<<< HEAD
  $('#ver').textContent='Page version 30 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
-=======
- $('#ver').textContent='Page version 29 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
->>>>>>> origin/main
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -1426,13 +1422,8 @@ function badge(){const d=CH.data;if(!d)return;let n=0;
 function renderChat(){
  let id=CH.want||'';
  if(!id&&!narrow())id=ls.get('chatCh')||'general';
-<<<<<<< HEAD
- if(id!==CH.open){CH.open=id;CH.msgs=[];CH.more=false;CH.loadedFor='';CH.info=null;CH.reply=null;CH.edit=null;CH.sel=null;CH.stick=true;CH.last='';closeEmo();$('#dcPop').hidden=true;
-  if(id&&id!=='h2bro'){const t=$('#dcText');t.value=ls.get('draft:'+id)||'';fitTa()}}
-=======
  if(id!==CH.open){CH.open=id;drawSchBar();CH.msgs=[];CH.more=false;CH.loadedFor='';CH.info=null;CH.reply=null;CH.edit=null;CH.sel=null;CH.stick=true;CH.last='';closeEmo();$('#dcPop').hidden=true;
-  if(id){const t=$('#dcText');t.value=ls.get('draft:'+id)||'';fitTa()}}
->>>>>>> origin/main
+  if(id&&id!=='h2bro'){const t=$('#dcText');t.value=ls.get('draft:'+id)||'';fitTa()}}
  if(id)ls.set('chatCh',id);
  scrollTo(0,0);drawSide();drawMain();drawCompose();fitChat();
  chatTick(true);
