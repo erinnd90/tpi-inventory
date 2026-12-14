@@ -473,6 +473,8 @@ dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bac
 #boot.slow img{animation:bootPulse 1.6s ease-in-out infinite}
 @keyframes bootPulse{50%{opacity:.7;transform:scale(.97)}}
 @media (prefers-reduced-motion:reduce){#boot,#boot img{transition:none;animation:none!important}}
+.accBtns{display:flex;flex-direction:column;gap:12px;max-width:380px;margin-top:20px}
+.accBtns .btn{width:100%;min-height:52px;border-radius:999px;padding:12px 20px;font-weight:600;text-align:center}
 </style>
 </head>
 <body>
@@ -584,15 +586,15 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <section id="account-sec" class="sec">
 <h2 style="font-size:26px" id="accName">Account</h2>
 <p class="muted" id="accInfo"></p>
-<p style="margin:20px 0 0"><button class="btn" id="pwShow" type="button">Change password</button></p>
+<div class="accBtns"><button class="btn" id="pwShow" type="button">Change password</button>
 <dialog id="pwdlg" aria-labelledby="pwTitle"><form id="pwform">
 <h3 id="pwTitle">Change password</h3>
 <label class="l" for="opw">Current password</label><input id="opw" type="password" autocomplete="current-password" required>
 <label class="l" for="npw">New password</label><input id="npw" type="password" autocomplete="new-password" minlength="4" required>
 <div class="drow"><button type="button" class="btn" id="pwCancel">Cancel</button><button class="btn p">Change password</button></div>
 </form></dialog>
-<p id="instWrap" style="margin:16px 0 0"><button class="btn" id="instShow" type="button">How to put tpiOS on your phone's home screen</button></p>
-<button class="btn" id="signout" style="margin-top:16px">Sign out</button>
+<p id="instWrap" style="margin:0"><button class="btn" id="instShow" type="button">Put tpiOS on your home screen</button></p>
+<button class="btn" id="signout">Sign out</button></div>
 <p class="muted" id="ver" style="margin-top:24px"></p>
 </section>
 <section id="setTrucks-sec" class="sec">
