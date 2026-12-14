@@ -5,11 +5,24 @@
 <title>tpiOS</title>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<link rel="manifest" href="manifest.webmanifest?v=23">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#042342">
+<link rel="manifest" href="manifest.webmanifest?v=24">
+<link rel="icon" type="image/png" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="tpiOS">
+<!-- iPhone launch screens: the app icon on black, same size and spot as the #boot screen below -->
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/launch-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/launch-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/launch-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/launch-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/launch-1260x2736.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/launch-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/launch-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/launch-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="splash/launch-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/launch-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="splash/launch-750x1334.png">
 <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#04182c);--ink:light-dark(#0b1f33,#e6eef6);--mute:light-dark(#5a6b7d,#9db0c4);--line:light-dark(#dbe4ee,#1a3a5e);--mist:light-dark(#eaf2fa,#0a2742);--g:#015eb8;--gd:light-dark(#015eb8,#7dbcff);--o:#e76f29;--okc:light-dark(#0f7a43,#4fd18f);--warn:light-dark(#b42318,#ff8a7a);--warnbg:light-dark(#fdecea,#3a1512);--card:light-dark(#fff,#071f38)}
@@ -403,9 +416,23 @@ dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bac
 .h2-form{position:sticky;bottom:0;display:flex;gap:8px;align-items:flex-end;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
 .h2-form textarea{flex:1;resize:none;min-height:48px;max-height:160px;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}
 .h2-form .btn{min-width:72px}
+/* Boot screen: app icon on black while the app starts, then fades away */
+#boot{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .35s ease}
+#boot img{width:176px;height:176px;display:block;transition:transform .35s ease}
+#boot.out{opacity:0;pointer-events:none}#boot.out img{transform:scale(1.06)}
+#boot.slow img{animation:bootPulse 1.6s ease-in-out infinite}
+@keyframes bootPulse{50%{opacity:.7;transform:scale(.97)}}
+@media (prefers-reduced-motion:reduce){#boot,#boot img{transition:none;animation:none!important}}
 </style>
 </head>
 <body>
+<div id="boot" aria-hidden="true"><img src="icon-512.png?v=2" alt="" width="176" height="176"></div>
+<script>
+// Hide the boot screen once the app has loaded (or after 15 seconds, so it can never get stuck).
+function tpiBootDone(){const b=document.getElementById('boot');if(!b||b.dataset.done)return;b.dataset.done=1;
+ setTimeout(()=>{b.classList.add('out');const t=document.querySelector('meta[name=theme-color]');if(t)t.content='#042342';setTimeout(()=>b.remove(),400)},Math.max(0,450-performance.now()))}
+setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('slow')},1500);setTimeout(tpiBootDone,15000);
+</script>
 <header class="top"><div class="in">
 <div class="brand"><img src="logo.png" alt="TPI, The Pool Initiative" width="135" height="56"><div><h1>tpiOS</h1>
 <p id="who">Log what you grab, use and return.</p></div></div>
@@ -671,13 +698,14 @@ function fail(e){const m=(e&&e.message)||String(e);if(/SIGNED_OUT/.test(m)){sign
 function signedOut(){clearTimeout(CH.timer);Object.assign(CH,{ver:'',open:'',data:null,info:null,msgs:[],pend:[],loadedFor:'',last:''});$('#chatBadge').hidden=true;token=null;ls.set('tok',null);D=null;H2.voices=null;$('#nav').hidden=true;$('#who').textContent='Log what you grab, use and return.';location.hash='';show('login')}
 
 async function load(quiet){
- if(!token){show('login');return}
+ if(!token){show('login');tpiBootDone();return}
  if(!quiet)status('Loading…');
  try{D=await call('getState',token);P={};for(const p of D.products)P[p.id]=p;
   $('#nav').hidden=false;$('#who').textContent='Signed in as '+D.me.name;$('#accName').textContent=D.me.name;$('#adminHint').hidden=D.me.role!=='admin';
   for(const a of document.querySelectorAll('#nav a'))a.hidden=!canSee(a.getAttribute('href').slice(1))&&a.id!=='navTrucks';
   $('#navTrucks').textContent=isAdm()?'Trucks':'My truck';
   status('');route();chatTick();pushSync()}catch(e){fail(e)}
+ tpiBootDone()
 }
 // Quantity steps: liquid chlorine and acid in quarter cases (0.25 = 1 gal); spin disks whole boxes only.
 const QUARTER=/^(acid|liquid chlorine)$/i,WHOLE=/spin ?disk/i;
@@ -900,7 +928,7 @@ function renderHistory(){
 /* account: admin assigns trucks */
 function renderAccount(){
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 23 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 24 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
