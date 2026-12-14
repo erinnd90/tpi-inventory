@@ -230,8 +230,17 @@ dialog#instdlg{width:min(460px,94vw);max-height:92dvh}
 .ikey svg{width:17px;height:17px}
 .inote{background:var(--mist);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
 #instNow{width:100%;margin:2px 0 12px}
-.ivid{display:block;margin:0 auto 10px;max-width:100%;max-height:min(52dvh,460px);border-radius:14px;background:#000;box-shadow:var(--sh)}
-.ivid[hidden]{display:none}
+.phone{position:relative;width:min(220px,56vw);margin:6px auto 4px;padding:8px;border-radius:42px;background:#0b0b0d;box-shadow:0 0 0 2px #8a8f98,0 0 0 3.5px #34373c,0 16px 34px rgba(0,0,0,.35)}
+.phone video{display:block;width:100%;height:auto;aspect-ratio:420/912;border-radius:34px;background:#000;cursor:pointer}
+.phone::before,.phone::after{content:"";position:absolute;width:4px;background:#8a8f98}
+.phone.ios::before{right:-6px;top:27%;height:13%;border-radius:0 3px 3px 0}
+.phone.ios::after{left:-6px;top:18%;height:23%;border-radius:3px 0 0 3px;background:linear-gradient(#8a8f98 0 22%,transparent 22% 34%,#8a8f98 34% 64%,transparent 64% 70%,#8a8f98 70%)}
+.phone.and{padding:6px;border-radius:26px;box-shadow:0 0 0 2px #5b6068,0 0 0 3.5px #2a2c30,0 16px 34px rgba(0,0,0,.35)}
+.phone.and video{border-radius:20px}
+.phone.and::before{right:-6px;top:20%;height:15%;border-radius:0 3px 3px 0;background:#5b6068}
+.phone.and::after{right:-6px;top:39%;height:8%;border-radius:0 3px 3px 0;background:#5b6068}
+.vcap{text-align:center;font-weight:700;font-size:15px;min-height:2.6em;margin:10px 8px 6px;color:var(--ink)}
+.vcap b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--o);color:#fff;font-size:13px;margin-right:6px;vertical-align:1px}
 .empty,.cart{background:var(--card)}
 /* team messaging (Discord-style) */
 .nbadge{display:inline-block;background:#e5383b;color:#fff;border-radius:999px;font-size:11px;font-weight:700;line-height:1;padding:3px 6px;margin-left:6px;vertical-align:2px;letter-spacing:0}
@@ -677,6 +686,8 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <p class="lead">Do this once so tpiOS opens like an app with one tap and can send you team messages and alerts.</p>
 <div class="seg" role="group" aria-label="Your phone"><button type="button" class="chip" data-os="ios">iPhone</button><button type="button" class="chip" data-os="android">Android</button></div>
 <div id="instIos">
+<figure class="phone ios" style="margin-bottom:0"><video id="vidIos" src="how-to/install-iphone.mp4?v=2" poster="how-to/install-iphone.jpg?v=2" muted playsinline loop preload="none" aria-label="Screen recording: adding tpiOS to an iPhone home screen"></video></figure>
+<p class="vcap" data-for="vidIos" data-caps='[[0, "Tap ••• at the bottom right"], [3, "Tap Share"], [5, "Scroll down, tap Add to Home Screen"], [9.3, "Keep Open as Web App on, tap Add"], [12.4, "Open tpiOS from your home screen"]]'></p>
 <ol class="isteps">
 <li>In <b>Safari</b>, tap the <b>Share</b> button <span class="ikey" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span><small>It's at the bottom of the screen. On newer iPhones, tap <span class="ikey">•••</span> at the bottom right first, then <b>Share</b>.</small></li>
 <li>Scroll down and tap <b>Add to Home Screen</b> <span class="ikey" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span><small>Don't see it? Tap <b>View More</b> or <b>Edit Actions</b> at the bottom of the list.</small></li>
@@ -687,7 +698,8 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 </div>
 <div id="instAnd" hidden>
 <button type="button" class="go" id="instNow" hidden>Install tpiOS now</button>
-<video class="ivid" id="vidAnd" src="how-to/install-android.mp4" poster="how-to/install-android.jpg" muted playsinline loop preload="none" aria-label="Screen recording: installing tpiOS on Android"></video>
+<figure class="phone and" style="margin-bottom:0"><video id="vidAnd" src="how-to/install-android.mp4?v=2" poster="how-to/install-android.jpg?v=2" muted playsinline loop preload="none" aria-label="Screen recording: installing tpiOS on Android"></video></figure>
+<p class="vcap" data-for="vidAnd" data-caps='[[0, "Tap ⋮ at the top right"], [2.8, "Tap Install and create shortcut"], [7, "Tap Install"], [9, "Open tpiOS from your apps"]]'></p>
 <ol class="isteps">
 <li>In <b>Chrome</b>, tap the menu button <span class="ikey" aria-label="Menu">⋮</span> at the top right.</li>
 <li>Tap <b>Install and create shortcut</b> <span class="ikey" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span><small>Older phones say <b>Add to home screen</b> or <b>Install app</b>.</small></li>
@@ -1258,6 +1270,9 @@ $('#instNow').addEventListener('click',async()=>{if(!instEvt)return;const e=inst
 $('#instDone').addEventListener('click',()=>ls.set('instDone','1'));
 $('#instShow').addEventListener('click',installGuide);
 for(const v of document.querySelectorAll('#instdlg video'))v.addEventListener('click',()=>v.paused?v.play().catch(()=>{}):v.pause());
+for(const c of document.querySelectorAll('#instdlg .vcap')){const v=document.getElementById(c.dataset.for),caps=JSON.parse(c.dataset.caps);let last=-1;
+ const upd=()=>{let i=0;caps.forEach((x,k)=>{if(v.currentTime>=x[0])i=k});if(i===last)return;last=i;c.innerHTML='<b>'+(i+1)+'</b>'+esc(caps[i][1])};
+ v.addEventListener('timeupdate',upd);upd()}
 $('#instdlg').addEventListener('close',()=>{for(const v of document.querySelectorAll('#instdlg video'))v.pause()});
 /* ---------------- team messaging (Discord style) ---------------- */
 const CH={reads:{},ver:'',open:'',want:'',data:null,info:null,people:[],msgs:[],more:false,loadedFor:'',pend:[],timer:0,busy:false,again:0,reply:null,edit:null,files:[],src:{},media:{},local:{},sel:null,stick:true,keep:0,last:'',err:''};
