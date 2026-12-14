@@ -5,7 +5,7 @@
 <title>tpiOS</title>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<link rel="manifest" href="manifest.webmanifest?v=24">
+<link rel="manifest" href="manifest.webmanifest?v=25">
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#000000">
@@ -213,6 +213,37 @@ h2::after{content:"";display:block;width:44px;height:3px;background:var(--o);bor
 .panel h3 a{color:var(--ot)}
 #lform{background:var(--card);border-top:3px solid var(--o);border-radius:14px;padding:22px 20px 18px;box-shadow:var(--shl);margin:8px auto 0}
 dialog{border-top:3px solid var(--o);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+/* install guide (first sign-in on a phone browser) */
+dialog#instdlg{width:min(460px,94vw);max-height:92dvh}
+#instdlg form{padding:20px 18px 16px}
+#instdlg h3{font-size:19px}
+#instdlg .lead{margin:0 0 10px;color:var(--mute);font-size:14px;line-height:1.4}
+#instdlg .drow{position:sticky;bottom:-16px;background:var(--bg);margin:8px -18px -16px;padding:12px 18px 16px;border-top:1px solid var(--line)}
+#instdlg .seg{margin:2px 0 6px}
+#instdlg .chip[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.scard{position:relative;overflow:hidden;margin:8px -4px 0;padding:0 4px 6px;min-height:66px}
+.sc-in{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:12px;border-left:3px solid var(--o);box-shadow:var(--sh);padding:8px 12px;font-size:14px;line-height:1.35;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}
+.sc-in.out{transform:translateX(-40px);opacity:0}
+.sc-in.pre{transform:translateX(40px);opacity:0;transition:none}
+.sc-n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--o);color:#fff;font-weight:700;display:grid;place-items:center;font-size:13px;margin-top:2px}
+@media(max-height:760px){#instdlg .lead{display:none}#instdlg form{padding-top:14px}}
+.sc-in small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.sc-of{display:block;color:var(--mute);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:1px}
+.ikey{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:26px;height:24px;padding:0 5px;border:1.5px solid var(--line);border-radius:7px;background:var(--mist);font-weight:700;vertical-align:-6px;color:var(--gd)}
+.ikey svg{width:17px;height:17px}
+#instNow{width:100%;margin:2px 0 12px}
+.phone{position:relative;width:clamp(130px,calc((92dvh - 360px)*.46 + 16px),min(230px,58vw));margin:4px auto 0;box-sizing:border-box}
+.phone video{display:block;width:100%;height:auto;aspect-ratio:420/912;background:#000;cursor:pointer}
+.phone::before,.phone::after{content:"";position:absolute}
+/* iPhone 15/16 Pro style: thin black bezel inside a brushed titanium band */
+.phone.ios{padding:2%;border-radius:17%/8%;border:2px solid transparent;background:linear-gradient(#050506,#050506) padding-box,linear-gradient(140deg,#e1e3e6 0%,#8b9097 20%,#4d5157 45%,#6f747b 62%,#c9ccd1 82%,#7e838a 100%) border-box;box-shadow:0 0 0 .6px #1f2124,inset 0 0 0 1px rgba(255,255,255,.07),0 18px 36px rgba(0,0,0,.35)}
+.phone.ios video{border-radius:15.6%/7.2%}
+.phone.ios::before{right:-4.5px;top:28%;height:12.5%;width:2.5px;border-radius:0 2px 2px 0;background:linear-gradient(90deg,#55595f,#b5b9be)}
+.phone.ios::after{left:-4.5px;top:17%;height:26%;width:2.5px;border-radius:2px 0 0 2px;background:linear-gradient(#a9adb3 0 17%,transparent 17% 31%,#a9adb3 31% 61%,transparent 61% 69%,#a9adb3 69%)}
+.phone.and{padding:2.6%;border-radius:11%/5.1%;background:#0b0b0d;box-shadow:0 0 0 2px #5b6068,0 0 0 3.5px #2a2c30,0 16px 34px rgba(0,0,0,.35)}
+.phone.and video{border-radius:8.9%/4.1%}
+.phone.and::before{width:4px;right:-6px;top:20%;height:15%;border-radius:0 3px 3px 0;background:#5b6068}
+.phone.and::after{width:4px;right:-6px;top:39%;height:8%;border-radius:0 3px 3px 0;background:#5b6068}
 .empty,.cart{background:var(--card)}
 /* team messaging (Discord-style) */
 .nbadge{display:inline-block;background:#e5383b;color:#fff;border-radius:999px;font-size:11px;font-weight:700;line-height:1;padding:3px 6px;margin-left:6px;vertical-align:2px;letter-spacing:0}
@@ -539,7 +570,8 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <label class="l" for="npw">New password</label><input id="npw" type="password" autocomplete="new-password" minlength="4" required>
 <button class="btn p" style="margin-top:16px">Change password</button>
 </form>
-<button class="btn" id="signout" style="margin-top:32px">Sign out</button>
+<p id="instWrap" style="margin:32px 0 0"><button class="btn" id="instShow" type="button">How to put tpiOS on your phone's home screen</button></p>
+<button class="btn" id="signout" style="margin-top:16px">Sign out</button>
 <p class="muted" id="ver" style="margin-top:24px"></p>
 </section>
 <section id="setTrucks-sec" class="sec">
@@ -652,6 +684,34 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="drow"><button class="btn" value="cancel">Cancel</button><button class="btn p" value="ok">Save</button></div>
 </form></dialog>
 
+<dialog id="instdlg" aria-labelledby="instT"><form method="dialog">
+<h3 id="instT">Put tpiOS on your home screen</h3>
+<p class="lead">Do this once so tpiOS opens with one tap and can send you alerts.</p>
+<div class="seg" role="group" aria-label="Your phone"><button type="button" class="chip" data-os="ios">iPhone</button><button type="button" class="chip" data-os="android">Android</button></div>
+<div id="instIos">
+<figure class="phone ios"><video id="vidIos" src="how-to/install-iphone.mp4?v=2" poster="how-to/install-iphone.jpg?v=2" muted playsinline loop preload="none" aria-label="Screen recording: adding tpiOS to an iPhone home screen"></video></figure>
+<div class="scard" data-for="vidIos" aria-live="polite"><div class="sc-in"></div></div>
+<ol class="scards" hidden>
+<li data-t="0" data-step="1">In Safari, tap <span class="ikey">•••</span> at the bottom right<small>On older iPhones, tap the Share button at the bottom instead.</small></li>
+<li data-t="3" data-step="1">Tap <b>Share</b></li>
+<li data-t="5" data-step="2">Scroll down and tap <b>Add to Home Screen</b><small>Don't see it? Tap <b>View More</b>.</small></li>
+<li data-t="9.3" data-step="3">Leave <b>Open as Web App</b> on, then tap <b>Add</b></li>
+<li data-t="12.4" data-step="4">Open <b>tpiOS</b> from your home screen and sign in<small>From now on, always open tpiOS from that icon.</small></li>
+</ol>
+</div>
+<div id="instAnd" hidden>
+<button type="button" class="go" id="instNow" hidden>Install tpiOS now</button>
+<figure class="phone and"><video id="vidAnd" src="how-to/install-android.mp4?v=2" poster="how-to/install-android.jpg?v=2" muted playsinline loop preload="none" aria-label="Screen recording: installing tpiOS on Android"></video></figure>
+<div class="scard" data-for="vidAnd" aria-live="polite"><div class="sc-in"></div></div>
+<ol class="scards" hidden>
+<li data-t="0" data-step="1">In Chrome, tap <span class="ikey">⋮</span> at the top right</li>
+<li data-t="2.8" data-step="2">Tap <b>Install and create shortcut</b><small>Older phones say <b>Add to home screen</b> or <b>Install app</b>.</small></li>
+<li data-t="7" data-step="3">Tap <b>Install</b></li>
+<li data-t="9" data-step="4">Open <b>tpiOS</b> from your apps<small>From now on, always open tpiOS from that icon.</small></li>
+</ol>
+</div>
+<div class="drow"><button class="btn" value="later" id="instLater">Not now</button><button class="btn p" value="done" id="instDone">I've added it</button></div>
+</form></dialog>
 <dialog id="lbx"><div class="lb-top"><span id="lbName"></span><a id="lbOpen" href="#" target="_blank" rel="noopener">Open in Drive</a><button type="button" id="lbClose" aria-label="Close">✕</button></div><div class="lb-in" id="lbIn"></div></dialog>
 
 <dialog id="chdlg"><form method="dialog">
@@ -704,7 +764,7 @@ async function load(quiet){
   $('#nav').hidden=false;$('#who').textContent='Signed in as '+D.me.name;$('#accName').textContent=D.me.name;$('#adminHint').hidden=D.me.role!=='admin';
   for(const a of document.querySelectorAll('#nav a'))a.hidden=!canSee(a.getAttribute('href').slice(1))&&a.id!=='navTrucks';
   $('#navTrucks').textContent=isAdm()?'Trucks':'My truck';
-  status('');route();chatTick();pushSync()}catch(e){fail(e)}
+  status('');route();chatTick();pushSync();maybeInstallGuide(load.fresh);load.fresh=false}catch(e){fail(e)}
  tpiBootDone()
 }
 // Quantity steps: liquid chlorine and acid in quarter cases (0.25 = 1 gal); spin disks whole boxes only.
@@ -793,7 +853,7 @@ $('#h2Sync').addEventListener('click',async()=>{const b=$('#h2Sync');b.disabled=
 
 /* login */
 $('#lform').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lgo');b.disabled=true;b.textContent='Signing in…';
- try{const r=await call('login',$('#lname').value,$('#lpw').value);token=r.token;ls.set('tok',token);$('#lpw').value='';status('');await load()}catch(err){status((err&&err.message)||'Could not sign in.',true)}
+ try{const r=await call('login',$('#lname').value,$('#lpw').value);token=r.token;ls.set('tok',token);$('#lpw').value='';status('');load.fresh=true;await load()}catch(err){status((err&&err.message)||'Could not sign in.',true)}
  b.disabled=false;b.textContent='Sign in'});
 $('#signout').addEventListener('click',async()=>{try{if(ls.get('fcmTok')){await call('removePushToken',token,ls.get('fcmTok'));ls.set('fcmTok',null);ls.set('fcmKey',null)}}catch(e){}try{await call('logout',token)}catch(e){}signedOut();status('')});
 $('#pwform').addEventListener('submit',async e=>{e.preventDefault();try{await call('changePassword',token,$('#opw').value,$('#npw').value);$('#opw').value='';$('#npw').value='';toast('Password changed')}catch(err){fail(err)}});
@@ -927,8 +987,9 @@ function renderHistory(){
 ['#hact','#htech','#htruck'].forEach(s=>$(s).addEventListener('change',()=>{S.hlim=60;renderHistory()}));
 /* account: admin assigns trucks */
 function renderAccount(){
+ $('#instWrap').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 24 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 25 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -1188,11 +1249,40 @@ async function pushSync(){if(syncing||!token||!D||!canPush())return;syncing=true
   if(!PC||!PC.status||!PC.status.ready)return;
   const perm=Notification.permission;
   if(perm==='granted'&&ls.get('alWant')!=='0')await registerPush(false);
-  else if(perm==='default'&&ls.get('alWant')!=='0'&&Date.now()-(+ls.get('askT')||0)>864e5)$('#askbar').hidden=false;
+  else if(perm==='default'&&ls.get('alWant')!=='0'&&Date.now()-(+ls.get('askT')||0)>864e5&&!$('#instdlg').open)$('#askbar').hidden=false;
  }catch(e){console.warn('alert sync',e)}finally{syncing=false;chatNudge()}
 }
 $('#askYes').addEventListener('click',async()=>{const b=$('#askYes');b.disabled=true;try{await enableAlerts()}catch(err){$('#askbar').hidden=true;fail(err)}b.disabled=false;chatNudge()});
 $('#askNo').addEventListener('click',()=>{ls.set('askT',String(Date.now()));$('#askbar').hidden=true});
+
+/* install guide: shown after signing in on a phone in the browser (not on computers, not in the installed app) */
+const isAndroid=/Android/i.test(navigator.userAgent);
+const onPhone=isIOS||isAndroid;
+let instEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;const b=$('#instNow');if(b)b.hidden=false});
+addEventListener('appinstalled',()=>{ls.set('instDone','1');const d=$('#instdlg');if(d.open)d.close('installed');toast('tpiOS is installed. Open it from your home screen.')});
+function instOS(os){for(const b of document.querySelectorAll('#instdlg [data-os]'))b.setAttribute('aria-pressed',String(b.dataset.os===os));$('#instIos').hidden=os!=='ios';$('#instAnd').hidden=os!=='android';
+ for(const v of document.querySelectorAll('#instdlg video')){if(v.closest('[hidden]')||!$('#instdlg').open)v.pause();else v.play().catch(()=>{})}}
+function installGuide(){const d=$('#instdlg');if(d.open)return;$('#instNow').hidden=!instEvt;$('#askbar').hidden=true;d.showModal();instOS(isAndroid?'android':'ios')}
+// after a fresh sign-in always; on later opens in the phone browser, at most once a day until they say it's done
+function maybeInstallGuide(fresh){if(!onPhone||standalone||!D||ls.get('instDone'))return;
+ if(!fresh&&Date.now()-(+ls.get('instT')||0)<864e5)return;ls.set('instT',String(Date.now()));installGuide()}
+for(const b of document.querySelectorAll('#instdlg [data-os]'))b.addEventListener('click',()=>instOS(b.dataset.os));
+$('#instNow').addEventListener('click',async()=>{if(!instEvt)return;const e=instEvt;instEvt=null;$('#instNow').hidden=true;try{await e.prompt();const c=await e.userChoice;if(c&&c.outcome==='accepted'){ls.set('instDone','1');$('#instdlg').close('installed')}}catch(err){}});
+$('#instDone').addEventListener('click',()=>ls.set('instDone','1'));
+$('#instShow').addEventListener('click',installGuide);
+for(const v of document.querySelectorAll('#instdlg video'))v.addEventListener('click',()=>v.paused?v.play().catch(()=>{}):v.pause());
+// one step card under the phone, matched to the video; it slides out and the next slides in as the video moves on
+for(const box of document.querySelectorAll('#instdlg .scard')){const v=document.getElementById(box.dataset.for),inn=box.firstElementChild;
+ const cards=[...box.parentElement.querySelectorAll('.scards li')].map(li=>({t:+li.dataset.t,n:+li.dataset.step,h:li.innerHTML}));
+ const total=Math.max(...cards.map(c=>c.n));let last=-1,tmr=0;
+ const paint=c=>{inn.innerHTML=`<span class="sc-n">${c.n}</span><div><span class="sc-of">Step ${c.n} of ${total}</span>${c.h}</div>`};
+ const upd=()=>{let i=0;cards.forEach((c,k)=>{if(v.currentTime>=c.t)i=k});if(i===last)return;const first=last<0;last=i;
+  if(first){paint(cards[i]);return}
+  clearTimeout(tmr);inn.classList.add('out');
+  tmr=setTimeout(()=>{paint(cards[last]);inn.classList.remove('out');inn.classList.add('pre');void inn.offsetWidth;inn.classList.remove('pre')},300)};
+ v.addEventListener('timeupdate',upd);v.addEventListener('seeked',upd);upd()}
+$('#instdlg').addEventListener('close',()=>{for(const v of document.querySelectorAll('#instdlg video'))v.pause()});
 /* ---------------- team messaging (Discord style) ---------------- */
 const CH={reads:{},ver:'',open:'',want:'',data:null,info:null,people:[],msgs:[],more:false,loadedFor:'',pend:[],timer:0,busy:false,again:0,reply:null,edit:null,files:[],src:{},media:{},local:{},sel:null,stick:true,keep:0,last:'',err:''};
 const EMO=['👍','❤️','😂','😮','😢','🙏','✅','🔥','👀','🎉','💯','🙌','👏','🤔','😎','💪','⚠️','🏊'];
