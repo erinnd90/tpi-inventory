@@ -413,6 +413,20 @@ dialog#instdlg{width:min(460px,94vw);max-height:92dvh}
 .gf-set label{display:flex;gap:8px;align-items:center}
 .gf-set input[type=radio]{width:auto;min-height:0}
 .dc-a.gif{cursor:zoom-in}
+.dc-sch{filter:none;opacity:.85;font-size:20px}
+#dcSchBar:empty{display:none}
+.dc-schbar{display:flex;align-items:center;gap:8px;width:100%;border:0;background:color-mix(in srgb,var(--o) 12%,transparent);color:var(--ink);border-radius:10px;padding:8px 12px;margin-bottom:6px;font:600 14px Raleway,sans-serif;text-align:left;cursor:pointer}
+.dc-schbar span{margin-left:auto;color:var(--o);text-decoration:underline}
+.sch-q{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.sch-q button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px;text-align:left;font:600 14px Raleway,sans-serif;cursor:pointer}
+.sch-q button small{display:block;font-weight:500;color:var(--mute);margin-top:2px}
+.sch-q button.on{border-color:var(--o);box-shadow:0 0 0 2px color-mix(in srgb,var(--o) 30%,transparent)}
+.sch-dt{display:flex;gap:8px}.sch-dt input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:10px 12px;font:inherit;font-size:16px;min-height:48px;box-sizing:border-box}
+.sch-when{font-weight:700;margin:12px 0 0;min-height:1.4em}.sch-when.bad{color:var(--warn)}
+.sch-it{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--card)}
+.sch-it b{display:block;font-size:14px}.sch-it small{color:var(--mute)}
+.sch-it p{margin:6px 0 8px;white-space:pre-wrap;word-break:break-word;max-height:4.5em;overflow:hidden}
+.sch-it .row{display:flex;gap:6px;flex-wrap:wrap}.sch-it .row .btn{min-height:36px;padding:6px 12px;font-size:14px}
 @media(hover:hover){.dc-gifb:hover{border-color:var(--orange,#e76f29);color:var(--orange,#e76f29);opacity:1}.gf-i:hover{outline:3px solid var(--orange,#e76f29);outline-offset:-3px}}
 .gf-tag{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font:800 10px/1 Raleway,sans-serif;padding:3px 5px;border-radius:4px;letter-spacing:.05em}
 @media(max-width:819px){.dc-gif{height:min(64vh,520px)}}
@@ -685,9 +699,9 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <form class="h2-form" id="h2Form"><textarea id="h2In" rows="1" maxlength="2000" placeholder="Ask H2Bro a question…" aria-label="Your question" enterkeyhint="send"></textarea><button class="btn p" id="h2Go">Ask</button></form>
 </div>
 <div class="dc-comp" id="dcComp">
-<div id="dcBar"></div>
+<div id="dcSchBar"></div><div id="dcBar"></div>
 <div class="dc-files" id="dcFiles"></div>
-<div class="dc-box" id="dcBox"><label class="dc-plus" title="Add photos, videos or files" aria-label="Add photos, videos or files">+<input type="file" id="dcFile" multiple hidden></label><textarea id="dcText" rows="1" placeholder="Message" aria-label="Message" enterkeyhint="send"></textarea><button type="button" class="dc-gifb" id="dcGifB" aria-label="GIFs" aria-expanded="false" title="GIFs">GIF</button><button type="button" class="dc-emb" id="dcEmb" aria-label="Emoji" aria-expanded="false" title="Emoji">😊</button><button type="button" class="dc-send" id="dcSend" aria-label="Send" disabled>➤</button></div>
+<div class="dc-box" id="dcBox"><label class="dc-plus" title="Add photos, videos or files" aria-label="Add photos, videos or files">+<input type="file" id="dcFile" multiple hidden></label><textarea id="dcText" rows="1" placeholder="Message" aria-label="Message" enterkeyhint="send"></textarea><button type="button" class="dc-gifb" id="dcGifB" aria-label="GIFs" aria-expanded="false" title="GIFs">GIF</button><button type="button" class="dc-emb" id="dcEmb" aria-label="Emoji" aria-expanded="false" title="Emoji">😊</button><button type="button" class="dc-emb dc-sch" id="dcSch" aria-label="Schedule message" title="Schedule message" hidden>🕒</button><button type="button" class="dc-send" id="dcSend" aria-label="Send" disabled>➤</button></div>
 <div class="dc-ro" id="dcRO" hidden></div>
 <div class="dc-pop" id="dcPop" hidden></div>
 <div class="dc-quick" id="dcQuick" hidden></div>
@@ -766,6 +780,21 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="drow"><button type="button" class="btn" id="chDel" hidden style="margin-right:auto;color:var(--warn)">Delete channel</button><button class="btn" value="cancel" formnovalidate>Cancel</button><button type="button" class="btn p" id="chSave">Save</button></div>
 </form></dialog>
 
+<dialog id="schDlg"><form method="dialog">
+<h3>Schedule message</h3>
+<p class="muted" id="schTo" style="margin:-4px 0 12px"></p>
+<div class="sch-q" id="schQuick"></div>
+<label class="l">Or pick a day and time</label>
+<div class="sch-dt"><input type="date" id="schD" aria-label="Day"><input type="time" id="schT" aria-label="Time" step="300"></div>
+<p class="sch-when" id="schWhen"></p>
+<div class="drow"><button class="btn" value="cancel" formnovalidate>Cancel</button><button type="button" class="btn p" id="schGo">Schedule</button></div>
+</form></dialog>
+<dialog id="schList"><form method="dialog">
+<h3>Scheduled messages</h3>
+<p class="muted" style="margin:-4px 0 12px">They send on their own at the time shown. Only you can see this list.</p>
+<div id="schItems"></div>
+<div class="drow"><button class="btn" value="cancel">Close</button></div>
+</form></dialog>
 <div class="askbar" id="askbar" hidden><span>🔔 Allow notifications on this phone so you get team messages and alerts.</span><span style="display:flex;gap:8px;flex:none"><button type="button" class="btn p" id="askYes">Allow</button><button type="button" class="btn" id="askNo" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">Not now</button></span></div>
 <div class="toast" id="toast"><span id="tmsg"></span><button id="tundo" hidden>Undo</button></div>
 
@@ -1031,7 +1060,11 @@ function renderHistory(){
 function renderAccount(){
  $('#instWrap').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
+<<<<<<< HEAD
  $('#ver').textContent='Page version 30 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+=======
+ $('#ver').textContent='Page version 29 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+>>>>>>> origin/main
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -1373,7 +1406,7 @@ function chatApply(r,open){
  CH.err='';
  if(r.people)CH.people=r.people;
  if(r.same){drawSide();drawHead();return}
- CH.ver=r.ver;CH.data=r;
+ CH.ver=r.ver;CH.data=r;if(r.sched)CH.sched=r.sched;drawSchBar();
  if(open&&open===CH.open){
   CH.info=r.open||{missing:true};CH.reads=r.reads||{};CH.h2typing=!!r.h2typing;
   const first=r.msgs[0];
@@ -1393,8 +1426,13 @@ function badge(){const d=CH.data;if(!d)return;let n=0;
 function renderChat(){
  let id=CH.want||'';
  if(!id&&!narrow())id=ls.get('chatCh')||'general';
+<<<<<<< HEAD
  if(id!==CH.open){CH.open=id;CH.msgs=[];CH.more=false;CH.loadedFor='';CH.info=null;CH.reply=null;CH.edit=null;CH.sel=null;CH.stick=true;CH.last='';closeEmo();$('#dcPop').hidden=true;
   if(id&&id!=='h2bro'){const t=$('#dcText');t.value=ls.get('draft:'+id)||'';fitTa()}}
+=======
+ if(id!==CH.open){CH.open=id;drawSchBar();CH.msgs=[];CH.more=false;CH.loadedFor='';CH.info=null;CH.reply=null;CH.edit=null;CH.sel=null;CH.stick=true;CH.last='';closeEmo();$('#dcPop').hidden=true;
+  if(id){const t=$('#dcText');t.value=ls.get('draft:'+id)||'';fitTa()}}
+>>>>>>> origin/main
  if(id)ls.set('chatCh',id);
  scrollTo(0,0);drawSide();drawMain();drawCompose();fitChat();
  chatTick(true);
@@ -1511,7 +1549,7 @@ function drawCompose(){
  $('#dcFiles').innerHTML=CH.files.map((f,i)=>`<div class="dc-fc">${f.prev?`<img src="${esc(f.prev)}" alt="">`:`<span>${f.kind==='video'?'🎥':'📄'}<br>${esc(f.name.slice(0,24))}</span>`}${f.kind==='video'&&f.prev?'<span class="dc-play">▶</span>':''}<button type="button" data-rm="${i}" aria-label="Remove ${esc(f.name)}">✕</button></div>`).join('');
  updSend();
 }
-const updSend=()=>{$('#dcSend').disabled=!$('#dcText').value.trim()&&!CH.files.length};
+const updSend=()=>{const has=!!$('#dcText').value.trim()||!!CH.files.length;$('#dcSend').disabled=!has;$('#dcSch').hidden=!has||!!CH.edit};
 function fitTa(){const t=$('#dcText');t.style.height='auto';t.style.height=Math.min(168,t.scrollHeight)+'px'}
 function fitChat(){if(!chatOn())return;const dc=$('#dc'),vv=window.visualViewport,H=vv?vv.height:innerHeight;
  dc.style.height=Math.max(320,Math.floor(H-Math.max(0,dc.getBoundingClientRect().top)-(narrow()?0:20)))+'px';if(CH.stick)toBottom()}
@@ -1564,7 +1602,7 @@ async function uploadOne(f,prog){
  if(f.local)CH.local[done.id]=f.local;
  return {f:done.id,kind:f.kind,name:f.name,mime:f.mime,size:blob.size,w:f.w||0,h:f.h||0,thumb};
 }
-function chatSendNow(){$('#dcQuick').hidden=true;
+function chatSendNow(at){$('#dcQuick').hidden=true;at=typeof at==='number'?at:0;
  const ta=$('#dcText'),text=ta.value.replace(/\s+$/,'');
  if(CH.edit){const id=CH.edit,m=CH.msgs.find(x=>x.id===id);CH.edit=null;ta.value='';fitTa();drawCompose();
   if(m&&text&&text!==m.text){m.text=text;m.edited=Date.now();CH.last='';drawMain();call('chatEdit',token,id,text).then(()=>chatTick(true)).catch(e=>{toast(e.message);chatTick(true)})}return}
@@ -1572,7 +1610,7 @@ function chatSendNow(){$('#dcQuick').hidden=true;
  const o=chInfo();if(!o||!o.canPost)return;
  const p={tmp:'t'+Date.now()+Math.random().toString(36).slice(2,7),pending:true,ch:CH.open,from:D.me.name,ts:Date.now(),text:text.trim()?text:'',react:{},
   reply:CH.reply?{id:CH.reply.id,from:CH.reply.from,text:CH.reply.text}:null,replyTo:CH.reply?CH.reply.id:'',files:CH.files,
-  att:CH.files.map(f=>({prev:f.prev,kind:f.kind,name:f.name,w:f.w,h:f.h}))};
+  att:CH.files.map(f=>({prev:f.prev,kind:f.kind,name:f.name,w:f.w,h:f.h})),at};
  CH.files=[];CH.reply=null;ta.value='';ls.set('draft:'+CH.open,null);fitTa();$('#dcPop').hidden=true;
  CH.pend.push(p);CH.stick=true;drawMain();drawCompose();
  sendPending(p);
@@ -1585,7 +1623,8 @@ async function sendPending(p){
   for(let i=0;i<p.files.length;i++){const f=p.files[i];
    if(!f.done)f.done=await uploadOne(f,x=>{p.progress=`Uploading${p.files.length>1?` ${i+1} of ${p.files.length}`:''}… ${Math.min(100,Math.round(x*100))}%`;drawPend(p)});
    att.push(f.done)}
-  p.progress='Sending…';drawPend(p);
+  p.progress=p.at?'Scheduling…':'Sending…';drawPend(p);
+  if(p.at){const r=await call('chatSchedule',token,p.ch,p.text,att,p.replyTo||'',p.at);CH.sched=r.sched||CH.sched;CH.pend=CH.pend.filter(x=>x!==p);CH.last='';drawMain();drawSchBar();toast('Scheduled for '+whenTxt(r.at));return}
   const r=await call('chatSend',token,p.ch,p.text,att,p.replyTo||'');
   p.id=r.id;
   if(asksBot(p))h2InChat(p.ch,r.id);
@@ -1699,6 +1738,58 @@ $('#dcEmb').addEventListener('click',openQuick);
 $('#dcQuick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;
  if(b.dataset.q==='more'){$('#dcQuick').hidden=true;openEmo('');return}
  emFor='';pickEmo(b.dataset.q)});
+/* scheduled messages */
+CH.sched=[];
+function whenTxt(ts){const d=new Date(ts),t=new Date(),tm2=new Date();tm2.setDate(t.getDate()+1);
+ const day=d.toDateString()===t.toDateString()?'today':d.toDateString()===tm2.toDateString()?'tomorrow':d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric',year:d.getFullYear()===t.getFullYear()?undefined:'numeric'});
+ return day+' at '+tm(ts)}
+function drawSchBar(){const el=$('#dcSchBar');if(!el)return;const n=(CH.sched||[]).filter(x=>x.ch===CH.open).length;
+ el.innerHTML=n?`<button type="button" class="dc-schbar" id="schOpen">🕒 ${n} scheduled message${n>1?'s':''} here<span>View</span></button>`:'';
+ if($('#schList').open)drawSchList()}
+const chLabel=id=>{const d=CH.data;if(String(id).startsWith('dm:')){const o=(d&&d.dms||[]).find(x=>x.id===id);return o?'DM to '+o.name:'Direct message'}const c=(d&&d.channels||[]).find(x=>x.id===id);return c?'#'+c.name:'#channel'};
+function drawSchList(){const l=(CH.sched||[]).slice().sort((a,b)=>(a.ch===CH.open?0:1)-(b.ch===CH.open?0:1)||a.at-b.at);
+ $('#schItems').innerHTML=l.length?l.map(x=>{const f=x.files?` · ${x.kinds.includes('gif')?'GIF':x.files+' file'+(x.files>1?'s':'')}`:'';
+  return `<div class="sch-it" data-sid="${esc(x.id)}"><b>🕒 Sends ${esc(whenTxt(x.at))}</b><small>${esc(chLabel(x.ch))}${f}</small>${x.text?`<p>${esc(x.text)}</p>`:'<p class="muted">(no text)</p>'}
+  <div class="row"><button type="button" class="btn p" data-s="now">Send now</button><button type="button" class="btn" data-s="edit">Edit</button><button type="button" class="btn" data-s="cancel" style="color:var(--warn)">Delete</button></div></div>`}).join(''):'<p class="muted">Nothing scheduled.</p>'}
+async function schAct(id,act){const all=[...document.querySelectorAll('#schItems button')];all.forEach(b=>b.disabled=true);
+ try{const r=await call('chatScheduled',token,id,act);CH.sched=r.sched||[];
+  if(act==='edit'){$('#schList').close();const move=CH.open!==r.ch;if(move)location.hash='#chat/'+encodeURIComponent(r.ch);
+   setTimeout(()=>{CH.edit=null;CH.reply=null;const ta=$('#dcText');ta.value=r.text||'';
+    CH.files=(r.att||[]).map(a=>({done:a,kind:a.kind,name:a.name||'file',w:a.w,h:a.h,prev:a.kind==='gif'?a.url:CH.src[a.f]||CH.src[a.thumb]||''}));
+    CH.schAt=r.at;fitTa();drawCompose();ta.focus();toast('Back in the message box. Tap 🕒 to schedule it again.')},move?500:0)}
+  else toast(act==='now'?'Sent':'Scheduled message deleted');
+  drawSchBar();drawSchList();if(act==='now')chatTick(true)}
+ catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);toast(e.message);all.forEach(b=>b.disabled=false)}}
+let schPick=0;
+const pad2=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+function schQuick(){const now=new Date(),out=[];
+ const at=(days,h)=>{const d=new Date(now);d.setDate(d.getDate()+days);d.setHours(h,0,0,0);return d.getTime()};
+ const h1=new Date(now.getTime()+3600e3);h1.setMinutes(Math.ceil(h1.getMinutes()/5)*5,0,0);out.push(['In 1 hour',h1.getTime()]);
+ const hr=now.getHours();
+ if(hr<15)out.push(['This afternoon',at(0,16)]);else if(hr<18)out.push(['This evening',at(0,19)]);
+ out.push(['Tomorrow morning',at(1,7)]);
+ if(hr>=18)out.push(['Tomorrow afternoon',at(1,13)]);
+ const toMon=((8-now.getDay())%7)||7;out.push([toMon===1?'Next Monday':'Monday morning',at(toMon===1?8:toMon,7)]);
+ return out.filter((x,i,a)=>a.findIndex(y=>y[1]===x[1])===i)}
+function schSet(t){schPick=t;const d=new Date(t);$('#schD').value=ymd(d);$('#schT').value=pad2(d.getHours())+':'+pad2(d.getMinutes());schShow()}
+function schShow(){const ok=schPick>Date.now()+45e3,w=$('#schWhen');
+ w.textContent=schPick?(ok?'Sends '+whenTxt(schPick):'Pick a time later than now.'):'Pick a day and time.';w.classList.toggle('bad',!ok);$('#schGo').disabled=!ok;
+ for(const b of document.querySelectorAll('#schQuick button'))b.classList.toggle('on',+b.dataset.at===schPick)}
+function openSched(){if(CH.edit)return;const o=chInfo();if(!o||!o.canPost)return;
+ $('#schTo').textContent='To '+(o.dm?o.name:'#'+o.name)+'. It sends on its own, even if your phone is off.';
+ const q=schQuick();$('#schQuick').innerHTML=q.map(([n,t])=>`<button type="button" data-at="${t}">${esc(n)}<small>${esc(whenTxt(t))}</small></button>`).join('');
+ $('#schD').min=ymd(new Date());schSet(CH.schAt&&CH.schAt>Date.now()+60e3?CH.schAt:(q.find(x=>x[0]==='Tomorrow morning')||q[0])[1]);$('#schDlg').showModal()}
+function schFromInputs(){const dv=$('#schD').value,tv=$('#schT').value;if(!dv||!tv){schPick=0;return schShow()}
+ const [y,m,dd]=dv.split('-').map(Number),[hh,mi]=tv.split(':').map(Number);schPick=new Date(y,m-1,dd,hh,mi,0,0).getTime();schShow()}
+$('#schD').addEventListener('input',schFromInputs);$('#schT').addEventListener('input',schFromInputs);
+$('#schQuick').addEventListener('click',e=>{const b=e.target.closest('[data-at]');if(b)schSet(+b.dataset.at)});
+$('#schGo').addEventListener('click',()=>{if(!(schPick>Date.now()+45e3))return;$('#schDlg').close();CH.schAt=0;chatSendNow(schPick)});
+$('#dcSch').addEventListener('click',openSched);
+$('#dcSchBar').addEventListener('click',e=>{if(e.target.closest('#schOpen')){drawSchList();$('#schList').showModal()}});
+$('#schItems').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const it=b.closest('[data-sid]');
+ if(b.dataset.s==='cancel'&&!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to delete';return}
+ schAct(it.dataset.sid,b.dataset.s)});
 /* GIF picker: KLIPY or GIPHY search through the server (the key stays on the server) */
 const GF={q:null,page:0,items:[],more:false,busy:false,seq:0,off:false,err:'',prov:'',h:[0,0],t:0};
 function openGif(){const g=$('#dcGif');if(!g.hidden){closeGif();return}
