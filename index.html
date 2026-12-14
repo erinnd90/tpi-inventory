@@ -274,6 +274,26 @@ dialog#instdlg{width:min(460px,94vw);max-height:92dvh}
 .av{position:relative;flex:none;width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:700;font-size:13px;letter-spacing:0;user-select:none}
 .av .dot{position:absolute;right:-2px;bottom:-2px;width:13px;height:13px;border-radius:50%;background:#8796a8;border:3px solid var(--side)}
 .av .dot.on{background:#23a55a}
+.dc-callb{font-size:20px}
+#dcCallBar:empty{display:none}
+.dc-callbar{display:flex;align-items:center;gap:10px;margin:8px 14px 0;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,#16a34a,#15803d);color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(21,128,61,.3)}
+.dc-callbar span{flex:1;min-width:0}.dc-callbar small{display:block;font-weight:500;opacity:.9}
+.dc-callbar .btn{background:#fff;color:#15803d;border:0;min-height:38px;padding:6px 16px;font-weight:800}
+.dc-callbar i{width:10px;height:10px;border-radius:50%;background:#fff;animation:callPulse 1.4s ease-in-out infinite;flex:none}
+@keyframes callPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+.dc-call{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;max-width:340px;margin-top:4px}
+.dc-call>span{font-size:26px}.dc-call div{flex:1}.dc-call small{display:block;color:var(--mute)}
+.dc-call .btn{min-height:36px;padding:6px 14px;background:#16a34a;color:#fff;border:0;font-weight:800}
+.call-ov{position:fixed;inset:0;z-index:60;background:#0b1220;display:flex;flex-direction:column}
+.call-ov[hidden]{display:none}
+.call-ov.mini{inset:auto;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+.call-top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;color:#fff}
+.call-top b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.call-top .btn{min-height:36px;padding:6px 12px;font-size:14px;color:#0b1220;background:#fff;border:0;flex:none}
+.call-leave{background:#dc2626!important;color:#fff!important;border:0!important}
+#callFrame{flex:1;width:100%;border:0;background:#0b1220}
+.call-pill{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 90px);z-index:59;border:0;border-radius:999px;padding:12px 18px;background:#16a34a;color:#fff;font:800 15px Raleway,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:bubIn .3s cubic-bezier(.34,1.56,.64,1)}
+.call-pill[hidden]{display:none}
 .av>img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .acc-av{display:flex;gap:16px;align-items:center;margin:16px 0 20px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);max-width:520px}
 .acc-av .av{width:84px;height:84px;font-size:30px}
@@ -749,7 +769,8 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="dc-me" id="dcMe"></div>
 </aside>
 <div class="dc-main" id="dcMain">
-<div class="dc-head"><button type="button" class="dc-back" id="dcBack" aria-label="Back to channels">‹</button><span id="dcHIcon"></span><b id="dcTitle"></b><span class="dc-desc" id="dcDesc"></span><button type="button" class="dc-hb" id="dcBell" hidden></button><button type="button" class="btn dc-newc" id="h2Hist" hidden aria-haspopup="dialog">🕘 <span>Chats</span></button><button type="button" class="btn dc-newc" id="h2New" hidden>＋ <span>New chat</span></button><button type="button" class="dc-hb" id="dcGear" title="Channel settings" aria-label="Channel settings" hidden>⚙</button></div>
+<div class="dc-head"><button type="button" class="dc-back" id="dcBack" aria-label="Back to channels">‹</button><span id="dcHIcon"></span><b id="dcTitle"></b><span class="dc-desc" id="dcDesc"></span><button type="button" class="dc-hb dc-callb" id="dcCall" title="Start a video call" aria-label="Start a video call" hidden>📹</button><button type="button" class="dc-hb" id="dcBell" hidden></button><button type="button" class="btn dc-newc" id="h2Hist" hidden aria-haspopup="dialog">🕘 <span>Chats</span></button><button type="button" class="btn dc-newc" id="h2New" hidden>＋ <span>New chat</span></button><button type="button" class="dc-hb" id="dcGear" title="Channel settings" aria-label="Channel settings" hidden>⚙</button></div>
+<div id="dcCallBar"></div>
 <div class="dc-msgs" id="dcMsgs" aria-live="polite"></div>
 <div class="dc-botp" id="dcBot">
 <div class="h2-list" id="h2List" aria-live="polite"></div>
@@ -859,6 +880,15 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <p class="muted" style="margin:-4px 0 12px">They send on their own at the time shown. Only you can see this list.</p>
 <div id="schItems"></div>
 <div class="drow"><button class="btn" value="cancel">Close</button></div>
+</form></dialog>
+<div class="call-ov" id="callOv" hidden role="dialog" aria-label="Video call"><div class="call-top"><b id="callTtl">Video call</b><button type="button" class="btn" id="callMin">💬 Chat</button><button type="button" class="btn" id="callEnd" hidden>End call</button><button type="button" class="btn call-leave" id="callLeave">Leave</button></div><iframe id="callFrame" title="Video call" allow="camera; microphone; fullscreen; display-capture; autoplay; speaker-selection; picture-in-picture" allowfullscreen></iframe></div>
+<button type="button" class="call-pill" id="callPill" hidden>📹 Back to call</button>
+<dialog id="callDlg"><form method="dialog">
+<h3>Turn on video calls</h3>
+<p class="muted">Video calls run on Daily. The free plan covers 10,000 person-minutes a month. Paste the key once and everyone can call.</p>
+<ol class="muted" style="padding-left:20px;margin:8px 0 12px"><li>Sign up at <a href="https://dashboard.daily.co/" target="_blank" rel="noopener">dashboard.daily.co</a>.</li><li>Open <b>Developers</b> and copy the <b>API key</b>.</li></ol>
+<label class="l" for="callKey">Daily API key</label><input id="callKey" type="password" autocomplete="off" placeholder="Paste the API key">
+<div class="drow"><button class="btn" value="cancel" formnovalidate>Cancel</button><button type="button" class="btn p" id="callKeySave">Save and test</button></div>
 </form></dialog>
 <div class="askbar" id="askbar" hidden><span>🔔 Allow notifications on this phone so you get team messages and alerts.</span><span style="display:flex;gap:8px;flex:none"><button type="button" class="btn p" id="askYes">Allow</button><button type="button" class="btn" id="askNo" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">Not now</button></span></div>
 <div class="toast" id="toast"><span id="tmsg"></span><button id="tundo" hidden>Undo</button></div>
@@ -1160,7 +1190,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instWrap').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 34 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 35 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -1534,7 +1564,7 @@ function chatApply(r,open){
  if(r.people){CH.people=r.people;avSync(r.people)}
  if(r.same){drawSide();drawHead();return}
  CH.ver=r.ver;CH.data=r;if(r.sched)CH.sched=r.sched;drawSchBar();
- if(open&&open===CH.open){
+ if(open&&open===CH.open){CH.call=r.call||null;drawCallBar();
   CH.info=r.open||{missing:true};CH.reads=r.reads||{};CH.h2typing=!!r.h2typing;
   const first=r.msgs[0];
   let older=CH.loadedFor===CH.open&&first?CH.msgs.filter(m=>m.ts<first.ts):[];
@@ -1553,7 +1583,7 @@ function badge(){const d=CH.data;if(!d)return;let n=0;
 function renderChat(){
  let id=CH.want||'';
  if(!id&&!narrow())id=ls.get('chatCh')||'general';
- if(id!==CH.open){CH.open=id;drawSchBar();CH.msgs=[];CH.more=false;CH.loadedFor='';CH.info=null;CH.reply=null;CH.edit=null;CH.sel=null;CH.stick=true;CH.last='';closeEmo();$('#dcPop').hidden=true;
+ if(id!==CH.open){CH.open=id;CH.call=null;drawSchBar();drawCallBar();CH.msgs=[];CH.more=false;CH.loadedFor='';CH.info=null;CH.reply=null;CH.edit=null;CH.sel=null;CH.stick=true;CH.last='';closeEmo();$('#dcPop').hidden=true;
   h2HistClose();if(id==='h2bro')h2Fresh();
   if(id&&id!=='h2bro'){const t=$('#dcText');t.value=ls.get('draft:'+id)||'';fitTa()}}
  if(id)ls.set('chatCh',id);
@@ -1577,8 +1607,8 @@ function chInfo(){const d=CH.data;if(CH.info&&CH.info.id===CH.open)return CH.inf
  const m=d.dms.find(x=>x.id===CH.open);if(m)return {id:m.id,dm:true,name:m.name,other:m.name,canPost:true};return CH.info}
 const botAv=()=>'<span class="av bot" aria-hidden="true">H₂</span>';
 function drawHead(){const o=chInfo();$('#h2New').hidden=$('#h2Hist').hidden=true;
- if(CH.open==='h2bro'){const c=h2Cur();$('#dcHIcon').innerHTML=botAv();$('#dcTitle').textContent='H2Bro';$('#dcDesc').textContent=c?c.title:'New chat · answers from the TPI Knowledge Base';$('#dcBell').hidden=$('#dcGear').hidden=true;$('#h2New').hidden=!c;$('#h2Hist').hidden=false;return}
- if(!o||o.missing){$('#dcHIcon').innerHTML='';$('#dcTitle').textContent=o?'Not found':'';$('#dcDesc').textContent='';$('#dcBell').hidden=$('#dcGear').hidden=true;return}
+ if(CH.open==='h2bro'){const c=h2Cur();$('#dcHIcon').innerHTML=botAv();$('#dcTitle').textContent='H2Bro';$('#dcDesc').textContent=c?c.title:'New chat · answers from the TPI Knowledge Base';$('#dcBell').hidden=$('#dcGear').hidden=$('#dcCall').hidden=true;$('#h2New').hidden=!c;$('#h2Hist').hidden=false;return}
+ if(!o||o.missing){$('#dcHIcon').innerHTML='';$('#dcTitle').textContent=o?'Not found':'';$('#dcDesc').textContent='';$('#dcBell').hidden=$('#dcGear').hidden=$('#dcCall').hidden=true;return}
  const p=CH.people.find(x=>x.name===o.other);
  $('#dcHIcon').innerHTML=o.dm?av(o.name,!!(p&&p.online)):o.see&&o.see!=='everyone'?`<span class="dc-hash" title="${esc(privNote(o))}"><small class="dc-pv">🔒</small></span>`:'<span class="dc-hash">#</span>';
  $('#dcTitle').textContent=o.name;$('#dcDesc').textContent=o.dm?(p&&p.online?'Online':'Offline'):(o.desc||'');
@@ -1586,6 +1616,7 @@ function drawHead(){const o=chInfo();$('#h2New').hidden=$('#h2Hist').hidden=true
  const bell=$('#dcBell');bell.hidden=o.dm||!c;bell.textContent=muted?'🔕':'🔔';bell.setAttribute('aria-pressed',muted);
  bell.title=muted?'Muted: no phone alerts except @mentions. Tap to unmute.':'Mute phone alerts for this channel';bell.setAttribute('aria-label',bell.title);
  $('#dcGear').hidden=o.dm||!isAdm()||!c;
+ $('#dcCall').hidden=!o.canPost&&!(CH.call);
 }
 function drawMain(){
  $('#dc').classList.toggle('open',!!CH.open);$('#dc').classList.toggle('bot',CH.open==='h2bro');
@@ -1643,6 +1674,7 @@ function msgHtml(m,cont){
 const ar=(a,one)=>one&&a.w&&a.h?` style="aspect-ratio:${a.w}/${a.h};width:min(${Math.round(340*a.w/a.h)}px,100%)"`:'';
 const gifOk=u=>/^https:\/\/([a-z0-9-]+\.)*(klipy\.com|giphy\.com)\//i.test(String(u||''));
 function attHtml(a,i,one){
+ if(a.kind==='call'){const live=CH.call&&CH.call.room===a.room;return `<div class="dc-call"><span>📹</span><div><b>Video call</b><small>${live?(CH.call.n>0?CH.call.n+' in the call now':'Waiting for people to join'):'Call ended'}</small></div>${live?'<button type="button" class="btn" data-act="joincall">Join</button>':''}</div>`}
  if(a.kind==='gif'&&!a.prev)return gifOk(a.url)?`<button type="button" class="dc-a gif" data-open="${i}"${ar(a,one)} aria-label="Open GIF"><img src="${esc(a.url)}" alt="${esc(a.name||'GIF')}" loading="lazy"><span class="gf-tag">GIF</span></button>`:'';
  if(a.prev||a.kind==='file'&&!a.f)return a.prev?`<div class="dc-a${a.kind==='video'?' vid':''}"${ar(a,one)}><img src="${esc(a.prev)}" alt="">${a.kind==='video'?'<span class="dc-play">▶</span>':''}</div>`:`<div class="dc-a file"><span>📎</span><div><b>${esc(a.name)}</b></div></div>`;
  if(a.kind==='image')return `<button type="button" class="dc-a" data-open="${i}"${ar(a,one)} aria-label="Open photo"><img data-src="${esc(a.f)}" data-pub="${a.pub&&!/gif/i.test(a.mime||'')?1:''}" alt="${esc(a.name||'Photo')}"></button>`;
@@ -1809,6 +1841,7 @@ $('#dcMsgs').addEventListener('click',e=>{
  const b=e.target.closest('button,a');
  if(b&&b.dataset.react){const em=b.dataset.react;if(!((m.react||{})[em]||[]).some(isMe))emoBurst(b,em);return react(id,em)}
  const act=b&&b.dataset.act;
+ if(act==='joincall'){callGo('join');return}
  if(act==='emoji'){openEmo(id);return}
  if(act==='reply')return startReply(m);
  if(act==='edit')return startEdit(m);
@@ -1925,6 +1958,40 @@ $('#dcSchBar').addEventListener('click',e=>{if(e.target.closest('#schOpen')){dra
 $('#schItems').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const it=b.closest('[data-sid]');
  if(b.dataset.s==='cancel'&&!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to delete';return}
  schAct(it.dataset.sid,b.dataset.s)});
+/* video calls (Daily): one live call per channel; the call runs in a full-screen frame inside the app */
+const CALL={ch:'',room:'',busy:false};
+function drawCallBar(){const el=$('#dcCallBar');if(!el)return;const c=CH.call;
+ if(!c||CH.open==='h2bro'){el.innerHTML='';$('#dcCall').title=$('#dcCall').ariaLabel='Start a video call';return}
+ const inIt=CALL.room===c.room&&!$('#callOv').hidden;
+ el.innerHTML=`<div class="dc-callbar"><i></i><span>Video call in progress<small>Started by ${esc(c.by)}${c.n>0?' · '+c.n+' in the call':''}</small></span>${inIt?'<button type="button" class="btn" data-cb="show">Open</button>':'<button type="button" class="btn" data-cb="join">Join</button>'}</div>`;
+ $('#dcCall').title=$('#dcCall').ariaLabel='Join the video call'}
+async function callGo(mode){if(CALL.busy)return;const ch=CH.open;if(!ch||ch==='h2bro')return;
+ if(CALL.room&&CALL.ch===ch){callShow();return}
+ if(CALL.room&&!confirmLeave())return;
+ CALL.busy=true;const b=$('#dcCall');b.disabled=true;toast(mode==='join'||CH.call?'Joining the call…':'Starting a video call…');
+ try{const r=await call(mode==='join'||CH.call?'callJoin':'callStart',token,ch);
+  if(r.off){if(isAdm()){$('#callKey').value='';$('#callDlg').showModal()}else toast("Video calls aren't turned on yet. Ask an admin.");return}
+  callOpen(ch,r);chatTick(true)}
+ catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);toast(e.message);chatTick(true)}
+ finally{CALL.busy=false;b.disabled=false}}
+function confirmLeave(){callLeave();return true}
+function callOpen(ch,r){CALL.ch=ch;CALL.room=r.room;CALL.by=r.by;
+ const o=chInfo();$('#callTtl').textContent='📹 '+(o?(o.dm?o.name:'#'+o.name):'Video call');
+ $('#callEnd').hidden=!(isAdm()||isMe(r.by));$('#callFrame').src=r.url;callShow()}
+function callShow(){const ov=$('#callOv');ov.hidden=false;ov.classList.remove('mini');$('#callPill').hidden=true;drawCallBar()}
+function callMin(){$('#callOv').classList.add('mini');$('#callPill').hidden=false;drawCallBar()}
+function callLeave(){$('#callFrame').src='about:blank';$('#callOv').hidden=true;$('#callOv').classList.remove('mini');$('#callPill').hidden=true;CALL.room='';CALL.ch='';drawCallBar();setTimeout(()=>chatTick(true),1500)}
+$('#dcCall').addEventListener('click',()=>callGo(CH.call?'join':'start'));
+$('#dcCallBar').addEventListener('click',e=>{const b=e.target.closest('[data-cb]');if(!b)return;if(b.dataset.cb==='show')callShow();else callGo('join')});
+$('#callMin').addEventListener('click',callMin);
+$('#callPill').addEventListener('click',()=>{if(CALL.ch&&CH.open!==CALL.ch)location.hash='#chat/'+encodeURIComponent(CALL.ch);callShow()});
+$('#callLeave').addEventListener('click',callLeave);
+$('#callEnd').addEventListener('click',async()=>{const b=$('#callEnd');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap to end for all';setTimeout(()=>{b.dataset.arm='';b.textContent='End call'},4000);return}
+ b.dataset.arm='';b.textContent='End call';const ch=CALL.ch;callLeave();try{await call('callEndNow',token,ch);toast('Call ended')}catch(e){toast(e.message)}chatTick(true)});
+$('#callKeySave').addEventListener('click',async()=>{const k=$('#callKey').value.trim(),b=$('#callKeySave');if(!k){toast('Paste the API key first');return}
+ b.disabled=true;b.textContent='Checking…';
+ try{await call('callSetup',token,{key:k});$('#callDlg').close();toast('Video calls are on');callGo('start')}
+ catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);toast(e.message)}finally{b.disabled=false;b.textContent='Save and test'}});
 /* GIF picker: KLIPY or GIPHY search through the server (the key stays on the server) */
 const GF={q:null,page:0,items:[],more:false,busy:false,seq:0,off:false,err:'',prov:'',h:[0,0],t:0};
 function openGif(){const g=$('#dcGif');if(!g.hidden){closeGif();return}
