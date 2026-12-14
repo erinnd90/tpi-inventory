@@ -221,26 +221,29 @@ dialog#instdlg{width:min(460px,94vw);max-height:92dvh}
 #instdlg .drow{position:sticky;bottom:-16px;background:var(--bg);margin:8px -18px -16px;padding:12px 18px 16px;border-top:1px solid var(--line)}
 #instdlg .seg{margin:2px 0 6px}
 #instdlg .chip[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
-.scard{position:relative;overflow:hidden;margin:10px -4px 0;padding:0 4px 8px;min-height:92px}
-.sc-in{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:12px;border-left:4px solid var(--o);box-shadow:var(--sh);padding:12px 14px;font-size:16px;line-height:1.4;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}
+.scard{position:relative;overflow:hidden;margin:8px -4px 0;padding:0 4px 6px;min-height:66px}
+.sc-in{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:12px;border-left:3px solid var(--o);box-shadow:var(--sh);padding:8px 12px;font-size:14px;line-height:1.35;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}
 .sc-in.out{transform:translateX(-40px);opacity:0}
 .sc-in.pre{transform:translateX(40px);opacity:0;transition:none}
-.sc-n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--o);color:#fff;font-weight:700;display:grid;place-items:center;font-size:15px}
-@media(max-height:760px){#instdlg .lead{display:none}#instdlg form{padding-top:14px}.phone{width:clamp(130px,calc((92dvh - 330px)*.46 + 16px),min(220px,56vw))}}
-.sc-in small{display:block;color:var(--mute);font-size:13.5px;margin-top:3px}
-.sc-of{display:block;color:var(--mute);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:1px}
+.sc-n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--o);color:#fff;font-weight:700;display:grid;place-items:center;font-size:13px;margin-top:2px}
+@media(max-height:760px){#instdlg .lead{display:none}#instdlg form{padding-top:14px}}
+.sc-in small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.sc-of{display:block;color:var(--mute);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:1px}
 .ikey{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:26px;height:24px;padding:0 5px;border:1.5px solid var(--line);border-radius:7px;background:var(--mist);font-weight:700;vertical-align:-6px;color:var(--gd)}
 .ikey svg{width:17px;height:17px}
 #instNow{width:100%;margin:2px 0 12px}
-.phone{position:relative;width:clamp(130px,calc((92dvh - 400px)*.46 + 16px),min(220px,56vw));margin:4px auto 0;padding:3.6%;border-radius:18%/8.3%;background:#0b0b0d;box-shadow:0 0 0 2px #8a8f98,0 0 0 3.5px #34373c,0 16px 34px rgba(0,0,0,.35)}
-.phone video{display:block;width:100%;height:auto;aspect-ratio:420/912;border-radius:15.5%/7.15%;background:#000;cursor:pointer}
-.phone::before,.phone::after{content:"";position:absolute;width:4px;background:#8a8f98}
-.phone.ios::before{right:-6px;top:27%;height:13%;border-radius:0 3px 3px 0}
-.phone.ios::after{left:-6px;top:18%;height:23%;border-radius:3px 0 0 3px;background:linear-gradient(#8a8f98 0 22%,transparent 22% 34%,#8a8f98 34% 64%,transparent 64% 70%,#8a8f98 70%)}
-.phone.and{padding:2.6%;border-radius:11%/5.1%;box-shadow:0 0 0 2px #5b6068,0 0 0 3.5px #2a2c30,0 16px 34px rgba(0,0,0,.35)}
+.phone{position:relative;width:clamp(130px,calc((92dvh - 360px)*.46 + 16px),min(230px,58vw));margin:4px auto 0;box-sizing:border-box}
+.phone video{display:block;width:100%;height:auto;aspect-ratio:420/912;background:#000;cursor:pointer}
+.phone::before,.phone::after{content:"";position:absolute}
+/* iPhone 15/16 Pro style: thin black bezel inside a brushed titanium band */
+.phone.ios{padding:2%;border-radius:17%/8%;border:2px solid transparent;background:linear-gradient(#050506,#050506) padding-box,linear-gradient(140deg,#e1e3e6 0%,#8b9097 20%,#4d5157 45%,#6f747b 62%,#c9ccd1 82%,#7e838a 100%) border-box;box-shadow:0 0 0 .6px #1f2124,inset 0 0 0 1px rgba(255,255,255,.07),0 18px 36px rgba(0,0,0,.35)}
+.phone.ios video{border-radius:15.6%/7.2%}
+.phone.ios::before{right:-4.5px;top:28%;height:12.5%;width:2.5px;border-radius:0 2px 2px 0;background:linear-gradient(90deg,#55595f,#b5b9be)}
+.phone.ios::after{left:-4.5px;top:17%;height:26%;width:2.5px;border-radius:2px 0 0 2px;background:linear-gradient(#a9adb3 0 17%,transparent 17% 31%,#a9adb3 31% 61%,transparent 61% 69%,#a9adb3 69%)}
+.phone.and{padding:2.6%;border-radius:11%/5.1%;background:#0b0b0d;box-shadow:0 0 0 2px #5b6068,0 0 0 3.5px #2a2c30,0 16px 34px rgba(0,0,0,.35)}
 .phone.and video{border-radius:8.9%/4.1%}
-.phone.and::before{right:-6px;top:20%;height:15%;border-radius:0 3px 3px 0;background:#5b6068}
-.phone.and::after{right:-6px;top:39%;height:8%;border-radius:0 3px 3px 0;background:#5b6068}
+.phone.and::before{width:4px;right:-6px;top:20%;height:15%;border-radius:0 3px 3px 0;background:#5b6068}
+.phone.and::after{width:4px;right:-6px;top:39%;height:8%;border-radius:0 3px 3px 0;background:#5b6068}
 .empty,.cart{background:var(--card)}
 /* team messaging (Discord-style) */
 .nbadge{display:inline-block;background:#e5383b;color:#fff;border-radius:999px;font-size:11px;font-weight:700;line-height:1;padding:3px 6px;margin-left:6px;vertical-align:2px;letter-spacing:0}
