@@ -107,6 +107,12 @@ dialog h3{font-size:22px;margin-bottom:6px}
 label.chk{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
 label.chk input{width:18px;height:18px;accent-color:#e76f29}
 #pdlg label.chk{margin-top:18px}
+.pphoto{display:flex;gap:14px;align-items:center;margin:4px 0 6px}
+.pph-box{width:88px;height:88px;flex-shrink:0;border:1.5px dashed var(--line);border-radius:14px;background:var(--mist);padding:0;overflow:hidden;display:grid;place-items:center;color:var(--mute);font-size:26px;line-height:1.1}
+.pph-box small{display:block;font-size:11px}.pph-box img{width:100%;height:100%;object-fit:cover}
+.pph-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pph-act small{flex-basis:100%}
+.pthumb{width:40px;height:40px;border-radius:9px;object-fit:cover;flex-shrink:0;background:var(--mist);display:inline-grid;place-items:center;font-size:16px;color:var(--mute)}
+.pcell{display:flex;gap:10px;align-items:center}
 #pdlg .row2{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
 @media(max-width:560px){#pdlg label.l{margin-top:12px;font-size:12px}}
 .pe-row [data-sel]{width:18px;height:18px;accent-color:#e76f29}
@@ -846,6 +852,8 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 
 <dialog id="pdlg"><form id="pform">
 <h3 id="pttl">Edit product</h3>
+<div class="pphoto"><button type="button" id="pPhBox" class="pph-box" aria-label="Product photo"><img id="pPhImg" alt="" hidden><span id="pPhNone">📷<small>No photo</small></span></button>
+<div class="pph-act"><label class="btn" id="pPhAdd">Add photo<input type="file" id="pPhFile" accept="image/*" hidden></label><button type="button" class="btn" id="pPhDel" hidden>Remove</button><small class="muted" id="pPhNote"></small></div></div>
 <label class="l" for="pName">Name</label><input type="text" id="pName" required maxlength="150" autocomplete="off">
 <div class="row2"><div><label class="l" for="pType">Category</label><input type="text" id="pType" list="pTypes" maxlength="60" autocomplete="off" placeholder="Pick or type a new one"></div>
 <div><label class="l" for="pPart">Part #</label><input type="text" id="pPart" maxlength="60" autocomplete="off"></div></div>
@@ -951,7 +959,7 @@ async function load(quiet){
  if(!quiet)status('Loading…');
  try{D=await call('getState',token);P={};for(const p of D.products)P[p.id]=p;
   $('#nav').hidden=false;$('#who').textContent='Signed in as '+D.me.name;$('#accName').textContent=D.me.name;$('#adminHint').hidden=$('#pAdd').hidden=$('#peToggle').hidden=D.me.role!=='admin';
-  status('');route();chatTick();pushSync();maybeInstallGuide(load.fresh);load.fresh=false}catch(e){fail(e)}
+  status('');route();chatTick();pushSync();thumbSync();maybeInstallGuide(load.fresh);load.fresh=false}catch(e){fail(e)}
  tpiBootDone()
 }
 // Quantity steps: liquid chlorine and acid in quarter cases (0.25 = 1 gal); spin disks whole boxes only.
@@ -1288,7 +1296,7 @@ function renderStock(){
   peBar();return;
  }
  const list=all.filter(r=>(!ty||r.p.type===ty)&&(!S.sre||r.re)&&(!q||(r.p.name+' '+r.p.part).toLowerCase().includes(q))).sort((a,b)=>(b.re-a.re)||a.p.name.localeCompare(b.p.name));
- $('#slist').innerHTML=list.length?`<table class="stack"><thead><tr><th>Product</th><th>Type</th><th class="n">In shop</th><th class="n">On trucks</th><th class="n">Min</th><th>Status</th></tr></thead><tbody>${list.map(r=>`<tr class="${adm?'click':''}" data-pid="${esc(r.p.id)}"><td>${esc(r.p.name)}${r.p.part?`<br><small class="muted">#${esc(r.p.part)}</small>`:''}</td><td>${esc(r.p.type)}</td><td class="n ${r.s<0?'neg':''}">${fmt(r.s)}</td><td class="n">${fmt(r.t)}</td><td class="n">${fmt(r.p.min)}</td><td>${r.re?'<span class="tag r">Reorder</span>':'<span class="tag">OK</span>'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No products match.</div>';
+ $('#slist').innerHTML=list.length?`<table class="stack"><thead><tr><th>Product</th><th>Type</th><th class="n">In shop</th><th class="n">On trucks</th><th class="n">Min</th><th>Status</th></tr></thead><tbody>${list.map(r=>`<tr class="${adm?'click':''}" data-pid="${esc(r.p.id)}"><td><div class="pcell">${thumbHTML(r.p.id)}<div>${esc(r.p.name)}${r.p.part?`<br><small class="muted">#${esc(r.p.part)}</small>`:''}</div></div></td><td>${esc(r.p.type)}</td><td class="n ${r.s<0?'neg':''}">${fmt(r.s)}</td><td class="n">${fmt(r.t)}</td><td class="n">${fmt(r.p.min)}</td><td>${r.re?'<span class="tag r">Reorder</span>':'<span class="tag">OK</span>'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No products match.</div>';
 }
 function peBar(){const n=peDirty(),k=S.pe.sel.size,shown=S.pe.shown||[];
  $('#peN').textContent=n?`${n} changed, not saved`:'No changes yet';
@@ -1326,6 +1334,37 @@ $('#peToggle').addEventListener('click',()=>{if(S.pe.on&&peDirty()){toast('Save 
 addEventListener('beforeunload',e=>{if(S.pe.on&&peDirty()){e.preventDefault();e.returnValue=''}});
 $('#sq').addEventListener('input',renderStock);
 $('#stypes').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const v=b.dataset.st;if(v==='__re')S.sre=!S.sre;else S.stype=v;renderStock()});
+// Product photos: a small thumbnail per product is kept on the phone (localStorage) and refreshed when its version changes.
+let TH={};try{TH=JSON.parse(localStorage.getItem('pthumbs')||'{}')||{}}catch(e){TH={}}
+const thumbHTML=id=>{const t=TH[id]&&D.photos&&D.photos[id]?TH[id].t:'';return t?`<img class="pthumb" src="${t}" alt="" loading="lazy">`:''};
+let thBusy=false;
+async function thumbSync(){const v=D.photos||{};if(thBusy)return;
+ const stale=Object.keys(v).some(id=>!TH[id]||TH[id].v!==v[id]),gone=Object.keys(TH).some(id=>!v[id]);
+ if(!stale&&!gone)return;thBusy=true;
+ try{if(stale)TH=await call('getProductThumbs',token);else{for(const id of Object.keys(TH))if(!v[id])delete TH[id]}
+  try{localStorage.setItem('pthumbs',JSON.stringify(TH))}catch(e){}thumbRedraw()}catch(e){}finally{thBusy=false}}
+const thumbRedraw=()=>{if($('#slist').offsetParent)renderStock()};
+// square center crop for the thumbnail
+async function phThumb(dataUrl){const i=await loadImg(dataUrl),s=Math.min(i.naturalWidth,i.naturalHeight),c=document.createElement('canvas');c.width=c.height=160;
+ c.getContext('2d').drawImage(i,(i.naturalWidth-s)/2,(i.naturalHeight-s)/2,s,s,0,0,160,160);return c.toDataURL('image/jpeg',.72)}
+async function phFull(dataUrl){const i=await loadImg(dataUrl),k=Math.min(1,1000/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');
+ c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.78)}
+function phSet(src){$('#pPhImg').hidden=!src;if(src)$('#pPhImg').src=src;$('#pPhNone').hidden=!!src;$('#pPhDel').hidden=!src;$('#pPhAdd').firstChild.textContent=src?'Change photo':'Add photo'}
+let phFor=null;
+async function phShow(id){phFor=id;const has=id&&D.photos&&D.photos[id];phSet(has&&TH[id]?TH[id].t:'');
+ $('#pPhAdd').hidden=!id;$('#pPhNote').textContent=id?'':'Save the product first, then add its photo.';$('#pPhBox').disabled=!id;
+ if(has){try{const r=await call('getProductPhoto',token,id);if(phFor===id&&r.data)phSet(r.data)}catch(e){}}}
+$('#pPhBox').addEventListener('click',()=>{if(phFor)$('#pPhFile').click()});
+$('#pPhFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!phFor)return;const id=phFor;
+ $('#pPhNote').textContent='Saving photo…';
+ try{const s=await shrink(f),full=await phFull(s.data),thumb=await phThumb(full);phSet(full);
+  const r=await call('setProductPhoto',token,id,full.split(',')[1],thumb.split(',')[1]);
+  D.photos=Object.assign({},D.photos,{[id]:r.v});TH[id]={v:r.v,t:r.t};try{localStorage.setItem('pthumbs',JSON.stringify(TH))}catch(err){}
+  if(phFor===id)$('#pPhNote').textContent='Photo saved';thumbRedraw()}
+ catch(err){if(phFor===id){$('#pPhNote').textContent='';phShow(id)}fail(/Unknown request/.test(err.message)?new Error('Product photos need the new server code. It goes live within 5 minutes; try again shortly.'):err)}});
+$('#pPhDel').addEventListener('click',async()=>{const id=phFor;if(!id)return;$('#pPhNote').textContent='Removing…';
+ try{await call('setProductPhoto',token,id,'','');const v=Object.assign({},D.photos);delete v[id];D.photos=v;delete TH[id];try{localStorage.setItem('pthumbs',JSON.stringify(TH))}catch(e){}
+  if(phFor===id){phSet('');$('#pPhNote').textContent='Photo removed'}thumbRedraw()}catch(err){$('#pPhNote').textContent='';fail(err)}});
 // One product: tap a row (or Add product) to edit name, category, part #, min, cost, shop count, shop-only and hidden.
 let adjId=null;
 function openProd(id){adjId=id||null;const p=id&&pById(id),c=p?pBase(p):{name:'',type:S.stype&&S.stype!=='__none'?S.stype:'',part:'',min:0,cost:0,onTruck:true,active:true};fillTypes();
@@ -1333,6 +1372,7 @@ function openProd(id){adjId=id||null;const p=id&&pById(id),c=p?pBase(p):{name:''
  $('#pName').value=c.name;$('#pType').value=c.type;$('#pPart').value=c.part;$('#pMin').value=c.min;$('#pCost').value=c.cost||'';
  $('#pCount').value=p?fmt(D.shop[id]||0):'';$('#pCountL').textContent=p?'Shop count now':'Starting shop count';
  $('#pTruck').value=c.onTruck?'1':'0';$('#pHide').checked=!c.active;$('#pHideL').hidden=!p;$('#pSave').disabled=false;
+ phShow(id);
  $('#pErr').hidden=true;$('#pdlg').showModal();if(p)document.activeElement.blur();else $('#pName').focus()}
 $('#slist').addEventListener('click',e=>{const r=e.target.closest('[data-pid]');if(!r||!isAdm())return;openProd(r.dataset.pid)});
 $('#pAdd').addEventListener('click',()=>openProd(null));
@@ -1370,7 +1410,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instWrap').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 38 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 39 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
