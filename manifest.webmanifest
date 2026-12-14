@@ -1,6 +1,6 @@
 {
-  "name": "TPI Inventory",
-  "short_name": "TPI",
+  "name": "tpiOS",
+  "short_name": "tpiOS",
   "id": "/tpi-inventory/",
   "start_url": "/tpi-inventory/",
   "scope": "/tpi-inventory/",
