@@ -397,6 +397,25 @@ dialog#instdlg{width:min(460px,94vw);max-height:92dvh}
 .em-none{padding:24px;text-align:center;color:var(--mute)}
 .dc-emb{flex:none;width:40px;height:40px;border:0;background:none;border-radius:50%;font-size:22px;color:var(--mute);filter:grayscale(1);opacity:.75}
 .dc-emb:hover,.dc-emb[aria-expanded=true]{filter:none;opacity:1}
+.dc-gifb{flex:none;height:28px;margin:6px 2px;padding:0 7px;border:2px solid var(--mute);border-radius:7px;background:none;color:var(--mute);font:800 11px/1 Raleway,sans-serif;letter-spacing:.04em;opacity:.8}
+.dc-gifb[aria-expanded=true]{border-color:var(--orange,#e76f29);color:var(--orange,#e76f29);opacity:1}
+.dc-gif{width:400px;height:460px}
+.gf-grid{flex:1;overflow-y:auto;padding:0 8px 8px;overscroll-behavior:contain}
+.gf-cols{display:flex;gap:6px;align-items:flex-start}
+.gf-cols>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.gf-i{display:block;width:100%;border:0;padding:0;border-radius:8px;overflow:hidden;background:var(--mist);cursor:pointer}
+.gf-i img{display:block;width:100%;height:100%;object-fit:cover}
+.gf-i:focus-visible{outline:3px solid var(--orange,#e76f29);outline-offset:-3px}
+.gf-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute)}
+.gf-foot button{border:0;background:none;color:var(--blue,#015eb8);font:600 13px Raleway,sans-serif;padding:6px;text-decoration:underline}
+.gf-set{padding:4px 8px 12px;display:grid;gap:10px;font-size:14px}
+.gf-set p{margin:0;color:var(--mute)}
+.gf-set label{display:flex;gap:8px;align-items:center}
+.gf-set input[type=radio]{width:auto;min-height:0}
+.dc-a.gif{cursor:zoom-in}
+@media(hover:hover){.dc-gifb:hover{border-color:var(--orange,#e76f29);color:var(--orange,#e76f29);opacity:1}.gf-i:hover{outline:3px solid var(--orange,#e76f29);outline-offset:-3px}}
+.gf-tag{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font:800 10px/1 Raleway,sans-serif;padding:3px 5px;border-radius:4px;letter-spacing:.05em}
+@media(max-width:819px){.dc-gif{height:min(64vh,520px)}}
 @media(max-width:819px){.dc-emo{position:fixed;left:0;right:0;bottom:0;width:auto;height:min(58vh,460px);max-height:none;border-radius:16px 16px 0 0;z-index:20;box-shadow:0 -8px 30px rgba(0,0,0,.3)}.em-g{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}.em-g button{height:48px;font-size:28px}}
 .dc-drop{position:absolute;inset:0;background:rgba(1,94,184,.18);border:3px dashed var(--g);border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:20px;color:var(--gd);z-index:8;pointer-events:none}
 dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;background:rgba(3,10,20,.94);border:0;border-radius:0;padding:0;color:#fff}
@@ -653,10 +672,11 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="dc-comp" id="dcComp">
 <div id="dcBar"></div>
 <div class="dc-files" id="dcFiles"></div>
-<div class="dc-box" id="dcBox"><label class="dc-plus" title="Add photos, videos or files" aria-label="Add photos, videos or files">+<input type="file" id="dcFile" multiple hidden></label><textarea id="dcText" rows="1" placeholder="Message" aria-label="Message" enterkeyhint="send"></textarea><button type="button" class="dc-emb" id="dcEmb" aria-label="Emoji" aria-expanded="false" title="Emoji">😊</button><button type="button" class="dc-send" id="dcSend" aria-label="Send" disabled>➤</button></div>
+<div class="dc-box" id="dcBox"><label class="dc-plus" title="Add photos, videos or files" aria-label="Add photos, videos or files">+<input type="file" id="dcFile" multiple hidden></label><textarea id="dcText" rows="1" placeholder="Message" aria-label="Message" enterkeyhint="send"></textarea><button type="button" class="dc-gifb" id="dcGifB" aria-label="GIFs" aria-expanded="false" title="GIFs">GIF</button><button type="button" class="dc-emb" id="dcEmb" aria-label="Emoji" aria-expanded="false" title="Emoji">😊</button><button type="button" class="dc-send" id="dcSend" aria-label="Send" disabled>➤</button></div>
 <div class="dc-ro" id="dcRO" hidden></div>
 <div class="dc-pop" id="dcPop" hidden></div>
 <div class="dc-quick" id="dcQuick" hidden></div>
+<div class="dc-emo dc-gif" id="dcGif" hidden role="dialog" aria-label="GIFs"><div class="em-top"><input type="search" id="gfQ" placeholder="Search GIFs" autocomplete="off" enterkeyhint="search" aria-label="Search GIFs"></div><div class="gf-grid" id="gfGrid"><div class="gf-cols" id="gfCols"><div></div><div></div></div><div class="em-none" id="gfMsg"></div></div><div class="em-foot gf-foot" id="gfFoot"></div></div>
 <div class="dc-emo" id="dcEmo" hidden role="dialog" aria-label="Emoji"><div class="em-top"><input type="search" id="emQ" placeholder="Search emoji" autocomplete="off" aria-label="Search emoji"></div><div class="em-tabs" id="emTabs"></div><div class="em-grid" id="emGrid"></div><div class="em-foot" id="emFoot"></div></div>
 </div>
 </div>
@@ -995,7 +1015,7 @@ function renderHistory(){
 function renderAccount(){
  $('#instWrap').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 27 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 28 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -1439,9 +1459,11 @@ function msgHtml(m,cont){
  return `<div class="dc-m${cont?' cont':''}${!mine&&mentionsMe(m.text)?' ment':''}${m.pending?' pending':''}${CH.sel===key?' sel':''}" data-id="${esc(key)}">${rep}${cont?`<time class="dc-gut">${esc(tm(m.ts))}</time>`:av(m.from)}<div class="dc-b">${head}${text}${att}${reacts}${pend}</div>${tools}</div>`;
 }
 const ar=(a,one)=>one&&a.w&&a.h?` style="aspect-ratio:${a.w}/${a.h};width:min(${Math.round(340*a.w/a.h)}px,100%)"`:'';
+const gifOk=u=>/^https:\/\/([a-z0-9-]+\.)*(klipy\.com|giphy\.com)\//i.test(String(u||''));
 function attHtml(a,i,one){
+ if(a.kind==='gif'&&!a.prev)return gifOk(a.url)?`<button type="button" class="dc-a gif" data-open="${i}"${ar(a,one)} aria-label="Open GIF"><img src="${esc(a.url)}" alt="${esc(a.name||'GIF')}" loading="lazy"><span class="gf-tag">GIF</span></button>`:'';
  if(a.prev||a.kind==='file'&&!a.f)return a.prev?`<div class="dc-a${a.kind==='video'?' vid':''}"${ar(a,one)}><img src="${esc(a.prev)}" alt="">${a.kind==='video'?'<span class="dc-play">▶</span>':''}</div>`:`<div class="dc-a file"><span>📎</span><div><b>${esc(a.name)}</b></div></div>`;
- if(a.kind==='image')return `<button type="button" class="dc-a" data-open="${i}"${ar(a,one)} aria-label="Open photo"><img data-src="${esc(a.f)}" data-pub="${a.pub?1:''}" alt="${esc(a.name||'Photo')}"></button>`;
+ if(a.kind==='image')return `<button type="button" class="dc-a" data-open="${i}"${ar(a,one)} aria-label="Open photo"><img data-src="${esc(a.f)}" data-pub="${a.pub&&!/gif/i.test(a.mime||'')?1:''}" alt="${esc(a.name||'Photo')}"></button>`;
  if(a.kind==='video')return `<button type="button" class="dc-a vid" data-open="${i}"${ar(a,one)} aria-label="Play video">${a.thumb?`<img data-src="${esc(a.thumb)}" data-pub="${a.pub?1:''}" alt="">`:''}<span class="dc-play">▶</span></button>`;
  return `<a class="dc-a file" href="${driveU(a.f)}" target="_blank" rel="noopener"><span>📄</span><div><b>${esc(a.name||'File')}</b><small>${a.size?fsize(a.size):''}</small></div></a>`;
 }
@@ -1536,7 +1558,7 @@ function chatSendNow(){$('#dcQuick').hidden=true;
 }
 function drawPend(p){const el=document.querySelector(`.dc-m[data-id="${CSS.escape(p.tmp)}"] .dc-pend`);if(el)el.textContent=p.progress}
 async function sendPending(p){
- p.failed=null;p.progress=p.files.length?'Uploading…':'Sending…';CH.last='';drawMain();
+ p.failed=null;p.progress=p.files.some(f=>!f.done)?'Uploading…':'Sending…';CH.last='';drawMain();
  try{
   const att=[];
   for(let i=0;i<p.files.length;i++){const f=p.files[i];
@@ -1565,11 +1587,12 @@ async function delMsg(id){
  try{await call('chatDelete',token,id);toast('Message deleted')}catch(e){CH.msgs.splice(i,0,m);drawMain();toast(e.message)}chatTick(true);
 }
 function openMedia(m,i){
- const a=(m.att||[])[i];if(!a||!a.f)return;
- const lb=$('#lbx'),box=$('#lbIn');$('#lbName').textContent=a.name||'';$('#lbOpen').href=driveU(a.f);
+ const a=(m.att||[])[i];if(!a||!a.f&&!(a.kind==='gif'&&gifOk(a.url)))return;
+ const lb=$('#lbx'),box=$('#lbIn');$('#lbName').textContent=a.name||'';$('#lbOpen').href=a.f?driveU(a.f):a.url;$('#lbOpen').textContent=a.f?'Open in Drive':'Open GIF';
+ if(a.kind==='gif'){box.innerHTML='<img alt="">';const img=box.querySelector('img');img.alt=a.name||'GIF';img.src=a.url;lb.showModal();return}
  if(a.kind==='video'){box.innerHTML=CH.local[a.f]?`<video src="${esc(CH.local[a.f])}" controls autoplay playsinline></video>`:`<iframe src="https://drive.google.com/file/d/${encodeURIComponent(a.f)}/preview" allow="autoplay; fullscreen" allowfullscreen title="Video"></iframe>`}
  else{box.innerHTML='<img alt="">';const img=box.querySelector('img');img.alt=a.name||'Photo';
-  if(a.pub){img.onerror=()=>{img.onerror=null;img.src=CH.src[a.f]||lh3(a.f,900)};img.src=lh3(a.f,2400)}
+  if(a.pub&&!/gif/i.test(a.mime||'')){img.onerror=()=>{img.onerror=null;img.src=CH.src[a.f]||lh3(a.f,900)};img.src=lh3(a.f,2400)}
   else if(CH.src[a.f])img.src=CH.src[a.f];else mediaURL(a.f).then(u=>img.src=u).catch(()=>{box.innerHTML='<p>Photo unavailable.</p>'})}
  lb.showModal();
 }
@@ -1620,7 +1643,7 @@ function drawEmo(){const q=$('#emQ').value.trim().toLowerCase(),grid=$('#emGrid'
  $('#emTabs').innerHTML=secs.map((g,i)=>`<button type="button" data-tab="${i}" title="${esc(g.n)}" aria-label="${esc(g.n)}">${g.ic}</button>`).join('');
  grid.innerHTML=secs.map((g,i)=>`<h5 id="emS${i}">${esc(g.n)}</h5><div class="em-g">${g.list.map(([e,n])=>emBtn(e,n)).join('')}</div>`).join('');grid.scrollTop=0;
 }
-async function openEmo(forId){const em=$('#dcEmo');
+async function openEmo(forId){const em=$('#dcEmo');closeGif();
  if(!em.hidden&&emFor===forId){closeEmo();return}
  emFor=forId;$('#emQ').value='';if(forId)$('#emFoot').innerHTML='Pick a reaction';else emPrev();em.hidden=false;$('#dcEmb').setAttribute('aria-expanded',!forId);
  drawEmo();try{await loadEmoji();drawEmo()}catch(e){$('#emGrid').innerHTML='<div class="em-none">'+esc(e.message)+'</div>'}
@@ -1641,13 +1664,66 @@ $('#dcEmo').addEventListener('mouseover',e=>{const b=e.target.closest('[data-e]'
 $('#emQ').addEventListener('input',drawEmo);
 $('#emQ').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeEmo();$('#dcText').focus()}if(e.key==='Enter'){e.preventDefault();const b=$('#emGrid [data-e]');if(b)pickEmo(b.dataset.e)}});
 function openQuick(){const q=$('#dcQuick');if(!q.hidden){q.hidden=true;$('#dcEmb').setAttribute('aria-expanded','false');return}
- closeEmo();q.innerHTML=topEmo(coarse()?6:8).map(e=>`<button type="button" data-q="${e}" aria-label="${e}">${e}</button>`).join('')+'<button type="button" class="dc-more-e" data-q="more">More</button>';
+ closeEmo();closeGif();q.innerHTML=topEmo(coarse()?6:8).map(e=>`<button type="button" data-q="${e}" aria-label="${e}">${e}</button>`).join('')+'<button type="button" class="dc-more-e" data-q="more">More</button>';
  q.hidden=false;$('#dcEmb').setAttribute('aria-expanded','true')}
 $('#dcEmb').addEventListener('click',openQuick);
 $('#dcQuick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;
  if(b.dataset.q==='more'){$('#dcQuick').hidden=true;openEmo('');return}
  emFor='';pickEmo(b.dataset.q)});
-document.addEventListener('click',e=>{if(!e.target.closest('#dcEmo,[data-act=emoji],#dcEmb,#dcQuick'))closeEmo();if(!e.target.closest('#dcQuick,#dcEmb,#dcText,#dcSend')){$('#dcQuick').hidden=true}if(!e.target.closest('#dcPop,#dcText'))$('#dcPop').hidden=true});
+/* GIF picker: KLIPY or GIPHY search through the server (the key stays on the server) */
+const GF={q:null,page:0,items:[],more:false,busy:false,seq:0,off:false,err:'',prov:'',h:[0,0],t:0};
+function openGif(){const g=$('#dcGif');if(!g.hidden){closeGif();return}
+ if(CH.edit){toast('Finish editing first');return}
+ closeEmo();$('#dcQuick').hidden=true;$('#dcEmb').setAttribute('aria-expanded','false');g.hidden=false;$('#dcGifB').setAttribute('aria-expanded','true');
+ if(GF.off||GF.err||GF.q!==$('#gfQ').value.trim()||!GF.items.length)gfLoad(true);
+ if(!coarse())$('#gfQ').focus()}
+function closeGif(){$('#dcGif').hidden=true;$('#dcGifB').setAttribute('aria-expanded','false')}
+async function gfLoad(reset){
+ if(reset){GF.q=$('#gfQ').value.trim();GF.page=0;GF.items=[];GF.more=false;GF.h=[0,0];for(const c of $('#gfCols').children)c.innerHTML='';$('#gfGrid').scrollTop=0}
+ const seq=++GF.seq;GF.busy=true;GF.err='';gfStatus();
+ try{const r=await call('gifSearch',token,GF.q,GF.page+1);if(seq!==GF.seq)return;
+  GF.off=!!r.off;GF.prov=r.prov||GF.prov;
+  if(!r.off){GF.page++;GF.more=!!r.more;const start=GF.items.length;GF.items=GF.items.concat(r.items||[]);gfAppend(start)}}
+ catch(e){if(seq!==GF.seq)return;if(/SIGNED_OUT/.test(e.message))return fail(e);GF.err=e.message}
+ GF.busy=false;gfStatus();
+ const g=$('#gfGrid');if(GF.more&&!GF.busy&&g.scrollHeight<=g.clientHeight+40)gfLoad(false);
+}
+function gfAppend(start){const cols=$('#gfCols').children;
+ for(let i=start;i<GF.items.length;i++){const g=GF.items[i],k=GF.h[0]<=GF.h[1]?0:1,r=(g.p.h||1)/(g.p.w||1);GF.h[k]+=r;
+  cols[k].insertAdjacentHTML('beforeend',`<button type="button" class="gf-i" data-g="${i}" style="aspect-ratio:${g.p.w||1}/${g.p.h||1}" title="${esc(g.t)}" aria-label="${esc(g.t||'GIF')}"><img src="${esc(g.p.url)}" alt="" loading="lazy"></button>`)}}
+function gfStatus(){const msg=$('#gfMsg'),foot=$('#gfFoot'),adm=isAdm();
+ $('#gfCols').hidden=GF.off;$('#dcGif').querySelector('.em-top').hidden=GF.off;
+ if(GF.off){foot.innerHTML='';msg.className='';msg.innerHTML=adm?gfSetupHtml():'<div class="em-none">GIFs aren\'t turned on yet. Ask an admin to set them up.</div>';return}
+ msg.className='em-none';msg.textContent=GF.busy?'Loading…':GF.err?GF.err:!GF.items.length?'No GIFs found':'';
+ foot.innerHTML=`<span>${GF.q?'Search results':'Trending'} · Powered by ${GF.prov==='giphy'?'GIPHY':'KLIPY'}</span>${adm?'<button type="button" id="gfKeyB">GIF settings</button>':''}`}
+function gfSetupHtml(on){return `<form class="gf-set" id="gfSet"><b>${on?'GIF settings':'Turn on GIF search'}</b>
+<p>GIFs come from KLIPY or GIPHY (Google shut down Tenor's GIF service). Make a free API key, paste it here once, and everyone can send GIFs.</p>
+<label><input type="radio" name="gfP" value="klipy"${GF.prov!=='giphy'?' checked':''}> KLIPY (recommended) · <a href="https://partner.klipy.com/" target="_blank" rel="noopener">get a key</a></label>
+<label><input type="radio" name="gfP" value="giphy"${GF.prov==='giphy'?' checked':''}> GIPHY · <a href="https://developers.giphy.com/dashboard/" target="_blank" rel="noopener">get a key</a></label>
+<input id="gfK" type="password" autocomplete="off" placeholder="${on?'Paste a new API key':'Paste the API key'}" aria-label="API key">
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="gfSave">Save and test</button>${on?'<button type="button" class="btn" id="gfBack">Back to GIFs</button><button type="button" class="btn" id="gfOff">Turn GIFs off</button>':''}</div></form>`}
+function gfSettings(){$('#gfCols').hidden=true;$('#dcGif').querySelector('.em-top').hidden=true;$('#gfFoot').innerHTML='';const m=$('#gfMsg');m.className='';m.innerHTML=gfSetupHtml(true)}
+async function gfSaveKey(v,btn){btn.disabled=true;const t=btn.textContent;btn.textContent='Checking…';
+ try{await call('gifSaveSetup',token,v);toast(v.remove?'GIFs turned off':'GIFs are on');GF.prov=v.prov||'';gfLoad(true)}
+ catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);toast(e.message);btn.disabled=false;btn.textContent=t}}
+function gfSend(i){const g=GF.items[i],o=chInfo();if(!g||!o||!o.canPost)return;closeGif();
+ const a={kind:'gif',url:g.f.url,name:g.t||'GIF',w:g.f.w||g.p.w,h:g.f.h||g.p.h};
+ const p={tmp:'t'+Date.now()+Math.random().toString(36).slice(2,7),pending:true,ch:CH.open,from:D.me.name,ts:Date.now(),text:'',react:{},
+  reply:CH.reply?{id:CH.reply.id,from:CH.reply.from,text:CH.reply.text}:null,replyTo:CH.reply?CH.reply.id:'',
+  files:[{done:a}],att:[{prev:a.url,kind:'gif',name:a.name,w:a.w,h:a.h}]};
+ CH.reply=null;CH.pend.push(p);CH.stick=true;drawMain();drawCompose();sendPending(p)}
+$('#dcGifB').addEventListener('click',openGif);
+$('#gfQ').addEventListener('input',()=>{clearTimeout(GF.t);GF.t=setTimeout(()=>{if($('#gfQ').value.trim()!==GF.q)gfLoad(true)},400)});
+$('#gfQ').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeGif();$('#dcText').focus()}if(e.key==='Enter'){e.preventDefault();clearTimeout(GF.t);if($('#gfQ').value.trim()!==GF.q)gfLoad(true);else if(coarse())$('#gfQ').blur()}});
+$('#gfGrid').addEventListener('scroll',()=>{const g=$('#gfGrid');if(GF.more&&!GF.busy&&!GF.err&&g.scrollTop+g.clientHeight>g.scrollHeight-400)gfLoad(false)});
+$('#dcGif').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)return gfSend(+b.dataset.g);
+ if(e.target.closest('#gfKeyB'))return gfSettings();
+ if(e.target.closest('#gfBack'))return gfLoad(true);
+ const off=e.target.closest('#gfOff');if(off)return gfSaveKey({remove:true},off)});
+$('#dcGif').addEventListener('submit',e=>{e.preventDefault();const f=e.target.closest('#gfSet');if(!f)return;
+ const k=$('#gfK').value.trim();if(!k){toast('Paste the API key first');return}
+ gfSaveKey({prov:(f.querySelector('[name=gfP]:checked')||{}).value||'klipy',key:k},$('#gfSave'))});
+document.addEventListener('click',e=>{if(!e.target.closest('#dcEmo,[data-act=emoji],#dcEmb,#dcQuick'))closeEmo();if(!e.target.closest('#dcGif,#dcGifB'))closeGif();if(!e.target.closest('#dcQuick,#dcEmb,#dcText,#dcSend')){$('#dcQuick').hidden=true}if(!e.target.closest('#dcPop,#dcText'))$('#dcPop').hidden=true});
 $('#dcMsgs').addEventListener('scroll',()=>{const b=$('#dcMsgs');CH.stick=b.scrollHeight-b.scrollTop-b.clientHeight<90});
 async function loadOlder(){const first=CH.msgs[0];if(!first)return;const box=$('#dcMsgs'),b=$('#dcOlder');b.disabled=true;b.textContent='Loading…';
  try{const ch=CH.open,r=await call('chatOlder',token,ch,first.ts);if(ch!==CH.open)return;CH.keep=box.scrollHeight-box.scrollTop;CH.msgs=r.msgs.concat(CH.msgs);CH.more=r.more;CH.stick=false;drawMain()}catch(e){b.disabled=false;b.textContent='Load older messages';toast(e.message)}}
@@ -1668,7 +1744,12 @@ ta.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.shiftKey&&!coarse()&&!e.isComposing){e.preventDefault();chatSendNow();return}
  if(e.key==='ArrowUp'&&!ta.value&&!CH.files.length){const m=[...CH.msgs].reverse().find(x=>isMe(x.from)&&x.text);if(m){e.preventDefault();startEdit(m)}}
 });
-ta.addEventListener('paste',e=>{const fs=e.clipboardData&&e.clipboardData.files;if(fs&&fs.length){e.preventDefault();addFiles(fs)}});
+// pasted images and GIFs, including ones a phone keyboard inserts (Gboard/SwiftKey GIF button); Chrome sends those as a paste
+const dtFiles=dt=>{if(!dt)return [];let fs=[...(dt.files||[])];if(!fs.length)fs=[...(dt.items||[])].filter(i=>i.kind==='file').map(i=>i.getAsFile()).filter(Boolean);return fs};
+ta.addEventListener('paste',e=>{const fs=dtFiles(e.clipboardData);if(fs.length){e.preventDefault();const o=chInfo();if(o&&o.canPost&&!CH.edit)addFiles(fs)}});
+ta.addEventListener('beforeinput',e=>{if(e.defaultPrevented||!/^insertFrom|^insertReplacement/.test(e.inputType||''))return;const fs=dtFiles(e.dataTransfer);if(fs.length){e.preventDefault();const o=chInfo();if(o&&o.canPost&&!CH.edit)addFiles(fs)}});
+// Chrome on Android only lights up the keyboard's GIF/sticker buttons for fields marked read-write (like a rich text box)
+if(matchMedia('(pointer:coarse)').matches&&CSS.supports('-webkit-user-modify','read-write'))ta.style.setProperty('-webkit-user-modify','read-write');
 function mentionPop(){
  const pop=$('#dcPop'),m=ta.value.slice(0,ta.selectionStart).match(/(^|\s)@([^\s@]*)$/);
  if(!m){pop.hidden=true;return}
