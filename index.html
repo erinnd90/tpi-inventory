@@ -191,6 +191,11 @@ textarea{min-height:120px}
 .prow small{display:block;color:var(--mute);font-size:13px}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .pr{padding:12px 14px;border-top:1px solid var(--line)}
+#spList.panel{background:none;box-shadow:none;border:0;border-top:0;padding:0;overflow:visible}
+#spList [data-sp]{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--o);border-radius:14px;margin:0 0 14px;padding:14px 16px;box-shadow:0 2px 8px rgba(4,35,66,.08)}
+#spList [data-sp] .sp-t{font-size:17px;font-weight:700;line-height:1.3;display:block}
+#spList .sp-h{border:0;background:var(--mist);border-radius:12px;margin:18px 0 10px}
+#spList details.pr{border:0;padding:0}#spList details summary{padding:10px 4px}
 .pr blockquote{margin:8px 0;padding:8px 12px;border-left:3px solid var(--line);background:var(--mist);border-radius:6px;font-size:14px}
 .prrow{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px;margin-top:8px;align-items:center}
 .prrow input{padding:8px;min-height:44px}
@@ -1120,13 +1125,13 @@ function drawPrices(){const d=SP.d;if(!d)return;
  const prods=D.products.slice().sort((a,b)=>a.name.localeCompare(b.name));
  const opts=sel=>`<option value="">Pick a product…</option>`+prods.map(p=>`<option value="${esc(p.id)}"${p.id===sel?' selected':''}>${esc(p.name)}${p.part?' · '+esc(p.part):''}</option>`).join('');
  const row=x=>`<div class="pr" data-sp="${esc(x.key)}">
-  <div class="ihead"><div><b>${esc(x.item)}</b> <span class="tag">${esc(x.supplier)}</span>${x.times>1?` <span class="tag">bought ${x.times}×</span>`:''}<small class="muted" style="display:block">${esc(x.desc)}</small></div><div style="text-align:right;flex-shrink:0"><b>${spMoney(x.price)}</b><small class="muted">/${esc(x.uom||'ea')}</small><small class="muted" style="display:block">${esc(x.date)}</small><small class="muted" style="display:block">#${esc(x.doc)}</small></div></div>
+  <div class="ihead"><div><span class="sp-t">${esc(supName(x.desc))}</span><small class="muted" style="display:block;margin-top:4px"><span class="tag">${esc(x.supplier)}</span> ${esc(x.item)}${x.times>1?` · bought ${x.times}×`:''}</small></div><div style="text-align:right;flex-shrink:0"><b>${spMoney(x.price)}</b><small class="muted">/${esc(x.uom||'ea')}</small><small class="muted" style="display:block">${esc(x.date)}</small><small class="muted" style="display:block">#${esc(x.doc)}</small></div></div>
   ${grp(x)==='Ignored'?`<div class="ifoot"><span class="muted">${/skipped/i.test(x.status)?'Hidden as a one-time buy.':'Ignored, so it never changes a cost.'}</span><button type="button" class="btn" data-spun>Un-ignore</button></div>`:
   `${x.sug&&!x.pid?`<p style="margin:8px 0 0"><b>Is this ${esc(x.sugName)}?</b> <span class="muted" style="font-size:13px">Tap Link if yes, or pick the right product.</span></p>`:''}
   <div class="prrow" style="grid-template-columns:minmax(0,1fr) 110px"><select data-spp aria-label="Product for ${esc(x.item)}">${opts(x.pid||x.sug)}</select><label style="display:grid;gap:2px;font-size:12px" class="muted">Units in 1 of yours<input type="number" min="0.001" step="any" inputmode="decimal" value="${x.per||1}" data-spper></label></div>
   <div class="ifoot" style="flex-wrap:wrap"><span class="muted" style="font-size:13px">${x.pid?`Cost ${spMoney(x.price*(x.per||1))} per ${esc(pname(x.pid))}${x.status==='Auto-linked'?' · linked automatically':''}${x.set?' · last change '+esc(x.set):''}`:'Not linked yet'}</span><span style="display:flex;gap:8px">${x.pid?'<button type="button" class="btn" data-spun>Unlink</button>':(x.sug?'<button type="button" class="btn" data-spno>Not this</button>':'<button type="button" class="btn" data-spig>Ignore</button>')+'<button type="button" class="btn" data-spnew>Add as product</button>'}<button type="button" class="btn p" data-spok>${x.pid?'Save':'Link'}</button></span></div>`}</div>`;
  const list=(r,max)=>r.slice(0,max).map(row).join('')+(r.length>max?`<div class="pr muted">Showing ${max} of ${r.length}. Search to narrow it down.</div>`:'');
- const head=(t,sub,btn)=>`<div class="pr" style="background:var(--mist)"><div class="ifoot" style="margin:0"><div><b>${t}</b>${sub?`<small class="muted" style="display:block">${sub}</small>`:''}</div>${btn||''}</div></div>`;
+ const head=(t,sub,btn)=>`<div class="pr sp-h"><div class="ifoot" style="margin:0"><div><b>${t}</b>${sub?`<small class="muted" style="display:block">${sub}</small>`:''}</div>${btn||''}</div></div>`;
  let html;
  if(!rows.length)html=`<div class="pr muted">${SP.tab==='New'?(it.length?'Every supplier item is linked or ignored. 🎉':'No supplier items yet.'):'Nothing here.'}</div>`;
  else if(SP.tab!=='New')html=list(rows,300);
@@ -1476,7 +1481,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instWrap').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 42 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 43 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
