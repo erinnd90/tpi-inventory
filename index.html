@@ -107,6 +107,18 @@ dialog h3{font-size:22px;margin-bottom:6px}
 label.chk{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
 label.chk input{width:18px;height:18px;accent-color:#e76f29}
 #pdlg label.chk{margin-top:18px}
+#qsDlg{width:min(520px,96vw);padding:0}
+.qs{padding:18px;display:grid;gap:14px}.qs-top{display:flex;align-items:center;gap:10px}.qs-top b{font-size:18px}.qs-top .btn{margin-left:auto}
+.qs-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+.qs-card h4{margin:0 0 6px;font-size:18px;line-height:1.3}
+.qs-acts{display:grid;gap:10px}.qs-acts .btn{min-height:52px;font-size:16px;justify-content:center;text-align:center;width:100%}
+.qs-pick{display:grid;gap:8px;border:1px dashed var(--line);border-radius:12px;padding:10px}
+.pphoto{display:flex;gap:14px;align-items:center;margin:4px 0 6px}
+.pph-box{width:88px;height:88px;flex-shrink:0;border:1.5px dashed var(--line);border-radius:14px;background:var(--mist);padding:0;overflow:hidden;display:grid;place-items:center;color:var(--mute);font-size:26px;line-height:1.1}
+.pph-box small{display:block;font-size:11px}.pph-box img{width:100%;height:100%;object-fit:cover}
+.pph-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pph-act small{flex-basis:100%}
+.pthumb{width:40px;height:40px;border-radius:9px;object-fit:cover;flex-shrink:0;background:var(--mist);display:inline-grid;place-items:center;font-size:16px;color:var(--mute)}
+.pcell{display:flex;gap:10px;align-items:center}
 #pdlg .row2{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
 @media(max-width:560px){#pdlg label.l{margin-top:12px;font-size:12px}}
 .pe-row [data-sel]{width:18px;height:18px;accent-color:#e76f29}
@@ -867,6 +879,8 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 
 <dialog id="pdlg"><form id="pform">
 <h3 id="pttl">Edit product</h3>
+<div class="pphoto"><button type="button" id="pPhBox" class="pph-box" aria-label="Product photo"><img id="pPhImg" alt="" hidden><span id="pPhNone">📷<small>No photo</small></span></button>
+<div class="pph-act"><label class="btn" id="pPhAdd">Add photo<input type="file" id="pPhFile" accept="image/*" hidden></label><button type="button" class="btn" id="pPhDel" hidden>Remove</button><small class="muted" id="pPhNote"></small></div></div>
 <label class="l" for="pName">Name</label><input type="text" id="pName" required maxlength="150" autocomplete="off">
 <div class="row2"><div><label class="l" for="pType">Category</label><input type="text" id="pType" list="pTypes" maxlength="60" autocomplete="off" placeholder="Pick or type a new one"></div>
 <div><label class="l" for="pPart">Part #</label><input type="text" id="pPart" maxlength="60" autocomplete="off"></div></div>
@@ -879,6 +893,9 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="drow"><button type="button" class="btn" id="pCancel">Cancel</button><button class="btn p" id="pSave">Save</button></div>
 </form></dialog>
 
+<dialog id="qsDlg" aria-labelledby="qsT"><div class="qs">
+<div class="qs-top"><b id="qsT">Quick sort</b><span class="muted" id="qsN"></span><button type="button" class="btn" id="qsX" aria-label="Close">Done</button></div>
+<div id="qsBody"></div></div></dialog>
 <dialog id="instdlg" aria-labelledby="instT"><form method="dialog">
 <h3 id="instT">Put tpiOS on your home screen</h3>
 <p class="lead">Do this once so tpiOS opens with one tap and can send you alerts.</p>
@@ -981,7 +998,7 @@ async function load(quiet){
  if(!quiet)status('Loading…');
  try{D=await call('getState',token);P={};for(const p of D.products)P[p.id]=p;
   $('#nav').hidden=false;$('#who').textContent='Signed in as '+D.me.name;$('#accName').textContent=D.me.name;$('#adminHint').hidden=$('#pAdd').hidden=$('#peToggle').hidden=D.me.role!=='admin';
-  status('');route();chatTick();pushSync();maybeInstallGuide(load.fresh);load.fresh=false}catch(e){fail(e)}
+  status('');route();chatTick();pushSync();thumbSync();maybeInstallGuide(load.fresh);load.fresh=false}catch(e){fail(e)}
  tpiBootDone()
 }
 // Quantity steps: liquid chlorine and acid in quarter cases (0.25 = 1 gal); spin disks whole boxes only.
@@ -1110,7 +1127,7 @@ $('#h2Sync').addEventListener('click',async()=>{const b=$('#h2Sync');b.disabled=
 const SP={d:null,tab:'New',busy:false};
 const spMoney=n=>'$'+(+n||0).toFixed(2);
 const spWhen=t=>t?new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'never';
-async function renderPrices(){if(!SP.d)$('#spStat').innerHTML='Checking…';try{SP.d=await call('getSupplierPrices',token);drawPrices()}catch(e){$('#spStat').innerHTML='';fail(/Unknown request/.test(e.message)?new Error('The server update for supplier prices is not live yet. Try again in 5 minutes.'):e)}}
+async function renderPrices(){if(!SP.d)$('#spStat').innerHTML='Checking…';try{SP.d=await call('getSupplierPrices',token);QS.pend.forEach(spLocal);drawPrices()}catch(e){$('#spStat').innerHTML='';fail(/Unknown request/.test(e.message)?new Error('The server update for supplier prices is not live yet. Try again in 5 minutes.'):e)}}
 function spSetupHTML(d){
  const copy=(v,l)=>`<span style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap"><code style="user-select:all;word-break:break-all">${esc(v)}</code><button type="button" class="btn" data-spcopy="${esc(v)}" style="padding:4px 10px;font-size:13px">Copy ${esc(l)}</button></span>`;
  if(!d.sa)return `<b>First set up phone alerts</b><p class="muted" style="margin:6px 0 0">The price reader signs in to Google with the same service account as phone alerts. Finish Settings &gt; My account &gt; Phone alerts, then come back here.</p>`;
@@ -1137,14 +1154,15 @@ function drawPrices(){const d=SP.d;if(!d)return;
   ${grp(x)==='Ignored'?`<div class="ifoot"><span class="muted">${/skipped/i.test(x.status)?'Hidden as a one-time buy.':'Ignored, so it never changes a cost.'}</span><button type="button" class="btn" data-spun>Un-ignore</button></div>`:
   `${x.sug&&!x.pid?`<p style="margin:8px 0 0"><b>Is this ${esc(x.sugName)}?</b> <span class="muted" style="font-size:13px">Tap Link if yes, or pick the right product.</span></p>`:''}
   <div class="prrow" style="grid-template-columns:minmax(0,1fr) 110px"><select data-spp aria-label="Product for ${esc(x.item)}">${opts(x.pid||x.sug)}</select><label style="display:grid;gap:2px;font-size:12px" class="muted">Units in 1 of yours<input type="number" min="0.001" step="any" inputmode="decimal" value="${x.per||1}" data-spper></label></div>
-  <div class="ifoot"><span class="muted" style="font-size:13px">${x.pid?`Cost ${spMoney(x.price*(x.per||1))} per ${esc(pname(x.pid))}${x.status==='Auto-linked'?' · linked automatically':''}${x.set?' · last change '+esc(x.set):''}`:'Not linked yet'}</span><span style="display:flex;gap:8px">${x.pid?'<button type="button" class="btn" data-spun>Unlink</button>':x.sug?'<button type="button" class="btn" data-spno>Not this</button>':'<button type="button" class="btn" data-spig>Ignore</button>'}<button type="button" class="btn p" data-spok>${x.pid?'Save':'Link'}</button></span></div>`}</div>`;
+  <div class="ifoot" style="flex-wrap:wrap"><span class="muted" style="font-size:13px">${x.pid?`Cost ${spMoney(x.price*(x.per||1))} per ${esc(pname(x.pid))}${x.status==='Auto-linked'?' · linked automatically':''}${x.set?' · last change '+esc(x.set):''}`:'Not linked yet'}</span><span style="display:flex;gap:8px">${x.pid?'<button type="button" class="btn" data-spun>Unlink</button>':(x.sug?'<button type="button" class="btn" data-spno>Not this</button>':'<button type="button" class="btn" data-spig>Ignore</button>')+'<button type="button" class="btn" data-spnew>Add as product</button>'}<button type="button" class="btn p" data-spok>${x.pid?'Save':'Link'}</button></span></div>`}</div>`;
  const list=(r,max)=>r.slice(0,max).map(row).join('')+(r.length>max?`<div class="pr muted">Showing ${max} of ${r.length}. Search to narrow it down.</div>`:'');
  const head=(t,sub,btn)=>`<div class="pr" style="background:var(--mist)"><div class="ifoot" style="margin:0"><div><b>${t}</b>${sub?`<small class="muted" style="display:block">${sub}</small>`:''}</div>${btn||''}</div></div>`;
  let html;
  if(!rows.length)html=`<div class="pr muted">${SP.tab==='New'?(it.length?'Every supplier item is linked or ignored. 🎉':'No supplier items yet.'):'Nothing here.'}</div>`;
  else if(SP.tab!=='New')html=list(rows,300);
  else{const sug=rows.filter(x=>x.sug),rest=rows.filter(x=>!x.sug),often=rest.filter(x=>x.times>1),once=rest.filter(x=>x.times<=1);SP.once=once.map(x=>x.key);
-  html=(sug.length?head(`Possible matches (${sug.length})`,'These look like one of your products. Check the product and tap Link, or Not this.')+list(sug,150):'')
+  html=head(`${rows.length} to sort`,'Quick sort shows one item at a time with big buttons. It takes about 2 seconds each.',`<button type="button" class="btn p" id="spQuick" style="flex-shrink:0">Quick sort</button>`)
+   +(sug.length?head(`Possible matches (${sug.length})`,'These look like one of your products. Check the product and tap Link, or Not this.')+list(sug,150):'')
    +(often.length?head(`Bought more than once (${often.length})`,'No product looks like these. Link one if you stock it, or Ignore it.')+list(often,150):'')
    +(once.length?head(`Bought once (${once.length})`,'Mostly parts for one customer job. Hide them all in one tap. They move to Ignored, and if you later give a product the same part #, they link on their own.',`<button type="button" class="btn p" id="spSkipAll" style="flex-shrink:0">Hide all ${once.length}</button>`)
      +`<details class="pr" style="padding:0"><summary class="muted" style="cursor:pointer;padding:12px 14px">Show them</summary>${list(once,300)}</details>`:'');}
@@ -1156,24 +1174,67 @@ $('#spScan').addEventListener('click',async()=>{if(SP.busy)return;const b=$('#sp
  try{SP.d=await call('supplierScanNow',token);const r=SP.d.result;drawPrices();
   if(r&&!SP.d.err)toast(r.read?`Read ${r.read} email${r.read>1?'s':''}, ${r.lines} price line${r.lines===1?'':'s'}`:'No new invoices');if(r&&r.costs&&r.costs.length)await load(true)}
  catch(err){fail(err)}finally{SP.busy=false;b.disabled=false;b.textContent='Check for new invoices'}});
-$('#spList').addEventListener('click',async e=>{
- const all=e.target.closest('#spSkipAll');
- if(all){const once=(SP.once||[]).map(k=>({key:k}));if(!once.length)return;
-  all.disabled=true;all.textContent='Hiding…';
-  try{SP.d=await call('linkSupplierItems',token,once.map(x=>({key:x.key,pid:'skip'})));drawPrices();toast(`Hid ${once.length} one-time buys`)}catch(err){all.disabled=false;all.textContent='Hide all';fail(err)}return}
+$('#spList').addEventListener('click',e=>{
+ if(e.target.closest('#spQuick')){qsOpen();return}
+ if(e.target.closest('#spSkipAll')){const once=SP.once||[];if(!once.length)return;once.forEach(k=>spSave({key:k,pid:'skip'}));drawPrices();toast(`Hid ${once.length} one-time buys`);return}
  const c=e.target.closest('[data-sp]');if(!c)return;
+ if(e.target.closest('[data-spnew]')){const x=SP.d.items.find(i=>i.key===c.dataset.sp);if(x)openProd(null,x);return}
  const ok=e.target.closest('[data-spok]'),ig=e.target.closest('[data-spig]'),un=e.target.closest('[data-spun]'),no=e.target.closest('[data-spno]');if(!ok&&!ig&&!un&&!no)return;
  let pid='',per=1;
  if(ok){pid=c.querySelector('[data-spp]').value;per=+c.querySelector('[data-spper]').value||1;if(!pid)return status('Pick which product this supplier item is.',true)}
  if(ig)pid='ignore';
  if(no){const x=SP.d.items.find(i=>i.key===c.dataset.sp);pid='no:'+(x&&x.sug||'')}
- const b=ok||ig||un||no;b.disabled=true;
- try{SP.d=await call('linkSupplierItem',token,c.dataset.sp,pid,per);status('');drawPrices();
-  const ch=SP.d.costs||[];toast(ch.length?ch.map(x=>`${x.name}: ${spMoney(x.from)} → ${spMoney(x.to)}`).join(' · '):ig?'Ignored':no?'Okay, not that one':un?'Done':'Linked');if(ch.length)await load(true)}
- catch(err){b.disabled=false;fail(err)}});
+ spSave({key:c.dataset.sp,pid,per});status('');drawPrices();
+ toast(ig?'Ignored':no?'Okay, not that one':un?'Done':'Linked: '+pname(pid))});
 $('#spList').addEventListener('change',e=>{const s=e.target.closest('[data-spp]');if(!s)return;const c=s.closest('[data-sp]'),x=SP.d.items.find(i=>i.key===c.dataset.sp);
  const k=c.querySelector('[data-spok]');if(k&&x)k.textContent=x.pid&&s.value===x.pid?'Save':'Link'});
 
+/* Quick sort: one waiting supplier item at a time. Choices save in the background (batched) so it never waits on the server. */
+const QS={q:[],i:0,pend:[],t:0,busy:Promise.resolve(),picking:false};
+function qsQueue(){const it=(SP.d&&SP.d.items)||[];const w=it.filter(x=>!x.pid&&!/^(ignored|skipped)$/i.test(x.status));
+ const score=x=>(x.sug?0:x.times>1?1:2);return w.sort((a,b)=>score(a)-score(b)||(b.times||1)-(a.times||1)||b.date.localeCompare(a.date)).map(x=>x.key)}
+function qsOpen(){QS.q=qsQueue();QS.i=0;QS.picking=false;if(!QS.q.length){toast('Nothing left to sort 🎉');return}$('#qsDlg').showModal();qsDraw()}
+function qsItem(){return SP.d.items.find(x=>x.key===QS.q[QS.i])}
+function qsDraw(){const x=qsItem();$('#qsN').textContent=x?`${QS.i+1} of ${QS.q.length}`:'';
+ if(!x){$('#qsBody').innerHTML=`<div class="qs-card"><h4>All sorted 🎉</h4><p class="muted" style="margin:0">Costs update as each choice saves.</p></div><div class="qs-acts"><button type="button" class="btn p" data-qs="close">Done</button></div>`;return}
+ const prods=D.products.slice().sort((a,b)=>a.name.localeCompare(b.name));
+ $('#qsBody').innerHTML=`<div class="qs-card"><h4>${esc(supName(x.desc))}</h4>
+  <div class="muted" style="font-size:14px">${esc(x.supplier)} ${esc(x.item)} · <b style="color:var(--ink)">${spMoney(x.price)}</b>/${esc(x.uom||'ea')}${x.times>1?` · bought ${x.times}×`:' · bought once'} · last ${esc(x.date)}</div></div>
+  <div class="qs-acts">
+  ${x.sug?`<button type="button" class="btn p" data-qs="yes">Yes, it's ${esc(x.sugName)}</button>`:''}
+  ${QS.picking?`<div class="qs-pick"><select id="qsSel"><option value="">Pick the product…</option>${prods.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.part?' · '+esc(p.part):''}</option>`).join('')}</select>
+   <label class="muted" style="font-size:13px;display:grid;gap:2px">Supplier units in 1 of yours<input type="number" id="qsPer" value="1" min="0.001" step="any" inputmode="decimal"></label>
+   <button type="button" class="btn p" data-qs="link">Link to this product</button></div>`:`<button type="button" class="btn${x.sug?'':' p'}" data-qs="pick">${x.sug?'No, it\'s a different product':'It\'s one of my products…'}</button>`}
+  <button type="button" class="btn" data-qs="new">Add it as a new product</button>
+  <button type="button" class="btn" data-qs="skip">Not something I stock</button>
+  <div style="display:flex;gap:10px"><button type="button" class="btn" data-qs="back" ${QS.i?'':'disabled'}>← Back</button><button type="button" class="btn" data-qs="later">Decide later →</button></div></div>`}
+// Every choice shows at once and saves in the background, a few at a time.
+function spLocal(c){const x=SP.d&&SP.d.items.find(i=>i.key===c.key);if(!x)return;
+ if(c.pid==='skip'||c.pid==='ignore'){x.pid='';x.status=c.pid==='skip'?'Skipped':'Ignored'}
+ else if(/^no:/.test(c.pid)){x.not=(x.not?x.not+',':'')+c.pid.slice(3);x.sug='';x.sugName=''}
+ else if(!c.pid){x.pid='';x.status='Open'}
+ else{x.pid=c.pid;x.per=c.per||1;x.status='Linked'}}
+function spSave(c){spLocal(c);QS.pend.push(c);clearTimeout(QS.t);QS.t=setTimeout(spFlush,1500)}
+function spFlush(){clearTimeout(QS.t);if(!QS.pend.length)return QS.busy;const list=QS.pend.splice(0);
+ QS.busy=QS.busy.then(()=>call('linkSupplierItems',token,list,true)).then(d=>{const ch=(d&&d.costs)||[];
+  if(ch.length){toast('Costs updated: '+ch.slice(0,3).map(x=>`${x.name} ${spMoney(x.to)}`).join(' · ')+(ch.length>3?` and ${ch.length-3} more`:''));load(true)}})
+  .catch(err=>{fail(/Unknown request/.test(err.message)?new Error('That needs the new server code. It goes live within 5 minutes; try again shortly.'):err);SP.d=null;renderPrices()});return QS.busy}
+addEventListener('visibilitychange',()=>{if(document.hidden)spFlush()});
+function qsNext(){QS.i++;QS.picking=false;qsDraw()}
+$('#qsBody').addEventListener('click',e=>{const b=e.target.closest('[data-qs]');if(!b)return;const a=b.dataset.qs,x=qsItem();
+ if(a==='close'){$('#qsDlg').close();return}
+ if(a==='back'){if(QS.i>0){QS.i--;QS.picking=false;qsDraw()}return}
+ if(!x){return}
+ if(a==='later')return qsNext();
+ if(a==='pick'){QS.picking=true;qsDraw();setTimeout(()=>$('#qsSel')&&$('#qsSel').focus(),50);return}
+ if(a==='new'){QS.adding=x.key;openProd(null,x);return}
+ let pid='',per=1;
+ if(a==='yes')pid=x.sug;
+ else if(a==='link'){pid=$('#qsSel').value;per=+$('#qsPer').value||1;if(!pid){toast('Pick the product first');return}}
+ else if(a==='skip')pid='skip';
+ spSave({key:x.key,pid,per});qsNext()});
+$('#qsX').addEventListener('click',()=>$('#qsDlg').close());
+$('#qsDlg').addEventListener('close',()=>{spFlush();drawPrices()});
 /* login */
 $('#lform').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lgo');b.disabled=true;b.textContent='Signing in…';
  try{const r=await call('login',$('#lname').value,$('#lpw').value);token=r.token;ls.set('tok',token);$('#lpw').value='';status('');load.fresh=true;await load()}catch(err){status((err&&err.message)||'Could not sign in.',true)}
@@ -1318,7 +1379,7 @@ function renderStock(){
   peBar();return;
  }
  const list=all.filter(r=>(!ty||r.p.type===ty)&&(!S.sre||r.re)&&(!q||(r.p.name+' '+r.p.part).toLowerCase().includes(q))).sort((a,b)=>(b.re-a.re)||a.p.name.localeCompare(b.p.name));
- $('#slist').innerHTML=list.length?`<table class="stack"><thead><tr><th>Product</th><th>Type</th><th class="n">In shop</th><th class="n">On trucks</th><th class="n">Min</th><th>Status</th></tr></thead><tbody>${list.map(r=>`<tr class="${adm?'click':''}" data-pid="${esc(r.p.id)}"><td>${esc(r.p.name)}${r.p.part?`<br><small class="muted">#${esc(r.p.part)}</small>`:''}</td><td>${esc(r.p.type)}</td><td class="n ${r.s<0?'neg':''}">${fmt(r.s)}</td><td class="n">${fmt(r.t)}</td><td class="n">${fmt(r.p.min)}</td><td>${r.re?'<span class="tag r">Reorder</span>':'<span class="tag">OK</span>'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No products match.</div>';
+ $('#slist').innerHTML=list.length?`<table class="stack"><thead><tr><th>Product</th><th>Type</th><th class="n">In shop</th><th class="n">On trucks</th><th class="n">Min</th><th>Status</th></tr></thead><tbody>${list.map(r=>`<tr class="${adm?'click':''}" data-pid="${esc(r.p.id)}"><td><div class="pcell">${thumbHTML(r.p.id)}<div>${esc(r.p.name)}${r.p.part?`<br><small class="muted">#${esc(r.p.part)}</small>`:''}</div></div></td><td>${esc(r.p.type)}</td><td class="n ${r.s<0?'neg':''}">${fmt(r.s)}</td><td class="n">${fmt(r.t)}</td><td class="n">${fmt(r.p.min)}</td><td>${r.re?'<span class="tag r">Reorder</span>':'<span class="tag">OK</span>'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No products match.</div>';
 }
 function peBar(){const n=peDirty(),k=S.pe.sel.size,shown=S.pe.shown||[];
  $('#peN').textContent=n?`${n} changed, not saved`:'No changes yet';
@@ -1356,13 +1417,54 @@ $('#peToggle').addEventListener('click',()=>{if(S.pe.on&&peDirty()){toast('Save 
 addEventListener('beforeunload',e=>{if(S.pe.on&&peDirty()){e.preventDefault();e.returnValue=''}});
 $('#sq').addEventListener('input',renderStock);
 $('#stypes').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const v=b.dataset.st;if(v==='__re')S.sre=!S.sre;else S.stype=v;renderStock()});
+// Product photos: a small thumbnail per product is kept on the phone (localStorage) and refreshed when its version changes.
+let TH={};try{TH=JSON.parse(localStorage.getItem('pthumbs')||'{}')||{}}catch(e){TH={}}
+const thumbHTML=id=>{const t=TH[id]&&D.photos&&D.photos[id]?TH[id].t:'';return t?`<img class="pthumb" src="${t}" alt="" loading="lazy">`:''};
+let thBusy=false;
+async function thumbSync(){const v=D.photos||{};if(thBusy)return;
+ const stale=Object.keys(v).some(id=>!TH[id]||TH[id].v!==v[id]),gone=Object.keys(TH).some(id=>!v[id]);
+ if(!stale&&!gone)return;thBusy=true;
+ try{if(stale)TH=await call('getProductThumbs',token);else{for(const id of Object.keys(TH))if(!v[id])delete TH[id]}
+  try{localStorage.setItem('pthumbs',JSON.stringify(TH))}catch(e){}thumbRedraw()}catch(e){}finally{thBusy=false}}
+const thumbRedraw=()=>{if($('#slist').offsetParent)renderStock()};
+// square center crop for the thumbnail
+async function phThumb(dataUrl){const i=await loadImg(dataUrl),s=Math.min(i.naturalWidth,i.naturalHeight),c=document.createElement('canvas');c.width=c.height=160;
+ c.getContext('2d').drawImage(i,(i.naturalWidth-s)/2,(i.naturalHeight-s)/2,s,s,0,0,160,160);return c.toDataURL('image/jpeg',.72)}
+async function phFull(dataUrl){const i=await loadImg(dataUrl),k=Math.min(1,1000/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');
+ c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.78)}
+function phSet(src){$('#pPhImg').hidden=!src;if(src)$('#pPhImg').src=src;$('#pPhNone').hidden=!!src;$('#pPhDel').hidden=!src;$('#pPhAdd').firstChild.textContent=src?'Change photo':'Add photo'}
+let phFor=null,phPending=null;
+async function phShow(id){phFor=id||'new';phPending=null;const has=id&&D.photos&&D.photos[id];phSet(has&&TH[id]?TH[id].t:'');
+ $('#pPhNote').textContent='';
+ if(has){try{const r=await call('getProductPhoto',token,id);if(phFor===id&&r.data)phSet(r.data)}catch(e){}}}
+$('#pPhBox').addEventListener('click',()=>{if(phFor)$('#pPhFile').click()});
+$('#pPhFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!phFor)return;const id=phFor;
+ if(id==='new'){$('#pPhNote').textContent='Preparing photo…';try{const s=await shrink(f),full=await phFull(s.data),thumb=await phThumb(full);phPending={full,thumb};phSet(full);$('#pPhNote').textContent='Saves with the product'}catch(err){$('#pPhNote').textContent='';fail(err)}return}
+ $('#pPhNote').textContent='Saving photo…';
+ try{const s=await shrink(f),full=await phFull(s.data),thumb=await phThumb(full);phSet(full);
+  const r=await call('setProductPhoto',token,id,full.split(',')[1],thumb.split(',')[1]);
+  D.photos=Object.assign({},D.photos,{[id]:r.v});TH[id]={v:r.v,t:r.t};try{localStorage.setItem('pthumbs',JSON.stringify(TH))}catch(err){}
+  if(phFor===id)$('#pPhNote').textContent='Photo saved';thumbRedraw()}
+ catch(err){if(phFor===id){$('#pPhNote').textContent='';phShow(id)}fail(/Unknown request/.test(err.message)?new Error('Product photos need the new server code. It goes live within 5 minutes; try again shortly.'):err)}});
+$('#pPhDel').addEventListener('click',async()=>{const id=phFor;if(!id)return;if(id==='new'){phPending=null;phSet('');$('#pPhNote').textContent='';return}$('#pPhNote').textContent='Removing…';
+ try{await call('setProductPhoto',token,id,'','');const v=Object.assign({},D.photos);delete v[id];D.photos=v;delete TH[id];try{localStorage.setItem('pthumbs',JSON.stringify(TH))}catch(e){}
+  if(phFor===id){phSet('');$('#pPhNote').textContent='Photo removed'}thumbRedraw()}catch(err){$('#pPhNote').textContent='';fail(err)}});
 // One product: tap a row (or Add product) to edit name, category, part #, min, cost, shop count, shop-only and hidden.
 let adjId=null;
-function openProd(id){adjId=id||null;const p=id&&pById(id),c=p?pBase(p):{name:'',type:S.stype&&S.stype!=='__none'?S.stype:'',part:'',min:0,cost:0,onTruck:true,active:true};fillTypes();
- $('#pttl').textContent=p?'Edit product':'Add a product';
+// Name and part # for a product made from a supplier invoice line.
+function supName(d){d=String(d).replace(/Serial #.*$/i,'').replace(/Customer Notes:.*$/i,'').replace(/\s*\d{2}-[A-Z]-\d{2}\s*$/,'').replace(/[\s,]+$/,'');
+ const keep=/^(DE|PVC|CPVC|SS|UV|GFCI|VS|VSF|HP|LB|OZ|MFD|TDS|CYA|DPD|PH|QD|UWF|MPT|FPT|MIP|FIP|EPDM|ID|OD|CL|CC|LS|II|III)$/;
+ return d.trim().split(/\s+/).map(w=>/\d/.test(w)?w:w.replace(/[A-Za-z]+/g,s=>keep.test(s.toUpperCase())?s.toUpperCase():s.charAt(0).toUpperCase()+s.slice(1).toLowerCase())).join(' ')}
+function supPart(x){if(x.supplier==='SCP'){const f=String(x.desc).trim().split(/\s+/)[0];if(/\d/.test(f))return f}return x.item}
+let fromSup=null;
+function openProd(id,sup){adjId=id||null;fromSup=!id&&sup?sup:null;const p=id&&pById(id);
+ const c=p?pBase(p):fromSup?{name:supName(fromSup.desc),type:'Parts',part:supPart(fromSup),min:0,cost:+(fromSup.price||0).toFixed(2),onTruck:true,active:true}
+  :{name:'',type:S.stype&&S.stype!=='__none'?S.stype:'',part:'',min:0,cost:0,onTruck:true,active:true};fillTypes();
+ $('#pttl').textContent=p?'Edit product':fromSup?'Add as a product':'Add a product';
  $('#pName').value=c.name;$('#pType').value=c.type;$('#pPart').value=c.part;$('#pMin').value=c.min;$('#pCost').value=c.cost||'';
  $('#pCount').value=p?fmt(D.shop[id]||0):'';$('#pCountL').textContent=p?'Shop count now':'Starting shop count';
  $('#pTruck').value=c.onTruck?'1':'0';$('#pHide').checked=!c.active;$('#pHideL').hidden=!p;$('#pSave').disabled=false;
+ phShow(id);
  $('#pErr').hidden=true;$('#pdlg').showModal();if(p)document.activeElement.blur();else $('#pName').focus()}
 $('#slist').addEventListener('click',e=>{const r=e.target.closest('[data-pid]');if(!r||!isAdm())return;openProd(r.dataset.pid)});
 $('#pAdd').addEventListener('click',()=>openProd(null));
@@ -1375,7 +1477,11 @@ $('#pform').addEventListener('submit',async e=>{e.preventDefault();
  if(!it.name){toast('Give the product a name');return}
  $('#pSave').disabled=true;
  try{const r=await call('saveProducts',token,[it]);$('#pdlg').close();
-  delete S.pe.edits[it.id];toast(p?(r.counts?'Product and count saved':'Product saved'):`Added ${it.name}`);await load(true)}
+  delete S.pe.edits[it.id];const nid=!p&&r.ids&&r.ids[0];
+  if(nid&&phPending){try{const ph=await call('setProductPhoto',token,nid,phPending.full.split(',')[1],phPending.thumb.split(',')[1]);TH[nid]={v:ph.v,t:ph.t};try{localStorage.setItem('pthumbs',JSON.stringify(TH))}catch(e){}}catch(e){toast('Product added, but the photo did not save. Open it and add the photo again.')}}
+  if(nid&&fromSup){await spFlush();try{SP.d=await call('linkSupplierItem',token,fromSup.key,nid,1);drawPrices()}catch(e){toast('Product added. Link it to the invoice item from Supplier prices.')}
+   if(QS.adding===fromSup.key&&$('#qsDlg').open){QS.adding=null;qsNext()}}
+  phPending=null;toast(p?(r.counts?'Product and count saved':'Product saved'):`Added ${it.name}`);await load(true)}
  catch(err){const m=/Unknown request/.test(err.message)?'Editing products needs the new server code. It goes live within 5 minutes of being uploaded; try again shortly.':err.message;
   if(/SIGNED_OUT/.test(m)){$('#pdlg').close();fail(err)}else{$('#pErr').textContent=m;$('#pErr').hidden=false}}
  finally{$('#pSave').disabled=false}});
@@ -1400,7 +1506,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instWrap').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 39 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 43 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
