@@ -135,6 +135,13 @@ label.chk input{width:18px;height:18px;accent-color:#e76f29}
 .pe-row [data-l]{display:none}
 .pe-bar{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:10px 12px;margin-top:10px;background:var(--bg);border-top:2px solid #e76f29;z-index:2}
 .pe-bar span{margin-right:auto;font-weight:600}
+.rc-row{display:flex;gap:10px;align-items:center;padding:10px 12px;margin-bottom:8px;background:var(--card);border-radius:12px;box-shadow:0 1px 4px rgba(4,35,66,.08)}
+.rc-row .rc-n{flex:1;min-width:0;font-weight:600;line-height:1.3}
+.rc-row .rc-n small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.rc-row input{width:92px;min-height:46px;font-size:18px;text-align:center;padding:6px;border-radius:9px;flex-shrink:0}
+.rc-row.ch{box-shadow:inset 5px 0 0 #e76f29,0 1px 4px rgba(4,35,66,.08)}
+.rc-row .rc-ok{color:#1b8a4b;font-weight:600}
+.rc-tip{margin:0 0 10px}
 @media(max-width:760px){
  .pe-row{grid-template-columns:22px repeat(4,minmax(0,1fr));grid-template-areas:"s n n n a" ". t t p p" ". m c k k";row-gap:4px;padding:10px 4px}
  .pe-row.hd{display:none}
@@ -678,7 +685,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <h3 style="margin-bottom:10px">All products</h3>
 <div class="tools">
 <input type="search" id="sq" placeholder="Search products or part #">
-<button class="btn" id="pAdd" hidden>＋ Add product</button><button class="btn" id="peToggle" hidden>Edit all products</button>
+<button class="btn" id="pAdd" hidden>＋ Add product</button><button class="btn" id="peToggle" hidden>Edit all products</button><button class="btn p" id="rcToggle" hidden>Recount</button>
 </div>
 <div class="seg" id="stypes"></div>
 <div id="slist"></div>
@@ -686,6 +693,11 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="pe-tools"><label class="chk"><input type="checkbox" id="peAll"> Select all shown</label><span class="muted" id="peSelN"></span><span style="margin-left:auto"></span><input type="text" id="peMoveTo" list="pTypes" placeholder="Category" aria-label="Category for selected products" maxlength="60"><button class="btn" id="peMove">Move selected</button></div>
 <div id="peList"></div>
 <div class="pe-bar"><span id="peN">No changes yet</span><button class="btn" id="peDiscard" disabled>Discard</button><button class="btn p" id="peSave" disabled>Save changes</button></div>
+</div>
+<div id="rcount" hidden>
+<p class="muted rc-tip">Type what's on the shelf next to each product. Leave it blank if you haven't counted it. Your numbers stay on this phone until you tap Save counts, so you can save as you go.</p>
+<div id="rcList"></div>
+<div class="pe-bar"><span id="rcN">Nothing counted yet</span><button class="btn" id="rcClear" disabled>Clear</button><button class="btn p" id="rcSave" disabled>Save counts</button></div>
 </div>
 <datalist id="pTypes"></datalist>
 <p class="muted" id="adminHint" hidden>Tap a product to edit it or set its shop count after a physical count. Use Edit all products to change many at once, like adding part numbers or moving products to new categories.</p>
@@ -972,7 +984,7 @@ async function load(quiet){
  if(!token){show('login');tpiBootDone();return}
  if(!quiet)status('Loading…');
  try{D=await call('getState',token);P={};for(const p of D.products)P[p.id]=p;
-  $('#nav').hidden=false;$('#who').textContent='Signed in as '+D.me.name;$('#accName').textContent=D.me.name;$('#adminHint').hidden=$('#pAdd').hidden=$('#peToggle').hidden=D.me.role!=='admin';
+  $('#nav').hidden=false;$('#who').textContent='Signed in as '+D.me.name;$('#accName').textContent=D.me.name;$('#adminHint').hidden=$('#pAdd').hidden=$('#peToggle').hidden=$('#rcToggle').hidden=D.me.role!=='admin';
   status('');route();chatTick();pushSync();thumbSync();maybeInstallGuide(load.fresh);load.fresh=false}catch(e){fail(e)}
  tpiBootDone()
 }
@@ -1325,7 +1337,7 @@ function renderStock(){
  const sel={value:S.stype||''};
  drawDash();loadPR();
  const onT={};for(const t in D.truck)for(const p in D.truck[t])onT[p]=(onT[p]||0)+Math.max(0,D.truck[t][p]);
- const all=D.products.map(p=>{const s=D.shop[p.id]||0;return {p,s,t:onT[p.id]||0,re:s<=p.min}});
+ const all=D.products.map(p=>{const s=D.shop[p.id]||0;return {p,s,t:onT[p.id]||0,re:p.min>0&&s<=p.min}});
  const val=all.reduce((a,r)=>a+Math.max(0,r.s+r.t)*r.p.cost,0),nre=all.filter(r=>r.re).length;
  const shopV=all.reduce((a,r)=>a+Math.max(0,r.s)*r.p.cost,0);
  $('#sfigs').innerHTML=`<button class="tile${nre?' w':''}" data-sre="1"><b>${nre}</b><span>Need reorder${S.sre?' · showing only these':''}</span></button><div class="tile"><b>${all.length}</b><span>Products</span></div><div class="tile"><b>${money(shopV)}</b><span>In the shop (at cost)</span></div><div class="tile"><b>${money(val-shopV)}</b><span>On trucks (at cost)</span></div>`;
@@ -1333,10 +1345,12 @@ function renderStock(){
  const noType=edit&&src.some(p=>!typeOf(p));
  $('#stypes').innerHTML=['',...types].map(t=>`<button class="chip" data-st="${esc(t)}" aria-pressed="${(S.stype||'')===t}">${esc(t||'All')} <small class="muted">${cnt(t)}</small></button>`).join('')
   +(noType?`<button class="chip" data-st="__none" aria-pressed="${S.stype==='__none'}">No category <small class="muted">${src.filter(p=>!typeOf(p)).length}</small></button>`:'')
-  +(edit?'':`<button class="chip" data-st="__re" aria-pressed="${!!S.sre}" style="margin-left:auto">Needs reorder <small class="muted">${nre}</small></button>`);
+  +(edit||(S.rc.on&&isAdm())?'':`<button class="chip" data-st="__re" aria-pressed="${!!S.sre}" style="margin-left:auto">Needs reorder <small class="muted">${nre}</small></button>`);
  const q=$('#sq').value.trim().toLowerCase(),ty=sel.value,adm=isAdm();
  $('#peToggle').textContent=edit?'Done editing':'Edit all products';
- $('#slist').hidden=edit;$('#pedit').hidden=!edit;
+ const rc=S.rc.on&&!edit&&isAdm();$('#rcToggle').textContent=rc?'Done counting':'Recount';$('#peToggle').hidden=rc||!isAdm();$('#pAdd').hidden=rc||!isAdm();$('#adminHint').hidden=rc||!isAdm();
+ $('#slist').hidden=edit||rc;$('#pedit').hidden=!edit;$('#rcount').hidden=!rc;
+ if(rc){rcDraw(all,ty,q);return}
  if(edit){
   const list=src.filter(p=>{const c=pCur(p);return (!ty||(ty==='__none'?!c.type:c.type===ty))&&(!q||(c.name+' '+c.part+' '+p.name+' '+p.part).toLowerCase().includes(q))})
    .sort((a,b)=>(b.active!==false)-(a.active!==false)||a.name.localeCompare(b.name));
@@ -1392,6 +1406,34 @@ $('#peToggle').addEventListener('click',()=>{if(S.pe.on&&peDirty()){toast('Save 
 addEventListener('beforeunload',e=>{if(S.pe.on&&peDirty()){e.preventDefault();e.returnValue=''}});
 $('#sq').addEventListener('input',renderStock);
 $('#stypes').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const v=b.dataset.st;if(v==='__re')S.sre=!S.sre;else S.stype=v;renderStock()});
+// Recount: type a shop count next to each product. Draft numbers live in localStorage ('recount') until saved;
+// 'rcDone' remembers which products were counted and when, so the "Not counted yet" chip works across visits.
+S.rc={on:false,todo:false};
+let RC={},RCD={};try{RC=JSON.parse(localStorage.getItem('recount')||'{}')||{};RCD=JSON.parse(localStorage.getItem('rcDone')||'{}')||{}}catch(e){}
+const rcKeep=()=>{try{localStorage.setItem('recount',JSON.stringify(RC));localStorage.setItem('rcDone',JSON.stringify(RCD))}catch(e){}};
+function rcDraw(all,ty,q){
+ const list=all.filter(r=>(!ty||r.p.type===ty)&&(!q||(r.p.name+' '+r.p.part).toLowerCase().includes(q))&&(!S.rc.todo||!RCD[r.p.id]||RC[r.p.id]!=null))
+  .sort((a,b)=>a.p.name.localeCompare(b.p.name));
+ const left=all.filter(r=>(!ty||r.p.type===ty)&&!RCD[r.p.id]).length;
+ $('#stypes').insertAdjacentHTML('beforeend',`<button class="chip" data-rctodo="1" aria-pressed="${S.rc.todo}" style="margin-left:auto">Not counted yet <small class="muted">${left}</small></button>`);
+ $('#rcList').innerHTML=list.length?list.map(r=>{const v=RC[r.p.id],d=RCD[r.p.id];return `<div class="rc-row${v!=null?' ch':''}" data-rcid="${esc(r.p.id)}">${thumbHTML(r.p.id)}
+<div class="rc-n">${esc(r.p.name)}<small>${r.p.part?'#'+esc(r.p.part)+' · ':''}now ${fmt(r.s)}${d?` · <span class="rc-ok">✓ counted ${esc(d)}</span>`:''}</small></div>
+<input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" aria-label="Count for ${esc(r.p.name)}" placeholder="—" value="${v!=null?esc(v):''}"></div>`}).join(''):`<div class="empty">${S.rc.todo?'Everything here is counted.':'No products match.'}</div>`;
+ rcBar()}
+function rcBar(){const n=Object.keys(RC).length;$('#rcN').textContent=n?`${n} counted, not saved`:'Nothing counted yet';$('#rcSave').disabled=$('#rcClear').disabled=!n}
+$('#rcList').addEventListener('input',e=>{const r=e.target.closest('[data-rcid]');if(!r)return;const id=r.dataset.rcid,v=e.target.value.trim();
+ if(v===''||!(+v>=0))delete RC[id];else RC[id]=v;r.classList.toggle('ch',RC[id]!=null);rcKeep();rcBar()});
+$('#rcList').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches('input'))return;e.preventDefault();
+ const all=[...document.querySelectorAll('#rcList input')],i=all.indexOf(e.target);if(all[i+1]){all[i+1].focus();all[i+1].select()}else e.target.blur()});
+$('#stypes').addEventListener('click',e=>{if(e.target.closest('[data-rctodo]')){S.rc.todo=!S.rc.todo;renderStock()}});
+$('#rcToggle').addEventListener('click',()=>{if(S.pe.on){toast('Finish editing products first');return}S.rc.on=!S.rc.on;S.sre=false;renderStock();if(S.rc.on)$('#stypes').scrollIntoView({behavior:'smooth'})});
+$('#rcClear').addEventListener('click',()=>{if(!confirm('Clear the counts you typed but haven\'t saved?'))return;RC={};rcKeep();renderStock()});
+$('#rcSave').addEventListener('click',async()=>{const ids=Object.keys(RC).filter(id=>pById(id));if(!ids.length)return;
+ const items=ids.map(id=>({id,name:pById(id).name,count:+RC[id]}));
+ const b=$('#rcSave');b.disabled=true;b.textContent='Saving…';
+ try{const r=await call('saveProducts',token,items);const d=new Date(),day=(d.getMonth()+1)+'/'+d.getDate();
+  ids.forEach(id=>{delete RC[id];RCD[id]=day});rcKeep();toast(`Saved ${ids.length} count${ids.length===1?'':'s'}${r.counts?` (${r.counts} changed)`:''}`);await load(true)}
+ catch(err){fail(err)}finally{b.textContent='Save counts';rcBar()}});
 // Product photos: a small thumbnail per product is kept on the phone (localStorage) and refreshed when its version changes.
 let TH={};try{TH=JSON.parse(localStorage.getItem('pthumbs')||'{}')||{}}catch(e){TH={}}
 const thumbHTML=id=>{const t=TH[id]&&D.photos&&D.photos[id]?TH[id].t:'';return t?`<img class="pthumb" src="${t}" alt="" loading="lazy">`:''};
@@ -1555,7 +1597,7 @@ async function renderDash(){
 function drawDash(){
  const onT={};for(const t in D.truck)for(const p in D.truck[t])if(onTruck(p))onT[p]=(onT[p]||0)+Math.max(0,D.truck[t][p]);
  const all=D.products.map(p=>({p,s:D.shop[p.id]||0}));
- const re=all.filter(r=>r.s<=r.p.min).sort((a,b)=>(a.s-a.p.min)-(b.s-b.p.min));
+ const re=all.filter(r=>r.p.min>0&&r.s<=r.p.min).sort((a,b)=>(a.s-a.p.min)-(b.s-b.p.min));
  const shopVal=all.reduce((a,r)=>a+Math.max(0,r.s)*r.p.cost,0),truckVal=D.products.reduce((a,p)=>a+(onT[p.id]||0)*p.cost,0);
  const lastFor=t=>I&&I.list.find(x=>x.truck===t);
  const open=I?I.list.filter(x=>['Flagged','Reviewed','Repair in Progress'].includes(x.status)):[];
