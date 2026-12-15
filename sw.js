@@ -48,16 +48,6 @@ self.addEventListener('push', e => {
   e.waitUntil(show(Object.assign({}, p.notification || {}, p.data || {})));
 });
 
-// "Show sample alerts" in My account: one of each kind, through the same code as real alerts.
-self.addEventListener('message', e => {
-  if (!e.data || e.data.type !== 'tpi-samples') return;
-  e.waitUntil(Promise.all([
-    show({kind: 'chat', title: '#general · Sample', body: 'This is what a team message alert looks like.', url: './#chat', tag: 'sample-chat'}),
-    show({kind: 'h2bro', title: 'H2Bro answered', body: 'This is what an H2Bro answer alert looks like.', url: './#chat/h2bro', tag: 'sample-h2bro'}),
-    show({kind: 'inspection', title: 'Truck inspection: Sample', body: 'This is what a finished truck inspection alert looks like.', url: './#trucks/inspections', tag: 'sample-insp'})
-  ]));
-});
-
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = new URL(e.notification.data && e.notification.data.url || './', self.registration.scope).href;
