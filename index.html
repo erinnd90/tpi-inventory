@@ -749,6 +749,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="drow"><button type="button" class="btn" id="pwCancel">Cancel</button><button class="btn p">Change password</button></div>
 </form></dialog>
 <p id="instWrap" style="margin:0"><button class="btn" id="instShow" type="button">Put tpiOS on your home screen</button></p>
+<button class="btn" id="alSample" type="button" hidden>Show sample alerts</button>
 <button class="btn" id="signout">Sign out</button></div>
 <p class="muted" id="ver" style="margin-top:24px"></p>
 </section>
@@ -1523,7 +1524,8 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instWrap').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 43 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#alSample').hidden=!(pushOK()&&Notification.permission==='granted');
+$('#ver').textContent='Page version 45 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -1805,6 +1807,12 @@ for(const b of document.querySelectorAll('#instdlg [data-os]'))b.addEventListene
 $('#instNow').addEventListener('click',async()=>{if(!instEvt)return;const e=instEvt;instEvt=null;$('#instNow').hidden=true;try{await e.prompt();const c=await e.userChoice;if(c&&c.outcome==='accepted'){ls.set('instDone','1');$('#instdlg').close('installed')}}catch(err){}});
 $('#instDone').addEventListener('click',()=>ls.set('instDone','1'));
 $('#instShow').addEventListener('click',installGuide);
+// one sample of each alert kind (message, H2Bro, truck inspection) so you can see their pictures
+$('#alSample').addEventListener('click',async()=>{const b=$('#alSample');b.disabled=true;
+ try{const r=swReg||await navigator.serviceWorker.ready;await r.update().catch(()=>{});   // make sure the newest alert code is running
+  const w=r.installing||r.waiting||r.active;if(!w)throw new Error('Alerts are not set up on this device yet.');
+  if(w.state!=='activated')await new Promise(ok=>{const t=setTimeout(ok,5000);w.addEventListener('statechange',()=>{if(w.state==='activated'){clearTimeout(t);ok()}})});
+  w.postMessage({type:'tpi-samples'});toast('Sent 3 sample alerts to this device')}catch(err){fail(err)}b.disabled=false});
 for(const v of document.querySelectorAll('#instdlg video'))v.addEventListener('click',()=>v.paused?v.play().catch(()=>{}):v.pause());
 // one step card under the phone, matched to the video; it slides out and the next slides in as the video moves on
 for(const box of document.querySelectorAll('#instdlg .scard')){const v=document.getElementById(box.dataset.for),inn=box.firstElementChild;
