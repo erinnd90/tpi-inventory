@@ -447,6 +447,19 @@ dialog#instdlg{width:min(460px,94vw);max-height:92dvh}
 .dc-r b{font-size:13px;color:var(--mute)}
 .dc-r.me{border-color:var(--g);background:light-dark(rgba(1,94,184,.12),rgba(125,188,255,.16))}.dc-r.me b{color:var(--gd)}
 .dc-pend{font-size:12px;color:var(--mute);margin-top:2px}
+.dc-m.must{background:light-dark(rgba(231,111,41,.07),rgba(231,111,41,.11));box-shadow:inset 3px 0 0 var(--o)}
+.mr-tag{display:inline-flex;align-items:center;gap:4px;background:var(--o);color:#fff;font:700 11px Raleway,sans-serif;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:3px 8px;margin:2px 0 4px}
+.mr-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.mr-foot .btn{min-height:36px;padding:6px 16px}
+.mr-done{color:var(--okc);font-weight:700;font-size:13px}
+.mr-count{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 12px;font:600 13px Raleway,sans-serif;min-height:32px;cursor:pointer}
+.mr-count.all{border-color:var(--okc);color:var(--okc)}
+.mr-body{background:var(--mist);border-radius:12px;padding:12px 14px;margin:6px 0 10px;max-height:46vh;overflow:auto;word-break:break-word}
+.mr-from{display:flex;align-items:center;gap:10px;margin:6px 0 2px}.mr-from b{display:block}.mr-from small{color:var(--mute)}
+.mr-list{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px}
+.mr-row{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;background:var(--mist)}
+.mr-row span:last-child{margin-left:auto;font-size:12px;color:var(--mute)}
+.mr-h{font:700 13px Raleway,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:10px 0 2px}
 .dc-pend.bad{color:var(--warn);font-weight:600}
 .dc-pend button{border:0;background:none;color:var(--gd);text-decoration:underline;font-weight:600;padding:0 4px;min-height:28px}
 .dc-comp{padding:0 14px 14px;position:relative}
@@ -952,7 +965,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="dc-ro" id="dcRO" hidden></div>
 <div class="dc-pop" id="dcPop" hidden></div>
 <div class="dc-quick" id="dcQuick" hidden></div>
-<div class="dc-sendmenu" id="dcSendMenu" hidden role="menu"><button type="button" role="menuitem" data-sm="sched">🕒 Schedule message</button><button type="button" role="menuitem" data-sm="send">➤ Send now</button></div>
+<div class="dc-sendmenu" id="dcSendMenu" hidden role="menu"><button type="button" role="menuitem" data-sm="must" id="dcSmMust" hidden>📌 Send as must read</button><button type="button" role="menuitem" data-sm="sched">🕒 Schedule message</button><button type="button" role="menuitem" data-sm="send">➤ Send now</button></div>
 <div class="dc-emo dc-gif" id="dcGif" hidden role="dialog" aria-label="GIFs"><div class="em-top"><input type="search" id="gfQ" placeholder="Search GIFs" autocomplete="off" enterkeyhint="search" aria-label="Search GIFs"></div><div class="gf-grid" id="gfGrid"><div class="gf-cols" id="gfCols"><div></div><div></div></div><div class="em-none" id="gfMsg"></div></div><div class="em-foot gf-foot" id="gfFoot"></div></div>
 <div class="dc-emo" id="dcEmo" hidden role="dialog" aria-label="Emoji"><div class="em-top"><input type="search" id="emQ" placeholder="Search emoji" autocomplete="off" aria-label="Search emoji"></div><div class="em-tabs" id="emTabs"></div><div class="em-grid" id="emGrid"></div><div class="em-foot" id="emFoot"></div></div>
 </div>
@@ -1065,6 +1078,19 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="drow"><button class="btn" value="cancel">Close</button></div>
 </form></dialog>
 
+<dialog id="mustDlg"><form method="dialog">
+<span class="mr-tag">📌 Must read</span>
+<div class="mr-from" id="mustFrom"></div>
+<div class="mr-body dc-txt" id="mustBody"></div>
+<p class="muted" id="mustNote" style="margin:0 0 6px"></p>
+<div class="drow"><button type="button" class="btn" id="mustOpen">Open in channel</button><button type="button" class="btn p" id="mustOk" autofocus>Got it</button></div>
+</form></dialog>
+<dialog id="mrWho"><form method="dialog">
+<h3>Who has read it</h3>
+<p class="muted" id="mrWhoSub" style="margin:-4px 0 6px"></p>
+<div id="mrWhoList"></div>
+<div class="drow"><button class="btn" value="cancel">Close</button><button type="button" class="btn p" id="mrNudge">🔔 Nudge the rest</button></div>
+</form></dialog>
 <dialog id="schDlg"><form method="dialog">
 <h3>Schedule message</h3>
 <p class="muted" id="schTo" style="margin:-4px 0 12px"></p>
@@ -1666,7 +1692,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instShow').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 49 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 50 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -1966,7 +1992,7 @@ for(const box of document.querySelectorAll('#instdlg .scard')){const v=document.
  v.addEventListener('timeupdate',upd);v.addEventListener('seeked',upd);upd()}
 $('#instdlg').addEventListener('close',()=>{for(const v of document.querySelectorAll('#instdlg video'))v.pause()});
 /* ---------------- team messaging (Discord style) ---------------- */
-const CH={h2wait:{},h2typing:false,reads:{},ver:'',open:'',want:'',data:null,info:null,people:[],msgs:[],more:false,loadedFor:'',pend:[],timer:0,busy:false,again:0,reply:null,edit:null,files:[],src:{},media:{},local:{},sel:null,stick:true,keep:0,last:'',err:''};
+const CH={mr:{},mustMine:[],mustSkip:new Set(),jumpTo:'',h2wait:{},h2typing:false,reads:{},ver:'',open:'',want:'',data:null,info:null,people:[],msgs:[],more:false,loadedFor:'',pend:[],timer:0,busy:false,again:0,reply:null,edit:null,files:[],src:{},media:{},local:{},sel:null,stick:true,keep:0,last:'',err:''};
 const EMO=['👍','❤️','😂','😮','😢','🙏','✅','🔥','👀','🎉','💯','🙌','👏','🤔','😎','💪','⚠️','🏊'];
 const emCount=()=>{try{return JSON.parse(ls.get('emoCount')||'{}')}catch(e){return {}}};
 function useEmo(e){const c=emCount();c[e]=(c[e]||0)+1;ls.set('emoCount',JSON.stringify(c))}
@@ -2045,6 +2071,7 @@ function chatApply(r,open){
  if(r.people){CH.people=r.people;avSync(r.people)}
  if(r.same){drawSide();drawHead();return}
  CH.ver=r.ver;CH.data=r;if(r.sched)CH.sched=r.sched;drawSchBar();
+ if(r.must){CH.mustMine=r.must.mine||[];if(open&&open===CH.open)CH.mr=r.must.open||{}}
  if(open&&open===CH.open){CH.call=r.call||null;drawCallBar();
   CH.info=r.open||{missing:true};CH.reads=r.reads||{};CH.h2typing=!!r.h2typing;
   const first=r.msgs[0];
@@ -2053,7 +2080,7 @@ function chatApply(r,open){
   CH.msgs=older.concat(r.msgs);CH.loadedFor=CH.open;
   CH.pend=CH.pend.filter(p=>!p.id||!CH.msgs.some(m=>m.id===p.id));
  }
- drawSide();if(open===CH.open)drawMain();badge();
+ drawSide();if(open===CH.open)drawMain();badge();mustPop();
 }
 function badge(){const d=CH.data;if(!d)return;let n=0;
  for(const c of d.channels)n+=c.muted?c.ment:c.unread;for(const m of d.dms)n+=m.unread;for(const t of d.threads||[])if(t.in&&!t.closed)n+=t.muted?t.ment:t.unread;
@@ -2145,7 +2172,7 @@ function drawMain(){
  if(h===CH.last&&!CH.keep)return;
  const stick=CH.stick;CH.last=h;box.innerHTML=h;hydrate(box);
  if(CH.keep){box.scrollTop=box.scrollHeight-CH.keep;CH.keep=0}else if(stick)toBottom();
- drawCompose();
+ drawCompose();mustJump();
 }
 function thStartHtml(o){const by=o.by?`Started by <b>${esc(o.by)}</b> in `:'In ';
  const who=o.priv?`<br><span class="dc-pvn">🔒 Private thread. Only ${esc((o.members||[]).join(', '))} can see it.</span>`:'';
@@ -2166,10 +2193,12 @@ function fmtText(t){
 }
 const bigEmoji=t=>/^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|️|‍|\s){1,20}$/u.test(t)&&[...t.replace(/\s/g,'')].filter(c=>/\p{Extended_Pictographic}/u.test(c)).length<=3;
 function msgHtml(m,cont,bare,extra){
+ const mr=m.pending?(m.must?{pend:1}:null):bare?null:(CH.mr||{})[m.id];if(mr)cont=false;
  const key=m.pending?m.tmp:m.id,mine=isMe(m.from),p=CH.people.find(x=>x.name===m.from),bot=m.from===H2_BOT;
  const role=bot?'<span class="dc-role bot">BOT</span>':p&&p.role==='admin'?'<span class="dc-role">Admin</span>':'';
  let srcs='';if(bot&&m.text){const k=m.text.lastIndexOf('\n\n📚 ');if(k>=0){srcs=`<div class="h2-src">From: ${m.text.slice(k+4).split(' · ').map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`;m={...m,text:m.text.slice(0,k)}}}
  const rep=m.reply?`<div class="dc-rep" data-jump="${esc(m.reply.id||'')}">${m.reply.gone?'<span><i>Original message was deleted</i></span>':`${m.reply.from===H2_BOT?botAv():av(m.reply.from)}<b style="color:${avc(m.reply.from)}">${esc(m.reply.from)}</b><span>${m.reply.text?esc(m.reply.text.replace(/\s*📚.*$/s,'')):'<i>Photo or file</i>'}</span>`}</div>`:'';
+ const mrTag=mr?'<span class="mr-tag">📌 Must read</span>':'';
  const text=m.text?`<div class="dc-txt${bigEmoji(m.text)?' big':''}">${fmtText(m.text)}${m.edited?' <small class="dc-ed">(edited)</small>':''}</div>${srcs}`:'';
  const at=m.att||[],att=at.length?`<div class="dc-att n${Math.min(at.length,4)}">${at.map((a,i)=>attHtml(a,i,at.length===1)).join('')}</div>`:'';
  const rk=Object.keys(m.react||{});
@@ -2178,7 +2207,7 @@ function msgHtml(m,cont,bare,extra){
  const tools=m.pending||bare?'':`<div class="dc-tools">${topEmo(coarse()?5:6).map(e=>`<button type="button" data-react="${e}" aria-label="React ${e}">${e}</button>`).join('')}<button type="button" data-act="emoji" class="dc-more-e" title="More reactions" aria-label="More reactions">More</button><i class="dc-tsep" aria-hidden="true"></i><button type="button" data-act="reply" title="Reply" aria-label="Reply">↩</button>${inCh?'<button type="button" data-act="thread" title="Start a thread" aria-label="Start a thread">🧵</button>':''}${mine&&m.text?'<button type="button" data-act="edit" title="Edit" aria-label="Edit">✎</button>':''}${mine||isAdm()?'<button type="button" data-act="del" title="Delete" aria-label="Delete">🗑</button>':''}</div>`;
  const pend=m.pending?`<div class="dc-pend${m.failed?' bad':''}">${m.failed?`Not sent: ${esc(m.failed)} <button type="button" data-act="retry">Retry</button><button type="button" data-act="drop">Remove</button>`:esc(m.progress||'Sending…')}</div>`:'';
  const head=cont?'':`<div class="dc-meta"><b style="color:color-mix(in srgb,${avc(m.from)} 78%,var(--ink))">${esc(m.from)}</b>${role}<time>${esc(stamp(m.ts))}</time></div>`;
- return `<div class="dc-m${cont?' cont':''}${!mine&&mentionsMe(m.text)?' ment':''}${m.pending?' pending':''}${CH.sel===key?' sel':''}" data-id="${esc(key)}">${rep}${cont?`<time class="dc-gut">${esc(tm(m.ts))}</time>`:bot?botAv():av(m.from)}<div class="dc-b">${head}${text}${att}${reacts}${pend}${extra||''}</div>${tools}</div>`;
+ return `<div class="dc-m${cont?' cont':''}${!mine&&mentionsMe(m.text)?' ment':''}${m.pending?' pending':''}${mr?' must':''}${CH.sel===key?' sel':''}" data-id="${esc(key)}">${rep}${cont?`<time class="dc-gut">${esc(tm(m.ts))}</time>`:bot?botAv():av(m.from)}<div class="dc-b">${head}${mrTag}${text}${att}${mr&&!mr.pend?mrFoot(mr,m):''}${reacts}${pend}${extra||''}</div>${tools}</div>`;
 }
 const ar=(a,one)=>one&&a.w&&a.h?` style="aspect-ratio:${a.w}/${a.h};width:min(${Math.round(340*a.w/a.h)}px,100%)"`:'';
 const gifOk=u=>/^https:\/\/([a-z0-9-]+\.)*(klipy\.com|giphy\.com)\//i.test(String(u||''));
@@ -2200,6 +2229,53 @@ function setImg(img,id,pub,w){
  next();
 }
 function mediaURL(id){if(!CH.media[id])CH.media[id]=call('chatMedia',token,id).then(r=>{const bin=atob(r.data),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([u8],{type:r.mime}))}).catch(e=>{delete CH.media[id];throw e});return CH.media[id]}
+
+/* must-read announcements: admins send them, everyone taps "Got it", admins see who hasn't */
+function mrMe(mr){if(mr.me!=null)return mr.me;const n=(mr.need||[]).some(isMe),g=Object.keys(mr.got||{}).some(isMe);return n?(g?'got':'need'):''}
+function mrFoot(mr,m){const me=mrMe(mr);let h='';
+ if(me==='need')h+='<button type="button" class="btn p" data-act="gotit">Got it</button>';
+ else if(me==='got')h+='<span class="mr-done">✓ You got it</span>';
+ if(mr.need){const n=mr.need.length,g=mr.need.filter(x=>Object.keys(mr.got||{}).some(y=>y.toLowerCase()===x.toLowerCase())).length;
+  h+=`<button type="button" class="mr-count${n&&g>=n?' all':''}" data-act="mustwho">${n?(g>=n?'✓ Everyone got it':`✓ ${g} of ${n} got it`):'No one else can see this channel'}</button>`}
+ return h?`<div class="mr-foot">${h}</div>`:''}
+async function mustAck(id){
+ const mr=(CH.mr||{})[id];if(mr){if(mr.me!=null)mr.me='got';else (mr.got=mr.got||{})[D.me.name]=Date.now()}
+ CH.mustMine=CH.mustMine.filter(x=>x.id!==id);CH.last='';if(chatOn())drawMain();
+ if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
+ try{await call('chatMustAck',token,id)}catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);toast(e.message)}
+ chatTick(true)}
+// the pop-up: shows each must-read this person hasn't confirmed, wherever they are in the app
+function mustPop(){const d=$('#mustDlg');if(d.open)return mustFill();
+ if(!token||!D||document.querySelector('dialog[open]')||!$('#callOv').hidden)return;
+ if(!mustNext())return;mustFill();try{d.showModal()}catch(e){}}
+const mustNext=()=>CH.mustMine.find(x=>!CH.mustSkip.has(x.id));
+function mustFill(){const it=mustNext(),d=$('#mustDlg');if(!it){if(d.open)d.close();return}
+ d.dataset.id=it.id;
+ $('#mustFrom').innerHTML=`${av(it.from)}<div><b>${esc(it.from)}</b><small>#${esc(it.chName)} · ${esc(stamp(it.ts))}</small></div>`;
+ $('#mustBody').innerHTML=it.text?fmtText(it.text):'<i class="muted">Photo or file</i>';
+ const left=CH.mustMine.filter(x=>!CH.mustSkip.has(x.id)).length;
+ $('#mustNote').textContent=(it.files?'📎 Has '+(it.files>1?it.files+' attachments':'an attachment')+'. Open it in the channel to see. ':'')+(left>1?`1 of ${left} to read.`:'');
+ $('#mustOpen').textContent='Open in #'+it.chName}
+$('#mustDlg').addEventListener('cancel',e=>e.preventDefault());   // no skipping with Esc / back
+$('#mustOk').addEventListener('click',()=>{const id=$('#mustDlg').dataset.id;if(!id)return;mustAck(id);mustFill()});
+$('#mustOpen').addEventListener('click',()=>{const d=$('#mustDlg'),it=CH.mustMine.find(x=>x.id===d.dataset.id);d.close();if(!it)return;
+ CH.mustSkip.add(it.id);CH.jumpTo=it.id;const h='#chat/'+encodeURIComponent(it.ch);if(location.hash!==h)location.hash=h;else{CH.last='';drawMain()}});
+function mustJump(){if(!CH.jumpTo)return;const t=document.querySelector(`.dc-m[data-id="${CSS.escape(CH.jumpTo)}"]`);if(!t)return;CH.jumpTo='';CH.stick=false;
+ setTimeout(()=>{t.scrollIntoView({block:'center',behavior:'smooth'});t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')},60)}
+let mrWhoId='';
+function openMustWho(id){mrWhoId=id;drawMustWho();$('#mrWho').showModal()}
+function drawMustWho(){const mr=(CH.mr||{})[mrWhoId];if(!mr||!mr.need)return;const got=mr.got||{};
+ const gk=n=>Object.keys(got).find(y=>y.toLowerCase()===n.toLowerCase());
+ const yes=mr.need.filter(gk).sort((a,b)=>got[gk(a)]-got[gk(b)]),no=mr.need.filter(n=>!gk(n));
+ $('#mrWhoSub').textContent=mr.need.length?`${yes.length} of ${mr.need.length} tapped Got it.`+(mr.nudged?' Last reminder '+stamp(mr.nudged)+'.':''):'No one else can see this channel.';
+ const row=(n,r)=>`<div class="mr-row">${av(n)}<b>${esc(n)}</b><span>${r}</span></div>`;
+ $('#mrWhoList').innerHTML=(no.length?`<div class="mr-h">Not yet (${no.length})</div><div class="mr-list">${no.map(n=>row(n,'')).join('')}</div>`:'')
+  +(yes.length?`<div class="mr-h">Got it (${yes.length})</div><div class="mr-list">${yes.map(n=>row(n,'✓ '+esc(stamp(got[gk(n)])))).join('')}</div>`:'');
+ const b=$('#mrNudge');b.hidden=!no.length;b.disabled=false;b.textContent=no.length===1?'🔔 Nudge '+no[0]:'🔔 Nudge the '+no.length+' who haven\'t'}
+$('#mrNudge').addEventListener('click',async()=>{const b=$('#mrNudge');b.disabled=true;b.textContent='Sending…';
+ try{const r=await call('chatMustNudge',token,mrWhoId);const mr=(CH.mr||{})[mrWhoId];if(mr)mr.nudged=Date.now();
+  toast(r.sent?`Reminder sent to ${r.sent===1?r.left[0]:r.sent+' people'}`:'Everyone has already read it');$('#mrWho').close();chatTick(true)}
+ catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);toast(e.message);drawMustWho()}});
 
 /* composer */
 function drawCompose(){
@@ -2273,7 +2349,7 @@ async function uploadOne(f,prog){
  if(f.local)CH.local[done.id]=f.local;
  return {f:done.id,kind:f.kind,name:f.name,mime:f.mime,size:blob.size,w:f.w||0,h:f.h||0,thumb};
 }
-function chatSendNow(at){$('#dcQuick').hidden=true;at=typeof at==='number'?at:0;
+function chatSendNow(at,must){$('#dcQuick').hidden=true;at=typeof at==='number'?at:0;must=!!must&&!at;
  const ta=$('#dcText'),text=ta.value.replace(/\s+$/,'');
  if(CH.edit){const id=CH.edit,m=CH.msgs.find(x=>x.id===id);CH.edit=null;ta.value='';fitTa();drawCompose();
   if(m&&text&&text!==m.text){m.text=text;m.edited=Date.now();CH.last='';drawMain();call('chatEdit',token,id,text).then(()=>chatTick(true)).catch(e=>{toast(e.message);chatTick(true)})}return}
@@ -2281,7 +2357,7 @@ function chatSendNow(at){$('#dcQuick').hidden=true;at=typeof at==='number'?at:0;
  const o=chInfo();if(!o||!o.canPost)return;
  const p={tmp:'t'+Date.now()+Math.random().toString(36).slice(2,7),pending:true,ch:CH.open,from:D.me.name,ts:Date.now(),text:text.trim()?text:'',react:{},
   reply:CH.reply?{id:CH.reply.id,from:CH.reply.from,text:CH.reply.text}:null,replyTo:CH.reply?CH.reply.id:'',files:CH.files,
-  att:CH.files.map(f=>({prev:f.prev,kind:f.kind,name:f.name,w:f.w,h:f.h})),at};
+  att:CH.files.map(f=>({prev:f.prev,kind:f.kind,name:f.name,w:f.w,h:f.h})),at,must};
  CH.files=[];CH.reply=null;ta.value='';ls.set('draft:'+CH.open,null);fitTa();$('#dcPop').hidden=true;
  CH.pend.push(p);CH.stick=true;drawMain();drawCompose();
  sendPending(p);
@@ -2296,8 +2372,9 @@ async function sendPending(p){
    att.push(f.done)}
   p.progress=p.at?'Scheduling…':'Sending…';drawPend(p);
   if(p.at){const r=await call('chatSchedule',token,p.ch,p.text,att,p.replyTo||'',p.at);CH.sched=r.sched||CH.sched;CH.pend=CH.pend.filter(x=>x!==p);CH.last='';drawMain();drawSchBar();toast('Scheduled for '+whenTxt(r.at));return}
-  const r=await call('chatSend',token,p.ch,p.text,att,p.replyTo||'');
+  const r=await call(p.must?'chatSendMust':'chatSend',token,p.ch,p.text,att,p.replyTo||'');
   p.id=r.id;
+  if(p.must)toast(r.need?`Sent. ${r.need} ${r.need===1?'person':'people'} will be asked to tap Got it.`:'Sent. No one else can see this channel yet.');
   if(asksBot(p))h2InChat(p.ch,r.id);
   await chatTick(true);
  }catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);p.failed=e.message.replace(/\.$/,'');CH.last='';drawMain()}
@@ -2358,6 +2435,8 @@ $('#dcMsgs').addEventListener('click',e=>{
  if(b&&b.dataset.react){const em=b.dataset.react;if(!((m.react||{})[em]||[]).some(isMe))emoBurst(b,em);return react(id,em)}
  const act=b&&b.dataset.act;
  if(act==='joincall'){callGo('join');return}
+ if(act==='gotit'){b.disabled=true;return mustAck(id)}
+ if(act==='mustwho'){if(isAdm())openMustWho(id);return}
  if(act==='emoji'){openEmo(id);return}
  if(act==='reply')return startReply(m);
  if(act==='thread'){CH.sel=null;const t=thAll().find(x=>x.start===m.id&&x.ch===CH.open&&!x.priv);if(t){location.hash='#chat/'+encodeURIComponent(t.id);return}return openThDlg({ch:CH.open,start:m})}
@@ -2464,12 +2543,13 @@ $('#schGo').addEventListener('click',()=>{if(!(schPick>Date.now()+45e3))return;$
 // press and hold Send (or right-click it) for "Schedule message"
 let smT=0,smHeld=false;
 function openSendMenu(){if($('#dcSend').disabled||CH.edit)return;const o=chInfo();if(!o||!o.canPost)return;closeEmo();closeGif();$('#dcQuick').hidden=true;
+ $('#dcSmMust').hidden=!(isAdm()&&!o.dm&&!o.thread);
  $('#dcSendMenu').hidden=false;if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}}
 const sb=$('#dcSend');
 sb.addEventListener('pointerdown',e=>{if(e.button&&e.button!==0)return;smHeld=false;clearTimeout(smT);smT=setTimeout(()=>{smHeld=true;openSendMenu()},450)});
 for(const ev of ['pointerup','pointerleave','pointercancel'])sb.addEventListener(ev,()=>clearTimeout(smT));
 sb.addEventListener('contextmenu',e=>{e.preventDefault();clearTimeout(smT);smHeld=true;openSendMenu()});
-$('#dcSendMenu').addEventListener('click',e=>{const b=e.target.closest('[data-sm]');if(!b)return;$('#dcSendMenu').hidden=true;if(b.dataset.sm==='sched')openSched();else chatSendNow()});
+$('#dcSendMenu').addEventListener('click',e=>{const b=e.target.closest('[data-sm]');if(!b)return;$('#dcSendMenu').hidden=true;if(b.dataset.sm==='sched')openSched();else if(b.dataset.sm==='must')chatSendNow(0,true);else chatSendNow()});
 document.addEventListener('click',e=>{if(!e.target.closest('#dcSendMenu,#dcSend'))$('#dcSendMenu').hidden=true});
 $('#dcSchBar').addEventListener('click',e=>{if(e.target.closest('#schOpen')){drawSchList();$('#schList').showModal()}});
 $('#schItems').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const it=b.closest('[data-sid]');
