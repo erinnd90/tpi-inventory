@@ -277,6 +277,12 @@ nav{gap:2px}
 nav a{border-radius:0;border-top:3px solid transparent;padding:10px 14px 12px;font-weight:500;letter-spacing:.02em;color:#fff}
 nav a:hover{border-top-color:rgba(231,111,41,.5)}
 nav a[aria-current]{background:none;color:#f2843f;border-top-color:var(--o)}
+/* Temporary reload button (makes updating the app easy while it changes a lot) */
+#reloadBtn{flex:none;margin:0 0 6px auto;align-self:center;display:inline-flex;align-items:center;gap:2px;min-height:36px;padding:4px 12px;border:1.5px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(255,255,255,.08);color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
+#reloadBtn:hover{background:rgba(255,255,255,.18)}
+#reloadBtn.spin{opacity:.7;pointer-events:none}
+@media(max-width:480px){#reloadBtn span{display:none}#reloadBtn{font-size:17px;padding:2px 10px;min-height:34px;margin-right:2px}#nav a{padding-left:10px;padding-right:10px}}
+@media(max-width:380px){#nav a{padding-left:6px;padding-right:6px}#reloadBtn{padding:2px 8px}}
 h2{text-transform:uppercase;letter-spacing:.04em}
 .panel h3,dialog h3{letter-spacing:.01em}
 .go{background:var(--g);border-radius:6px;letter-spacing:.06em;text-transform:uppercase;font-size:16px}
@@ -853,6 +859,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <p id="who">Team chat, H2Bro and truck supplies.</p></div></div>
 <nav id="nav" hidden>
 <a href="#chat" id="navChat" data-top="chat">Messages<span class="nbadge" id="chatBadge" hidden></span></a><a href="#log" data-top="fleet">Fleet &amp; Supply</a><a href="#settings" data-top="settings">Settings</a>
+<button type="button" id="reloadBtn" title="Reload to get the newest version" aria-label="Reload app">↻<span> Reload</span></button>
 </nav>
 </div></header>
 <main>
@@ -2050,7 +2057,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instShow').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 57 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 58 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -2515,6 +2522,12 @@ let swReg=null;
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;try{r.update()}catch(e){}}).catch(()=>{});
  // a tapped alert while the app is open: go to the page it points at
  navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type!=='tpi-open')return;try{const u=new URL(d.url);if(u.hash&&u.hash!==location.hash)location.hash=u.hash;else route()}catch(err){}});}
+// Temporary reload button: fetches fresh copies of the page and its files (skipping the
+// browser cache), checks for a newer service worker, then reloads.
+$('#reloadBtn').addEventListener('click',async()=>{const b=$('#reloadBtn');b.classList.add('spin');b.firstChild.textContent='⟳';
+ try{await Promise.race([Promise.all([location.pathname,'sw.js','emoji.js?v=1','scan.js?v=1','firebase-push.js'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{}))
+  .concat(swReg?[swReg.update().catch(()=>{})]:[])),new Promise(r=>setTimeout(r,4000))])}catch(e){}
+ location.reload()});
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
