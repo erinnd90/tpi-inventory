@@ -166,6 +166,10 @@ label.chk input{width:18px;height:18px;accent-color:#e76f29}
 .sc-frame.hit{border-color:#22c55e;box-shadow:0 0 0 999px rgba(0,0,0,.5),inset 0 0 0 999px rgba(34,197,94,.18)}
 .sc-frame.seen{border-color:#facc15}
 .sc-msg .sc-pick{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sc-prod{padding:0 14px 10px}
+.sc-pc{display:flex;gap:12px;align-items:center;background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;border-left:6px solid #e76f29}
+.sc-pc b{display:block;font-size:17px;line-height:1.25}.sc-pc small{display:block;color:var(--mute);margin-top:2px}
+.sc-prod .sc-pick{display:flex;gap:8px;margin-top:8px}.sc-prod .sc-pick .btn{flex:1;background:#fff;color:#000;border-color:#fff;padding:8px 6px;font-size:15px}
 .sc-msg code{font:600 16px ui-monospace,Menlo,monospace;letter-spacing:.04em}
 .sc-stat{padding:10px 14px;font-size:14px;color:#cfd8e2;min-height:20px}
 .sc-msg{padding:0 14px 6px;overflow:auto}
@@ -923,7 +927,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <h3 style="margin-bottom:10px">All products</h3>
 <div class="tools">
 <input type="search" id="sq" placeholder="Search products or part #">
-<button class="btn scanb" id="sScan" hidden>📷 Scan</button><button class="btn" id="lbOpen" hidden>🏷 Labels</button><button class="btn" id="pAdd" hidden>＋ Add product</button><button class="btn" id="peToggle" hidden>Edit all products</button><button class="btn p" id="rcToggle" hidden>Recount</button>
+<button class="btn scanb" id="sScan" hidden>📷 Scan</button><button class="btn p" id="bxBtn" hidden>🔗 Link barcodes</button><button class="btn" id="lblBtn" hidden>🏷 Labels</button><button class="btn" id="pAdd" hidden>＋ Add product</button><button class="btn" id="peToggle" hidden>Edit all products</button><button class="btn p" id="rcToggle" hidden>Recount</button>
 </div>
 <div class="seg" id="stypes"></div>
 <div id="slist"></div>
@@ -1201,6 +1205,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 
 <dialog id="scDlg" aria-labelledby="scT"><div class="sc">
 <div class="sc-top"><b id="scT">Scan a barcode</b><button type="button" class="btn" id="scDone">Done</button></div>
+<div class="sc-prod" id="scProd" hidden></div>
 <div class="sc-view"><video id="scVid" playsinline muted autoplay></video><div class="sc-frame"></div></div>
 <div class="sc-stat" id="scStat"></div><div class="sc-msg" id="scMsg"></div>
 <form class="sc-type" id="scForm"><input type="text" id="scCode" placeholder="Or type the code or SKU" autocomplete="off" autocapitalize="characters" aria-label="Code or SKU"><button class="btn">Go</button></form>
@@ -1385,7 +1390,7 @@ async function load(quiet){
  if(!token){show('login');tpiBootDone();return}
  if(!quiet)status('Loading…');
  try{D=await call('getState',token);P={};for(const p of D.products)P[p.id]=p;
-  $('#nav').hidden=false;$('#who').textContent='Signed in as '+D.me.name;$('#accName').textContent=D.me.name;$('#adminHint').hidden=$('#pAdd').hidden=$('#peToggle').hidden=$('#rcToggle').hidden=$('#sScan').hidden=$('#lbOpen').hidden=D.me.role!=='admin';
+  $('#nav').hidden=false;$('#who').textContent='Signed in as '+D.me.name;$('#accName').textContent=D.me.name;$('#adminHint').hidden=$('#pAdd').hidden=$('#peToggle').hidden=$('#rcToggle').hidden=$('#sScan').hidden=$('#lblBtn').hidden=$('#bxBtn').hidden=D.me.role!=='admin';
   status('');route();chatTick();pushSync();thumbSync();maybeInstallGuide(load.fresh);load.fresh=false}catch(e){fail(e)}
  tpiBootDone()
 }
@@ -1808,7 +1813,7 @@ function renderStock(){
   +(edit||(S.rc.on&&isAdm())?'':`<button class="chip" data-st="__re" aria-pressed="${!!S.sre}" style="margin-left:auto">Needs reorder <small class="muted">${nre}</small></button>`);
  const q=$('#sq').value.trim().toLowerCase(),ty=sel.value,adm=isAdm();
  $('#peToggle').textContent=edit?'Done editing':'Edit all products';
- const rc=S.rc.on&&!edit&&isAdm();$('#rcToggle').textContent=rc?'Done counting':'Recount';$('#peToggle').hidden=rc||!isAdm();$('#pAdd').hidden=rc||!isAdm();$('#lbOpen').hidden=rc||edit||!isAdm();$('#adminHint').hidden=rc||!isAdm();
+ const rc=S.rc.on&&!edit&&isAdm();$('#rcToggle').textContent=rc?'Done counting':'Recount';$('#peToggle').hidden=rc||!isAdm();$('#pAdd').hidden=rc||!isAdm();$('#lblBtn').hidden=$('#bxBtn').hidden=rc||edit||!isAdm();$('#adminHint').hidden=rc||!isAdm();
  $('#slist').hidden=edit||rc;$('#pedit').hidden=!edit;$('#rcount').hidden=!rc;
  if(rc){rcDraw(all,ty,q);return}
  if(edit){
@@ -1926,7 +1931,7 @@ const scFrame=c=>{const f=$('.sc-frame');f.classList.toggle('hit',c==='hit');f.c
 function scanPause(ms){SC.until=Date.now()+ms;setTimeout(()=>scFrame(''),ms)}
 // on(code, format): called once per steady read. want: 'known' = only act on codes of our products (others offer Set up),
 // 'any' = any code (adding a barcode to a product)
-async function scanOpen(on,title,want){SC.on=on;SC.want=want||'known';SC.hold=false;SC.last='';SC.seen=null;$('#scT').textContent=title||'Scan a barcode';$('#scMsg').innerHTML='';$('#scCode').value='';
+async function scanOpen(on,title,want){$('#scProd').hidden=!SC.bx;SC.on=on;SC.want=want||'known';SC.hold=false;SC.last='';SC.seen=null;$('#scT').textContent=title||'Scan a barcode';$('#scMsg').innerHTML='';$('#scCode').value='';
  if(!$('#scDlg').open)$('#scDlg').showModal();$('#scStat').textContent='Starting the camera…';scFrame('');
  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('This browser has no camera access.');
   await loadScan();const det=await TPIScan.detector();
@@ -1938,7 +1943,8 @@ async function scanOpen(on,title,want){SC.on=on;SC.want=want||'known';SC.hold=fa
    SC.t=setTimeout(tick,130)};tick()}
  catch(e){$('#scStat').textContent=(e&&e.name==='NotAllowedError'?'The camera is blocked. Allow camera access for this app in your phone settings.':(e&&e.message)||'The camera did not start.')+' You can type the code below instead.'}}
 function scanSeen(list){if(!list.length){SC.seen=null;scFrame('');return}
- list.sort((a,b)=>(!!byCode(b.rawValue)-!!byCode(a.rawValue))||((FMT_RANK[a.format]??6)-(FMT_RANK[b.format]??6)));
+ const kn=SC.want==='any'?-1:1;// linking a new barcode: codes nobody has win; otherwise known codes win
+ list.sort((a,b)=>kn*(!!byCode(b.rawValue)-!!byCode(a.rawValue))||((FMT_RANK[a.format]??6)-(FMT_RANK[b.format]??6)));
  const c=list[0].rawValue,f=list[0].format,now=Date.now();
  // the same code counts again only after it has left the box for a moment (move the part away and back)
  if(c===SC.last&&now-SC.at<1500){SC.at=now;return}
@@ -1953,7 +1959,37 @@ function scUnknown(code,f){const fn=FMT_NAME[f]?` <small class="muted">${FMT_NAM
  scMsg(`<div class="sc-warn"><b>Barcode not set up yet</b><br><code>${esc(code)}</code>${fn}<br><small class="muted">Check it matches the numbers printed under the barcode you meant to scan.</small><div class="sc-pick"><button type="button" class="btn p" id="scSet">Set it up</button><button type="button" class="btn" id="scNo">Keep scanning</button></div></div>`);
  $('#scSet').addEventListener('click',()=>scanAssign(code,id=>SC.on&&SC.on(code,f,id)));$('#scNo').addEventListener('click',()=>scMsg(''))}
 function scanStop(){clearTimeout(SC.t);if(SC.stream){SC.stream.getTracks().forEach(t=>t.stop());SC.stream=null}$('#scVid').srcObject=null}
-$('#scDlg').addEventListener('close',scanStop);
+$('#scDlg').addEventListener('close',()=>{scanStop();if(SC.bx)bxEnd();SC.bx=false;$('#scProd').hidden=true});
+// Link barcodes (12/16 Erinn: a quick way to tie products to barcodes): products without a barcode come up one at a
+// time; scanning saves the code (in the background) and moves on. "No barcode" queues a printed label instead.
+const BX={list:[],i:0,undo:null,saved:0};
+function bxOpen(){const ty=p=>(p.type||'~').toLowerCase();
+ BX.list=D.products.filter(p=>!(p.codes||[]).length).sort((a,b)=>ty(a).localeCompare(ty(b))||a.name.localeCompare(b.name));
+ BX.i=0;BX.undo=null;BX.saved=0;LB.sel.clear();
+ if(!BX.list.length){toast('Every product already has a barcode');return}
+ SC.bx=true;bxDraw();scanOpen(bxScan,'Link barcodes','any')}
+function bxDraw(){const p=BX.list[BX.i];
+ if(!p){$('#scProd').innerHTML='<div class="sc-pc"><div><b>That\'s every product without a barcode</b><small>Tap Done to finish.</small></div></div>';return}
+ $('#scProd').innerHTML=`<div class="sc-pc">${thumbHTML(p.id)}<div><b>${esc(p.name)}</b><small>${p.part?'#'+esc(p.part)+' · ':''}${esc(p.type||'')} · ${BX.i+1} of ${BX.list.length}</small></div></div>
+<div class="sc-pick"><button type="button" class="btn" data-bx="back"${BX.i?'':' disabled'}>‹ Back</button><button type="button" class="btn" data-bx="skip">Skip</button><button type="button" class="btn" data-bx="label">No barcode</button></div>`}
+function bxNext(){BX.i++;bxDraw()}
+function bxScan(code,f){const p=BX.list[BX.i];if(!p)return;const o=byCode(code);
+ if(o&&o.id===p.id){scMsg(`<div class="sc-ok">✓ That barcode is already on <b>${esc(p.name)}</b>.</div>`);bxNext();return}
+ if(o){scMsg(`<div class="sc-warn"><code>${esc(code)}</code> is already on <b>${esc(o.name)}</b>. Scan a different barcode on this box, or tap Skip.</div>`);return}
+ p.codes=[...(p.codes||[]),code];BX.undo={p,code};BX.saved++;
+ scMsg(`<div class="sc-ok">✓ Saved <code>${esc(code)}</code>${FMT_NAME[f]?` <small class="muted">${FMT_NAME[f]}</small>`:''} on <b>${esc(p.name)}</b> <button type="button" class="btn" data-bx="undo" style="min-height:34px;padding:4px 10px;margin-left:6px">Undo</button></div>`);
+ bxNext();
+ call('setBarcode',token,p.id,code).catch(e=>{p.codes=(p.codes||[]).filter(c=>c!==code);BX.saved--;scMsg(`<div class="sc-warn">Not saved on <b>${esc(p.name)}</b>: ${esc(e.message)}</div>`)})}
+$('#scDlg').addEventListener('click',async e=>{const b=e.target.closest('[data-bx]');if(!b||!SC.bx)return;const a=b.dataset.bx;
+ if(a==='back'&&BX.i>0){BX.i--;SC.last='';scMsg('');bxDraw()}
+ else if(a==='skip'){scMsg('');bxNext()}
+ else if(a==='label'){const p=BX.list[BX.i];if(p){LB.sel.add(p.id);scMsg(`<div class="sc-ok">🏷 ${esc(p.name)} will get a printed label (${LB.sel.size} so far).</div>`);bxNext()}}
+ else if(a==='undo'&&BX.undo){const {p,code}=BX.undo;BX.undo=null;p.codes=(p.codes||[]).filter(c=>c!==code);BX.saved--;BX.i=BX.list.indexOf(p);SC.last='';bxDraw();
+  scMsg(`<div>Removed <code>${esc(code)}</code>. Scan the right barcode for this product.</div>`);
+  try{await call('setBarcode',token,p.id,code,true)}catch(err){scMsg(`<div class="sc-warn">${esc(err.message)}</div>`)}}});
+function bxEnd(){const n=LB.sel.size;toast(`Linked ${BX.saved} barcode${BX.saved===1?'':'s'}`+(n?` · ${n} need a label`:''));
+ if(n){LB.nobar=true;$('#lbQ').value='';lbDraw();$('#lbDlg').showModal()}}
+$('#bxBtn').addEventListener('click',bxOpen);
 $('#scDone').addEventListener('click',()=>$('#scDlg').close());
 $('#scForm').addEventListener('submit',e=>{e.preventDefault();const c=$('#scCode').value.trim();if(!c)return;$('#scCode').value='';scanGot(c,'')});
 const scMsg=h=>{$('#scMsg').innerHTML=h};
@@ -2005,7 +2041,7 @@ function lbDraw(){const q=$('#lbQ').value.trim().toLowerCase();
  $('#lbNoBar').setAttribute('aria-pressed',LB.nobar);
  $('#lbList').innerHTML=list.length?list.map(p=>`<label class="lb-row"><input type="checkbox" data-lb="${esc(p.id)}"${LB.sel.has(p.id)?' checked':''}><span>${esc(p.name)}<small>${esc(p.sku)}${p.part?' · #'+esc(p.part):''}</small></span></label>`).join(''):'<div class="empty">No products match.</div>';
  $('#lbAll').checked=list.length>0&&list.every(p=>LB.sel.has(p.id));$('#lbGo').textContent=LB.sel.size?`Print ${LB.sel.size} label${LB.sel.size===1?'':'s'}`:'Print'}
-$('#lbOpen').addEventListener('click',()=>{LB.sel.clear();$('#lbQ').value='';lbDraw();$('#lbDlg').showModal()});
+$('#lblBtn').addEventListener('click',()=>{LB.sel.clear();$('#lbQ').value='';lbDraw();$('#lbDlg').showModal()});
 $('#lbQ').addEventListener('input',lbDraw);
 $('#lbNoBar').addEventListener('click',()=>{LB.nobar=!LB.nobar;lbDraw()});
 $('#lbList').addEventListener('change',e=>{const id=e.target.dataset.lb;if(!id)return;e.target.checked?LB.sel.add(id):LB.sel.delete(id);lbDraw()});
