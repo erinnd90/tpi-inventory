@@ -449,6 +449,7 @@ dialog#instdlg{width:min(460px,94vw);max-height:92dvh}
 /* keep the "Message #channel" hint on one line (it wrapped and got cut off on phones with bigger text) */
 .dc-box textarea:placeholder-shown{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dc-box textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dcText::placeholder{font-size:var(--phs,inherit);line-height:var(--phl,inherit)}
 .dc-box textarea#dcText{overflow-y:hidden}
 .dc-box textarea#dcText.full{overflow-y:auto}
 .dc-send{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:linear-gradient(180deg,#e76f29,#bf5115);color:#fff;font-size:17px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(231,111,41,.35)}
@@ -2097,10 +2098,11 @@ function drawCompose(){
  updSend();
 }
 const updSend=()=>{const has=!!$('#dcText').value.trim()||!!CH.files.length;$('#dcSend').disabled=!has;if(!has||CH.edit)$('#dcSendMenu').hidden=true};
-// "Message #channel" when it fits on one line, just "#channel" when the box is narrow (big phone text); anything longer ends in "…"
-let phCtx;function fitPh(){const t=$('#dcText'),n=t.dataset.ph;if(!n)return;const full='Message '+n,cs=getComputedStyle(t),w=t.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
- if(!(w>0)){t.placeholder=full;return}phCtx=phCtx||document.createElement('canvas').getContext('2d');phCtx.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
- t.placeholder=phCtx.measureText(full).width<=w?full:n}
+// "Message #channel" always shows in full on one line: on a narrow box (big phone text) the hint's letters shrink to fit
+let phCtx;function fitPh(){const t=$('#dcText'),n=t.dataset.ph;if(!n)return;const full='Message '+n;t.placeholder=full;
+ const cs=getComputedStyle(t),w=t.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2;if(!(w>0))return;
+ phCtx=phCtx||document.createElement('canvas').getContext('2d');const fs=parseFloat(cs.fontSize);phCtx.font=cs.fontStyle+' '+cs.fontWeight+' '+fs+'px '+cs.fontFamily;
+ const need=phCtx.measureText(full).width;const small=need>w;t.style.setProperty('--phs',small?Math.max(fs*0.55,fs*w/need).toFixed(2)+'px':'');t.style.setProperty('--phl',small?cs.lineHeight:'')}
 addEventListener('resize',()=>{if(chatOn())fitPh()});
 try{document.fonts.ready.then(()=>{if(chatOn())fitPh()})}catch(e){}
 function fitTa(){const t=$('#dcText');t.style.height='auto';t.style.height=Math.min(168,t.scrollHeight)+'px';t.classList.toggle('full',t.scrollHeight>170);fitPh()}
