@@ -162,7 +162,11 @@ label.chk input{width:18px;height:18px;accent-color:#e76f29}
 .sc-top .btn{background:#fff;color:#000;border-color:#fff}
 .sc-view{position:relative;aspect-ratio:4/3;background:#111;overflow:hidden}
 .sc-view video{width:100%;height:100%;object-fit:cover;display:block}
-.sc-frame{position:absolute;inset:22% 12%;border:3px solid #e76f29;border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.sc-frame{position:absolute;inset:30% 9%;border:3px solid #e76f29;border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.5);transition:border-color .15s}
+.sc-frame.hit{border-color:#22c55e;box-shadow:0 0 0 999px rgba(0,0,0,.5),inset 0 0 0 999px rgba(34,197,94,.18)}
+.sc-frame.seen{border-color:#facc15}
+.sc-msg .sc-pick{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sc-msg code{font:600 16px ui-monospace,Menlo,monospace;letter-spacing:.04em}
 .sc-stat{padding:10px 14px;font-size:14px;color:#cfd8e2;min-height:20px}
 .sc-msg{padding:0 14px 6px;overflow:auto}
 .sc-msg>div{background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:15px}
@@ -1901,27 +1905,57 @@ $('#rcSave').addEventListener('click',async()=>{const tk=new Set((S.rc.inv||[]).
  catch(err){fail(err)}finally{b.textContent='Save counts';rcBar()}});
 // Camera scanner (12/15 Erinn): factory barcodes and our printed SKU labels. scan.js (+ scan/zxing_reader.wasm for
 // iPhones, which have no BarcodeDetector) loads only when Scan is tapped. A code belongs to one product.
-const SC={stream:null,on:null,last:'',at:0,busy:false,hold:false,t:0};
+const SC={stream:null,on:null,last:'',at:0,busy:false,hold:false,t:0,seen:null,cv:null,want:'known'};
 function loadScan(){return window.TPIScan?Promise.resolve():new Promise((ok,no)=>{const x=document.createElement('script');x.src='scan.js?v=1';x.onload=ok;x.onerror=()=>no(new Error('Could not load the scanner. Check your connection.'));document.head.appendChild(x)})}
 const ckey=c=>{c=String(c||'').trim().toUpperCase().replace(/\s+/g,'');return /^0\d{12}$/.test(c)?c.slice(1):c};
 const byCode=code=>{const k=ckey(code);return k?allProds().find(p=>ckey(p.sku)===k||(p.codes||[]).some(c=>ckey(c)===k)):null};
 const grpOf=id=>{const p=pById(id),g=p&&p.group&&p.group.toLowerCase();return g?D.products.filter(x=>(x.group||'').toLowerCase()===g):[]};
-async function scanOpen(on,title){SC.on=on;SC.hold=false;SC.last='';$('#scT').textContent=title||'Scan a barcode';$('#scMsg').innerHTML='';$('#scCode').value='';
- if(!$('#scDlg').open)$('#scDlg').showModal();$('#scStat').textContent='Starting the camera…';
+// 12/16 Erinn: it read barcodes around her too fast, and boxes carry several barcodes. Rules now:
+// only the orange box is read (the frame is cropped before decoding), the same code must be read twice in a row
+// (hold still ~¼ s), codes the app knows win over unknown ones, UPC/EAN win over serial-number style codes,
+// and after a read the scanner pauses a moment. Unknown codes never pop up a form; they offer "Set it up".
+const FMT_RANK={upc_a:0,ean_13:0,upc_e:1,ean_8:1,qr_code:2,data_matrix:3,code_128:4,code_39:4,code_93:4,itf:5,codabar:5};
+const FMT_NAME={upc_a:'UPC',ean_13:'UPC/EAN',upc_e:'UPC',ean_8:'EAN',qr_code:'QR',data_matrix:'Data Matrix',code_128:'Code 128',code_39:'Code 39',code_93:'Code 93',itf:'ITF',codabar:'Codabar'};
+function scanCrop(v){const vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return null;
+ const box=v.getBoundingClientRect(),fr=$('.sc-frame').getBoundingClientRect();if(!box.width)return null;
+ const k=Math.max(box.width/vw,box.height/vh),ox=(box.width-vw*k)/2,oy=(box.height-vh*k)/2;
+ let x=Math.max(0,(fr.left-box.left-ox)/k),y=Math.max(0,(fr.top-box.top-oy)/k),w=Math.min(vw-x,fr.width/k),h=Math.min(vh-y,fr.height/k);
+ const cv=SC.cv||(SC.cv=document.createElement('canvas')),z=Math.min(1,1000/w);cv.width=Math.round(w*z);cv.height=Math.round(h*z);
+ cv.getContext('2d',{willReadFrequently:true}).drawImage(v,x,y,w,h,0,0,cv.width,cv.height);return cv}
+const scFrame=c=>{const f=$('.sc-frame');f.classList.toggle('hit',c==='hit');f.classList.toggle('seen',c==='seen')};
+function scanPause(ms){SC.until=Date.now()+ms;setTimeout(()=>scFrame(''),ms)}
+// on(code, format): called once per steady read. want: 'known' = only act on codes of our products (others offer Set up),
+// 'any' = any code (adding a barcode to a product)
+async function scanOpen(on,title,want){SC.on=on;SC.want=want||'known';SC.hold=false;SC.last='';SC.seen=null;$('#scT').textContent=title||'Scan a barcode';$('#scMsg').innerHTML='';$('#scCode').value='';
+ if(!$('#scDlg').open)$('#scDlg').showModal();$('#scStat').textContent='Starting the camera…';scFrame('');
  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('This browser has no camera access.');
   await loadScan();const det=await TPIScan.detector();
   if(!SC.stream)SC.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
   if(!$('#scDlg').open){scanStop();return}
-  const v=$('#scVid');v.srcObject=SC.stream;await v.play().catch(()=>{});$('#scStat').textContent='Point the camera at the barcode or label';
+  const v=$('#scVid');v.srcObject=SC.stream;await v.play().catch(()=>{});$('#scStat').textContent='Fill the orange box with one barcode and hold still';
   clearTimeout(SC.t);const tick=async()=>{if(!SC.stream)return;
-   if(!SC.busy&&!SC.hold&&v.readyState>=2){SC.busy=true;try{const r=await det.detect(v),c=r&&r[0]&&r[0].rawValue,now=Date.now();
-    if(c&&!(c===SC.last&&now-SC.at<2500)){SC.last=c;SC.at=now;if(navigator.vibrate)navigator.vibrate(60);SC.on(c)}}catch(e){}SC.busy=false}
-   SC.t=setTimeout(tick,120)};tick()}
+   if(!SC.busy&&!SC.hold&&Date.now()>(SC.until||0)&&v.readyState>=2){SC.busy=true;try{const cv=scanCrop(v),r=cv?await det.detect(cv):[];scanSeen((r||[]).filter(x=>x.rawValue))}catch(e){}SC.busy=false}
+   SC.t=setTimeout(tick,130)};tick()}
  catch(e){$('#scStat').textContent=(e&&e.name==='NotAllowedError'?'The camera is blocked. Allow camera access for this app in your phone settings.':(e&&e.message)||'The camera did not start.')+' You can type the code below instead.'}}
+function scanSeen(list){if(!list.length){SC.seen=null;scFrame('');return}
+ list.sort((a,b)=>(!!byCode(b.rawValue)-!!byCode(a.rawValue))||((FMT_RANK[a.format]??6)-(FMT_RANK[b.format]??6)));
+ const c=list[0].rawValue,f=list[0].format,now=Date.now();
+ // the same code counts again only after it has left the box for a moment (move the part away and back)
+ if(c===SC.last&&now-SC.at<1500){SC.at=now;return}
+ if(SC.seen&&SC.seen.c===c)SC.seen.n++;else SC.seen={c,n:1};
+ if(SC.seen.n<2){scFrame('seen');return}
+ SC.last=c;SC.at=now;SC.seen=null;scFrame('hit');if(navigator.vibrate)navigator.vibrate(60);
+ scanPause(900);scanGot(c,f)}
+function scanGot(c,f){if(SC.want==='known'&&!byCode(c)){scUnknown(c,f);return}SC.on&&SC.on(c,f)}
+// an unknown code: say so without interrupting; an admin can tap Set it up, a tech is told to pick from the list
+function scUnknown(code,f){const fn=FMT_NAME[f]?` <small class="muted">${FMT_NAME[f]}</small>`:'';
+ if(!isAdm()){scMsg(`<div class="sc-warn"><b>That barcode isn't set up.</b> <code>${esc(code)}</code>${fn}<br>If the box has more than one barcode, try the UPC (the one with numbers under it). Otherwise pick the part from the list and let the office know.</div>`);return}
+ scMsg(`<div class="sc-warn"><b>Barcode not set up yet</b><br><code>${esc(code)}</code>${fn}<br><small class="muted">Check it matches the numbers printed under the barcode you meant to scan.</small><div class="sc-pick"><button type="button" class="btn p" id="scSet">Set it up</button><button type="button" class="btn" id="scNo">Keep scanning</button></div></div>`);
+ $('#scSet').addEventListener('click',()=>scanAssign(code,id=>SC.on&&SC.on(code,f,id)));$('#scNo').addEventListener('click',()=>scMsg(''))}
 function scanStop(){clearTimeout(SC.t);if(SC.stream){SC.stream.getTracks().forEach(t=>t.stop());SC.stream=null}$('#scVid').srcObject=null}
 $('#scDlg').addEventListener('close',scanStop);
 $('#scDone').addEventListener('click',()=>$('#scDlg').close());
-$('#scForm').addEventListener('submit',e=>{e.preventDefault();const c=$('#scCode').value.trim();if(!c)return;$('#scCode').value='';SC.on&&SC.on(c)});
+$('#scForm').addEventListener('submit',e=>{e.preventDefault();const c=$('#scCode').value.trim();if(!c)return;$('#scCode').value='';scanGot(c,'')});
 const scMsg=h=>{$('#scMsg').innerHTML=h};
 // a code nobody has yet: an admin says which product it is (saved for good); a tech is told to pick from the list
 function scanAssign(code,done){
@@ -1933,10 +1967,9 @@ function scanAssign(code,done){
   try{const r=await call('setBarcode',token,id,code);p.codes=r.codes;SC.hold=false;done(id)}catch(e){SC.hold=false;scMsg(`<div class="sc-warn">${esc(e.message)}</div>`)}}));
  $('#scSkip').addEventListener('click',()=>{SC.hold=false;scMsg('')})}
 // Log items: a scan adds the product; a scanned brand replaces a hand-picked sibling of the same part
-function logScan(code){const p=byCode(code);
+function logScan(code,f,id){const p=id?pById(id):byCode(code);
  if(p&&p.active===false){scMsg(`<div class="sc-warn"><b>${esc(p.name)}</b> is hidden in Shop stock, so it can't be logged.</div>`);return}
- if(p){logAdd(p.id);return}
- scanAssign(code,logAdd)}
+ if(p)logAdd(p.id)}
 function logAdd(id){const p=pById(id),g=(p.group||'').toLowerCase();let msg='Added';
  const sib=g&&S.cart.find(c=>c.p!==id&&!c.sc&&(pById(c.p).group||'').toLowerCase()===g);
  const have=S.cart.find(c=>c.p===id);
@@ -1945,11 +1978,11 @@ function logAdd(id){const p=pById(id),g=(p.group||'').toLowerCase();let msg='Add
  renderCart();const n=S.cart.find(c=>c.p===id);
  scMsg(`<div class="sc-ok">✓ ${msg} <b>${esc(p.name)}</b> · ${esc(n?n.q:1)} in the list. Scan the next part, or tap Done.</div>`)}
 // Shop stock: scan finds the product (opens it), or in Recount jumps to its count box
-$('#sScan').addEventListener('click',()=>scanOpen(code=>{const p=byCode(code);
+$('#sScan').addEventListener('click',()=>scanOpen((code,f,id)=>{const p=id?pById(id):byCode(code);
  const go=id=>{$('#scDlg').close();if(S.rc.on){S.rc.todo=false;S.rc.only=false;S.stype='';$('#sq').value='';renderStock();
    const r=$(`#rcList [data-rcid="${CSS.escape(id)}"]`);if(r){r.scrollIntoView({block:'center'});const i=r.querySelector('input');setTimeout(()=>{i.focus();i.select()},250)}else toast('That product is hidden')}
   else openProd(id)};
- if(p)go(p.id);else scanAssign(code,go)},S.rc.on?'Scan to count':'Scan to find a product'));
+ if(p)go(p.id)},S.rc.on?'Scan to count':'Scan to find a product'));
 // product dialog: SKU, barcodes, print one label
 function pCodesDraw(p){$('#pCodes').hidden=!p;if(!p)return;$('#pSku').textContent=p.sku||'(given on save)';
  $('#pCodeList').innerHTML=(p.codes||[]).length?p.codes.map(c=>`<span>${esc(c)}<button type="button" data-rmcode="${esc(c)}" aria-label="Remove barcode ${esc(c)}">×</button></span>`).join(''):'<small class="muted">No barcodes yet</small>'}
@@ -1957,11 +1990,13 @@ $('#pCodeList').addEventListener('click',async e=>{const b=e.target.closest('[da
  if(!confirm('Remove barcode '+b.dataset.rmcode+' from this product?'))return;
  try{const r=await call('setBarcode',token,p.id,b.dataset.rmcode,true);p.codes=r.codes;pCodesDraw(p)}catch(err){fail(err)}});
 $('#pCodeScan').addEventListener('click',()=>{const p=adjId&&pById(adjId);if(!p)return;
- scanOpen(async code=>{const o=byCode(code);
-  if(o&&o.id===p.id){scMsg(`<div class="sc-ok">✓ That code is already on this product.</div>`);return}
-  if(o){scMsg(`<div class="sc-warn">That barcode is already on <b>${esc(o.name)}</b>. Remove it there first.</div>`);return}
-  SC.hold=true;scMsg('<div>Saving…</div>');
-  try{const r=await call('setBarcode',token,p.id,code);p.codes=r.codes;pCodesDraw(p);$('#scDlg').close();toast('Barcode added')}catch(err){SC.hold=false;scMsg(`<div class="sc-warn">${esc(err.message)}</div>`)}},'Scan the barcode on the package')});
+ scanOpen((code,f)=>{const o=byCode(code);
+  if(o&&o.id===p.id){scMsg(`<div class="sc-ok">✓ <code>${esc(code)}</code> is already on this product.</div>`);return}
+  if(o){scMsg(`<div class="sc-warn"><code>${esc(code)}</code> is already on <b>${esc(o.name)}</b>. Remove it there first.</div>`);return}
+  SC.hold=true;scMsg(`<div class="sc-warn"><b>Use this barcode?</b><br><code>${esc(code)}</code>${FMT_NAME[f]?` <small class="muted">${FMT_NAME[f]}</small>`:''}<br><small class="muted">Check it matches the numbers under the barcode you meant. Serial-number barcodes change on every box, so use the UPC.</small><div class="sc-pick"><button type="button" class="btn p" id="scUse">Use it</button><button type="button" class="btn" id="scNo">Keep scanning</button></div></div>`);
+  $('#scNo').addEventListener('click',()=>{SC.hold=false;SC.last='';scMsg('');scFrame('')});
+  $('#scUse').addEventListener('click',async()=>{scMsg('<div>Saving…</div>');
+   try{const r=await call('setBarcode',token,p.id,code);p.codes=r.codes;pCodesDraw(p);$('#scDlg').close();toast('Barcode added')}catch(err){SC.hold=false;scMsg(`<div class="sc-warn">${esc(err.message)}</div>`)}})},'Scan the barcode on the package','any')});
 $('#pLabel').addEventListener('click',()=>{const p=adjId&&pById(adjId);if(p&&p.sku)printLabels([p],'one');else toast('Save the product first')});
 // labels: QR with the SKU, name and SKU text; Avery 5160 sheets or one per label
 const LB={sel:new Set(),nobar:true};
