@@ -527,6 +527,31 @@ dialog#instdlg{width:min(460px,94vw);max-height:92dvh}
 .dc-a.file{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);text-decoration:none;max-width:380px;cursor:pointer;background:var(--mist)}
 .dc-a.file span{font-size:28px}.dc-a.file b{display:block;overflow-wrap:anywhere;color:var(--gd)}.dc-a.file small{color:var(--mute)}
 .dc-reacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+/* reactions on one photo of a multi-photo message */
+.dc-aw{position:relative;min-width:0;border-radius:8px}
+.dc-aw>.dc-a{width:100%}
+.dc-aw.on{outline:3px solid var(--g);outline-offset:2px}
+.dc-aw .gf-tag{bottom:auto;top:6px}
+.dc-pr{position:absolute;left:6px;right:6px;bottom:6px;display:flex;flex-wrap:wrap-reverse;gap:4px;pointer-events:none}
+.dc-pr .dc-r{pointer-events:auto;min-height:28px;padding:0 8px;font-size:14px;border-radius:999px;background:light-dark(rgba(255,255,255,.94),rgba(8,30,52,.92));box-shadow:0 1px 5px rgba(0,0,0,.35)}
+.dc-pr .dc-r.me{background:light-dark(#dcebfa,#14406b)}
+.dc-padd{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.62);color:#fff;font-size:18px;display:none;place-items:center;box-shadow:0 1px 5px rgba(0,0,0,.35);transition:transform .15s}
+.dc-padd:hover{transform:scale(1.12)}
+@media(hover:hover) and (pointer:fine){.dc-aw:hover .dc-padd,.dc-padd:focus-visible,.dc-aw.on .dc-padd{display:grid}}
+.dc-ptag{display:none}
+.dc-m.ph .dc-ptag{display:inline-flex;align-items:center;gap:5px;width:auto;padding:0 10px;border-radius:999px;font:700 13px Raleway,sans-serif;color:var(--gd);background:var(--mist);white-space:nowrap}
+.dc-m.ph .dc-ptag:hover{background:var(--line)}
+.dc-ptw{display:none;font-style:normal;font-weight:600;color:var(--mute)}
+@media(pointer:coarse){.dc-m.ph .dc-ptag{flex-basis:100%;justify-content:center;height:36px;margin:0 0 4px}.dc-ptw{display:inline}}
+#lbx .lb-rx{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:12px 12px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.65));z-index:2}
+#lbx .lb-rx[hidden]{display:none}
+#lbx .lb-rx small{flex-basis:100%;text-align:center;color:rgba(255,255,255,.75);font-size:12px}
+#lbx .lb-rx button{border:0;border-radius:999px;background:rgba(255,255,255,.15);color:#fff;min-height:44px;min-width:44px;font-size:22px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;transition:transform .15s}
+#lbx .lb-rx button:active{transform:scale(.88)}
+#lbx .lb-rx button.me{background:rgba(125,188,255,.32);box-shadow:inset 0 0 0 2px #7dbcff}
+#lbx .lb-rx button b{font-size:14px}
+#lbx .lb-rx i{width:1px;height:28px;background:rgba(255,255,255,.3);margin:0 4px}
+#lbx.rx .lb-in{bottom:100px}
 .dc-r{border:1.5px solid transparent;background:var(--mist);border-radius:8px;padding:1px 8px;font-size:15px;min-height:30px;display:inline-flex;align-items:center;gap:5px}
 .dc-r b{font-size:13px;color:var(--mute)}
 .dc-r.me{border-color:var(--g);background:light-dark(rgba(1,94,184,.12),rgba(125,188,255,.16))}.dc-r.me b{color:var(--gd)}
@@ -1257,7 +1282,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 </div>
 <div class="drow"><button class="btn" value="later" id="instLater">Not now</button><button class="btn p" value="done" id="instDone">I've added it</button></div>
 </form></dialog>
-<dialog id="lbx"><div class="lb-top"><span id="lbName"></span><a id="lbOpen" href="#" target="_blank" rel="noopener">Open in Drive</a><button type="button" id="lbClose" aria-label="Close">✕</button></div><div class="lb-in" id="lbIn"></div></dialog>
+<dialog id="lbx"><div class="lb-top"><span id="lbName"></span><a id="lbOpen" href="#" target="_blank" rel="noopener">Open in Drive</a><button type="button" id="lbClose" aria-label="Close">✕</button></div><div class="lb-in" id="lbIn"></div><div class="lb-rx" id="lbRx" hidden></div></dialog>
 
 <dialog id="chdlg"><form method="dialog">
 <h3 id="chTtl">New channel</h3>
@@ -2143,7 +2168,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instShow').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 59 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 63 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -2893,6 +2918,15 @@ function fmtText(t){
  return h.replace(/\n/g,'<br>');
 }
 const bigEmoji=t=>/^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|️|‍|\s){1,20}$/u.test(t)&&[...t.replace(/\s/g,'')].filter(c=>/\p{Extended_Pictographic}/u.test(c)).length<=3;
+/* reactions on one photo of a multi-photo message. They live in the same Reactions JSON on the server;
+   the key is a private-use character (U+E000 + photo position) followed by the emoji, so no server change is needed. */
+const PRX=0xE000,prKey=(i,e)=>String.fromCharCode(PRX+i)+e,prIdx=k=>{const c=String(k).charCodeAt(0);return c>=PRX&&c<PRX+0x800?c-PRX:-1},prEmo=k=>prIdx(k)>=0?String(k).slice(1):k;
+const prMedia=a=>!!a&&!a.prev&&(a.kind==='image'&&!!a.f||a.kind==='video'&&!!a.f||a.kind==='gif'&&gifOk(a.url));
+const prMulti=m=>!!m&&!m.pending&&(m.att||[]).filter(prMedia).length>1;
+const prWord=a=>a&&a.kind==='video'?'video':a&&a.kind==='gif'?'GIF':'photo';
+function prLbl(m,i){const a=(m.att||[])[i],w=prWord(a);let n=0;for(let j=0;j<=i;j++)if(prWord(m.att[j])===w&&prMedia(m.att[j]))n++;return w[0].toUpperCase()+w.slice(1)+' '+n}
+function prChips(m,i){const ks=Object.keys(m.react||{}).filter(k=>prIdx(k)===i);if(!ks.length)return '';
+ return `<div class="dc-pr">${ks.map(k=>{const ns=m.react[k];return `<button type="button" class="dc-r${ns.some(isMe)?' me':''}" data-react="${esc(k)}" title="${esc(ns.join(', '))}" aria-label="${esc(prEmo(k)+' from '+ns.join(', '))}">${esc(prEmo(k))}<b>${ns.length}</b></button>`}).join('')}</div>`}
 function msgHtml(m,cont,bare,extra){
  const mr=m.pending?(m.must?{pend:1}:null):bare?null:(CH.mr||{})[m.id];if(mr)cont=false;
  const key=m.pending?m.tmp:m.id,mine=isMe(m.from),p=CH.people.find(x=>x.name===m.from),bot=m.from===H2_BOT;
@@ -2901,14 +2935,16 @@ function msgHtml(m,cont,bare,extra){
  const rep=m.reply?`<div class="dc-rep" data-jump="${esc(m.reply.id||'')}">${m.reply.gone?'<span><i>Original message was deleted</i></span>':`${m.reply.from===H2_BOT?botAv():av(m.reply.from)}<b style="color:${avc(m.reply.from)}">${esc(m.reply.from)}</b><span>${m.reply.text?esc(m.reply.text.replace(/\s*📚.*$/s,'')):'<i>Photo or file</i>'}</span>`}</div>`:'';
  const mrTag=mr?'<span class="mr-tag">📌 Must read</span>':'';
  const text=m.text?`<div class="dc-txt${bigEmoji(m.text)?' big':''}">${fmtText(m.text)}${m.edited?' <small class="dc-ed">(edited)</small>':''}</div>${srcs}${kbTag(m.kb)}`:'';
- const at=m.att||[],att=at.length?`<div class="dc-att n${Math.min(at.length,4)}">${at.map((a,i)=>attHtml(a,i,at.length===1)).join('')}</div>`:'';
- const rk=Object.keys(m.react||{});
+ const multi=prMulti(m),psel=multi&&CH.sel===key&&CH.selP!=null?CH.selP:-1;
+ const at=m.att||[],att=at.length?`<div class="dc-att n${Math.min(at.length,4)}">${at.map((a,i)=>{const t=attHtml(a,i,at.length===1);
+  return multi&&prMedia(a)&&t?`<div class="dc-aw${psel===i?' on':''}" data-pi="${i}">${t}${prChips(m,i)}${bare?'':`<button type="button" class="dc-padd" data-act="pr" data-pi="${i}" title="React to this ${prWord(a)}" aria-label="React to this ${prWord(a)}">😊</button>`}</div>`:t}).join('')}</div>`:'';
+ const rk=Object.keys(m.react||{}).filter(k=>prIdx(k)<0);
  const reacts=rk.length?`<div class="dc-reacts">${rk.map(e=>{const ns=m.react[e];return `<button type="button" class="dc-r${ns.some(isMe)?' me':''}" data-react="${esc(e)}" title="${esc(ns.join(', '))}">${esc(e)}<b>${ns.length}</b></button>`}).join('')}</div>`:'';
  const inCh=thCan(CH.open);
- const tools=m.pending||bare?'':`<div class="dc-tools">${topEmo(coarse()?5:6).map(e=>`<button type="button" data-react="${e}" aria-label="React ${e}">${e}</button>`).join('')}<button type="button" data-act="emoji" class="dc-more-e" title="More reactions" aria-label="More reactions">More</button><i class="dc-tsep" aria-hidden="true"></i><button type="button" data-act="reply" title="Reply" aria-label="Reply">↩</button>${inCh?'<button type="button" data-act="thread" title="Start a thread" aria-label="Start a thread">🧵</button>':''}${isAdm()&&m.text&&!m.kb?'<button type="button" data-act="kb" title="Save to knowledge base" aria-label="Save to knowledge base">📗</button>':''}${mine&&m.text?'<button type="button" data-act="edit" title="Edit" aria-label="Edit">✎</button>':''}${mine||isAdm()?'<button type="button" data-act="del" title="Delete" aria-label="Delete">🗑</button>':''}</div>`;
+ const tools=m.pending||bare?'':`<div class="dc-tools">${multi?`<button type="button" class="dc-ptag" data-act="unphoto" title="React to the whole message instead" aria-label="Reacting to one photo. Switch to the whole message">📷 <em class="dc-ptw">Reacting to</em><span>${psel>=0?esc(prLbl(m,psel)):''}</span> ✕</button>`:''}${topEmo(coarse()?5:6).map(e=>`<button type="button" data-react="${e}" aria-label="React ${e}">${e}</button>`).join('')}<button type="button" data-act="emoji" class="dc-more-e" title="More reactions" aria-label="More reactions">More</button><i class="dc-tsep" aria-hidden="true"></i><button type="button" data-act="reply" title="Reply" aria-label="Reply">↩</button>${inCh?'<button type="button" data-act="thread" title="Start a thread" aria-label="Start a thread">🧵</button>':''}${isAdm()&&m.text&&!m.kb?'<button type="button" data-act="kb" title="Save to knowledge base" aria-label="Save to knowledge base">📗</button>':''}${mine&&m.text?'<button type="button" data-act="edit" title="Edit" aria-label="Edit">✎</button>':''}${mine||isAdm()?'<button type="button" data-act="del" title="Delete" aria-label="Delete">🗑</button>':''}</div>`;
  const pend=m.pending?`<div class="dc-pend${m.failed?' bad':''}">${m.failed?`Not sent: ${esc(m.failed)} <button type="button" data-act="retry">Retry</button><button type="button" data-act="drop">Remove</button>`:esc(m.progress||'Sending…')}</div>`:'';
  const head=cont?'':`<div class="dc-meta"><b style="color:color-mix(in srgb,${avc(m.from)} 78%,var(--ink))">${esc(m.from)}</b>${role}<time>${esc(stamp(m.ts))}</time></div>`;
- return `<div class="dc-m${cont?' cont':''}${!mine&&mentionsMe(m.text)?' ment':''}${m.pending?' pending':''}${mr?' must':''}${CH.sel===key?' sel':''}" data-id="${esc(key)}">${rep}${cont?`<time class="dc-gut">${esc(tm(m.ts))}</time>`:bot?botAv():av(m.from)}<div class="dc-b">${head}${mrTag}${text}${att}${mr&&!mr.pend?mrFoot(mr,m):''}${reacts}${pend}${extra||''}</div>${tools}</div>`;
+ return `<div class="dc-m${cont?' cont':''}${!mine&&mentionsMe(m.text)?' ment':''}${m.pending?' pending':''}${mr?' must':''}${CH.sel===key?' sel':''}${psel>=0?' ph':''}" data-id="${esc(key)}">${rep}${cont?`<time class="dc-gut">${esc(tm(m.ts))}</time>`:bot?botAv():av(m.from)}<div class="dc-b">${head}${mrTag}${text}${att}${mr&&!mr.pend?mrFoot(mr,m):''}${reacts}${pend}${extra||''}</div>${tools}</div>`;
 }
 const kbTag=u=>!u?'':isAdm()&&typeof u==='string'&&/^https:\/\/[\w.-]*notion\.(so|site|com)\//.test(u)?`<a class="kb-tag" href="${esc(u)}" target="_blank" rel="noopener" title="Open the page in Notion">📗 In the knowledge base</a>`:'<span class="kb-tag">📗 In the knowledge base</span>';
 const ar=(a,one)=>one&&a.w&&a.h?` style="aspect-ratio:${a.w}/${a.h};width:min(${Math.round(340*a.w/a.h)}px,100%)"`:'';
@@ -3092,11 +3128,11 @@ function h2InChat(ch,id){CH.h2wait[ch]=(CH.h2wait[ch]||0)+1;CH.last='';if(ch===C
 /* message actions */
 async function react(id,e){
  const m=CH.msgs.find(x=>x.id===id);if(!m)return;
- const list=(m.react[e]||[]).slice(),i=list.findIndex(isMe);if(i>=0)list.splice(i,1);else{list.push(D.me.name);useEmo(e)}
+ m.react=m.react||{};const list=(m.react[e]||[]).slice(),i=list.findIndex(isMe);if(i>=0)list.splice(i,1);else{list.push(D.me.name);useEmo(prEmo(e))}
  if(list.length)m.react[e]=list;else delete m.react[e];
- CH.sel=null;drawMain();
+ CH.sel=null;CH.selP=null;drawMain();lbRx();
  try{const c=document.querySelector(`.dc-m[data-id="${CSS.escape(id)}"] .dc-r[data-react="${CSS.escape(e)}"]`);if(c)c.classList.add('bump')}catch(x){}
- try{await call('chatReact',token,id,e)}catch(err){toast(err.message)}chatTick(true);
+ try{await call('chatReact',token,id,e)}catch(err){toast(err.message)}await chatTick(true);lbRx();
 }
 function startReply(m){CH.reply={id:m.id,from:m.from,text:(m.text||'').slice(0,140)};CH.edit=null;CH.sel=null;drawCompose();drawMain();$('#dcText').focus()}
 function startEdit(m){if(!m||!isMe(m.from)||!m.text)return;CH.edit=m.id;CH.reply=null;CH.sel=null;const t=$('#dcText');t.value=m.text;fitTa();drawCompose();drawMain();t.focus();t.setSelectionRange(t.value.length,t.value.length)}
@@ -3107,7 +3143,7 @@ async function delMsg(id){
 }
 function openMedia(m,i){
  const a=(m.att||[])[i];if(!a||!a.f&&!(a.kind==='gif'&&gifOk(a.url)))return;
- const lb=$('#lbx'),box=$('#lbIn');$('#lbName').textContent=a.name||'';$('#lbOpen').href=a.f?driveU(a.f):a.url;$('#lbOpen').textContent=a.f?'Open in Drive':'Open GIF';
+ const lb=$('#lbx'),box=$('#lbIn');LBR={id:m.id,i};lbRx();$('#lbName').textContent=a.name||'';$('#lbOpen').href=a.f?driveU(a.f):a.url;$('#lbOpen').textContent=a.f?'Open in Drive':'Open GIF';
  if(a.kind==='gif'){box.innerHTML='<img alt="">';const img=box.querySelector('img');img.alt=a.name||'GIF';img.src=a.url;lb.showModal();return}
  if(a.kind==='video'){box.innerHTML=CH.local[a.f]?`<video src="${esc(CH.local[a.f])}" controls autoplay playsinline></video>`:`<iframe src="https://drive.google.com/file/d/${encodeURIComponent(a.f)}/preview" allow="autoplay; fullscreen" allowfullscreen title="Video"></iframe>`}
  else{box.innerHTML='<img alt="">';const img=box.querySelector('img');img.alt=a.name||'Photo';
@@ -3116,16 +3152,31 @@ function openMedia(m,i){
  lb.showModal();
 }
 $('#lbClose').addEventListener('click',()=>$('#lbx').close());
-$('#lbx').addEventListener('close',()=>{$('#lbIn').innerHTML='';$('#lbOpen').style.display=''});
+$('#lbx').addEventListener('close',()=>{$('#lbIn').innerHTML='';$('#lbOpen').style.display='';LBR=null;lbRx()});
+// reaction row at the bottom of the photo viewer, for one photo of a multi-photo message
+let LBR=null;
+function lbRx(){const el=$('#lbRx'),m=LBR&&CH.msgs.find(x=>x.id===LBR.id);
+ if(!m||!prMulti(m)||!prMedia((m.att||[])[LBR.i])){el.hidden=true;el.innerHTML='';$('#lbx').classList.remove('rx');return}
+ const i=LBR.i,ks=Object.keys(m.react||{}).filter(k=>prIdx(k)===i),have=new Set(ks.map(prEmo)),quick=topEmo(6).filter(e=>!have.has(e));
+ el.innerHTML=`<small>React to this ${prWord(m.att[i])}</small>`+ks.map(k=>{const ns=m.react[k];return `<button type="button" class="${ns.some(isMe)?'me':''}" data-k="${esc(k)}" title="${esc(ns.join(', '))}" aria-label="${esc(prEmo(k)+' from '+ns.join(', '))}">${esc(prEmo(k))}<b>${ns.length}</b></button>`}).join('')
+  +(ks.length&&quick.length?'<i aria-hidden="true"></i>':'')+quick.map(e=>`<button type="button" data-k="${esc(prKey(i,e))}" aria-label="React ${e}">${e}</button>`).join('');
+ el.hidden=false;$('#lbx').classList.add('rx')}
+$('#lbRx').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b||!LBR)return;const k=b.dataset.k,m=CH.msgs.find(x=>x.id===LBR.id);
+ if(m&&!((m.react||{})[k]||[]).some(isMe))emoBurst(b,prEmo(k));react(LBR.id,k)});
 $('#lbx').addEventListener('click',e=>{if(e.target.id==='lbIn'||e.target.id==='lbx')$('#lbx').close()});
 
 // press and hold any message (photos and videos too) to show the reaction bar
 let lp=null,lpSkip=false;
 function emoBurst(el,e){try{const r=el.getBoundingClientRect(),d=document.createElement('span');d.className='emo-burst';d.textContent=e;d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/2)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),850);
  if(navigator.vibrate)navigator.vibrate(10)}catch(x){}}
-function selMsg(row){const id=row.dataset.id,m=findMsg(id);if(!m||m.pending)return;CH.sel=CH.sel===id?null:id;for(const r of document.querySelectorAll('.dc-m.sel'))r.classList.remove('sel');if(CH.sel){row.classList.add('sel','pop');setTimeout(()=>row.classList.remove('pop'),700);const t=row.querySelector('.dc-tools');if(t)setTimeout(()=>t.scrollIntoView({block:'nearest',behavior:'smooth'}),30)}}
+function selMsg(row,pi){const id=row.dataset.id,m=findMsg(id);if(!m||m.pending)return;pi=pi==null||!prMulti(m)||!prMedia(m.att[pi])?null:pi;
+ const same=CH.sel===id&&(CH.selP==null?null:CH.selP)===pi;CH.sel=same?null:id;CH.selP=same?null:pi;
+ for(const r of document.querySelectorAll('.dc-m.sel,.dc-m.ph'))r.classList.remove('sel','ph');for(const w of document.querySelectorAll('.dc-aw.on'))w.classList.remove('on');
+ if(CH.sel&&pi!=null){row.classList.add('ph');const w=row.querySelector(`.dc-aw[data-pi="${pi}"]`);if(w)w.classList.add('on');const s=row.querySelector('.dc-ptag span');if(s)s.textContent=prLbl(m,pi)}
+ if(CH.sel){row.classList.add('sel','pop');setTimeout(()=>row.classList.remove('pop'),700);const t=row.querySelector('.dc-tools');if(t)setTimeout(()=>t.scrollIntoView({block:'nearest',behavior:'smooth'}),30)}}
 $('#dcMsgs').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const row=e.target.closest('.dc-m');if(!row||e.target.closest('.dc-tools,.dc-r'))return;
- const x=e.clientX,y=e.clientY;clearTimeout(lp&&lp.t);lp={x,y,t:setTimeout(()=>{lp=null;lpSkip=true;selMsg(row);if(navigator.vibrate)try{navigator.vibrate(15)}catch(err){}},450)}});
+ const aw=e.target.closest('.dc-aw'),pi=aw?+aw.dataset.pi:null;
+ const x=e.clientX,y=e.clientY;clearTimeout(lp&&lp.t);lp={x,y,t:setTimeout(()=>{lp=null;lpSkip=true;selMsg(row,pi);if(navigator.vibrate)try{navigator.vibrate(15)}catch(err){}},450)}});
 $('#dcMsgs').addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10){clearTimeout(lp.t);lp=null}});
 for(const ev of ['pointerup','pointercancel'])$('#dcMsgs').addEventListener(ev,()=>{if(lp){clearTimeout(lp.t);lp=null}});
 $('#dcMsgs').addEventListener('contextmenu',e=>{if(e.target.closest('.dc-m')&&coarse())e.preventDefault()});
@@ -3134,8 +3185,10 @@ $('#dcMsgs').addEventListener('click',e=>{
  if(e.target.closest('#dcOlder'))return loadOlder();
  const row=e.target.closest('.dc-m');if(!row)return;const id=row.dataset.id,m=findMsg(id);if(!m)return;
  const b=e.target.closest('button,a');
- if(b&&b.dataset.react){const em=b.dataset.react;if(!((m.react||{})[em]||[]).some(isMe))emoBurst(b,em);return react(id,em)}
+ if(b&&b.dataset.react){let em=b.dataset.react;if(b.closest('.dc-tools')&&CH.sel===id&&CH.selP!=null)em=prKey(CH.selP,em);if(!((m.react||{})[em]||[]).some(isMe))emoBurst(b,prEmo(em));return react(id,em)}
  const act=b&&b.dataset.act;
+ if(act==='pr')return selMsg(row,+b.dataset.pi);
+ if(act==='unphoto')return selMsg(row,null);
  if(act==='joincall'){if(CH.call)callAnswer(CH.open,CH.call.sid);return}
  if(act==='gotit'){b.disabled=true;return mustAck(id)}
  if(act==='mustwho'){if(isAdm())openMustWho(id);return}
@@ -3151,10 +3204,10 @@ $('#dcMsgs').addEventListener('click',e=>{
  const j=e.target.closest('[data-jump]');
  if(j){const t=document.querySelector(`.dc-m[data-id="${CSS.escape(j.dataset.jump)}"]`);if(t){t.scrollIntoView({block:'center',behavior:'smooth'});t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}else toast('That message is further back. Load older messages to see it.');return}
  if(b)return;
- if(coarse()&&!m.pending)selMsg(row);
+ if(CH.sel===id)selMsg(row,CH.selP);else if(coarse()&&!m.pending)selMsg(row);
 });
 /* full emoji board: for reactions (forId) or for typing (forId = '') */
-let EMD=null,emFor='';
+let EMD=null,emFor='',emP=null;
 const emRecent=()=>{try{return JSON.parse(ls.get('emoRecent')||'[]')}catch(e){return []}};
 function loadEmoji(){if(EMD)return Promise.resolve(EMD);if(window.TPI_EMOJI){EMD=window.TPI_EMOJI.map(([n,ic,str])=>({n,ic,list:str.split(';').map(x=>{const i=x.indexOf('|');return [x.slice(0,i),x.slice(i+1)]})}));return Promise.resolve(EMD)}
  return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='emoji.js?v=1';sc.onload=()=>res(loadEmoji());sc.onerror=()=>rej(new Error('Could not load emoji'));document.head.appendChild(sc)})}
@@ -3171,13 +3224,13 @@ function drawEmo(){const q=$('#emQ').value.trim().toLowerCase(),grid=$('#emGrid'
 }
 async function openEmo(forId){const em=$('#dcEmo');closeGif();
  if(!em.hidden&&emFor===forId){closeEmo();return}
- emFor=forId;$('#emQ').value='';if(forId)$('#emFoot').innerHTML='Pick a reaction';else emPrev();em.hidden=false;$('#dcEmb').setAttribute('aria-expanded',!forId);
+ emFor=forId;emP=null;$('#emQ').value='';if(forId){const m=CH.sel===forId&&CH.selP!=null&&findMsg(forId);if(m&&prMulti(m))emP=CH.selP;$('#emFoot').textContent=emP!=null?'Pick a reaction for '+prLbl(m,emP).toLowerCase():'Pick a reaction'}else emPrev();em.hidden=false;$('#dcEmb').setAttribute('aria-expanded',!forId);
  drawEmo();try{await loadEmoji();drawEmo()}catch(e){$('#emGrid').innerHTML='<div class="em-none">'+esc(e.message)+'</div>'}
  if(!coarse())$('#emQ').focus();
 }
 function closeEmo(){$('#dcEmo').hidden=true;if($('#dcQuick').hidden)$('#dcEmb').setAttribute('aria-expanded','false')}
 function pickEmo(e){if(!emFor)useEmo(e);const r=emRecent().filter(x=>x!==e);r.unshift(e);ls.set('emoRecent',JSON.stringify(r.slice(0,24)));
- if(emFor){closeEmo();react(emFor,e);return}
+ if(emFor){closeEmo();react(emFor,emP!=null?prKey(emP,e):e);return}
  const t=$('#dcText'),a=t.selectionStart??t.value.length,b=t.selectionEnd??a;t.value=t.value.slice(0,a)+e+t.value.slice(b);const c=a+e.length;
  t.setSelectionRange(c,c);fitTa();updSend();if(!CH.edit)ls.set('draft:'+CH.open,t.value||null);if(!coarse())t.focus();
  emPrev();}
