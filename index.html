@@ -671,6 +671,14 @@ dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bac
 .dc-botp .dc-start .h2-ideas{margin-top:12px}
 .h2-m .dc-txt{white-space:normal}
 .h2-err{color:var(--warn)}
+.h2-cam{background:transparent;color:var(--ink);font-size:21px}
+.h2-cam:hover{background:color-mix(in srgb,var(--mute) 18%,transparent)}
+.h2-comp .dc-files{padding:8px 2px 0}
+.h2-comp .dc-files+.h2-box{margin-top:8px}
+.h2-pics{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+.h2-pic{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--mist);cursor:zoom-in;width:132px;height:132px}
+.h2-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.h2-gone{font-size:12.5px;color:var(--mute);margin:2px 0}
 .h2-m .h2-src{margin-top:6px}
 .h2-comp{padding:0 14px calc(10px + env(safe-area-inset-bottom))}
 .h2-box textarea#h2In{flex:1;border:0;background:transparent;resize:none;min-height:40px;max-height:160px;padding:8px 10px;font-size:16px;line-height:1.4;box-shadow:none;border-radius:0}
@@ -1030,7 +1038,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="dc-msgs" id="dcMsgs" aria-live="polite"></div>
 <div class="dc-botp" id="dcBot">
 <div class="h2-list" id="h2List" aria-live="polite"></div>
-<div class="h2-comp"><form class="dc-box h2-box" id="h2Form"><textarea id="h2In" rows="1" maxlength="2000" placeholder="Message H2Bro" aria-label="Your question for H2Bro" enterkeyhint="send"></textarea><button class="dc-send" id="h2Go" aria-label="Ask H2Bro" disabled>➤</button></form>
+<div class="h2-comp"><div class="dc-files" id="h2Files"></div><form class="dc-box h2-box" id="h2Form"><label class="dc-plus h2-cam" title="Send H2Bro a photo" aria-label="Send H2Bro a photo">📷<input type="file" id="h2File" accept="image/*" multiple hidden></label><textarea id="h2In" rows="1" maxlength="2000" placeholder="Message H2Bro" aria-label="Your question for H2Bro" enterkeyhint="send"></textarea><button class="dc-send" id="h2Go" aria-label="Ask H2Bro" disabled>➤</button></form>
 <div class="h2-voice"><label for="h2V">Voice</label><select id="h2V" aria-describedby="h2VB"><option value="">Loading…</option></select><small class="muted" id="h2VB"></small></div></div>
 <div class="h2-hist" id="h2HistP" hidden role="dialog" aria-label="Past H2Bro chats">
 <div class="h2-hist-top"><b>Your H2Bro chats</b><button type="button" class="dc-hb" id="h2HistX" aria-label="Close">✕</button></div>
@@ -1313,7 +1321,7 @@ function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')rend
 
 /* H2Bro private chat (inside Messages). Each chat is saved on this device; past chats live in the Chats panel. */
 const H2_BOT='H2Bro',h2On=()=>chatOn()&&CH.open==='h2bro';
-const H2={busy:false,pendFor:'',q:''};
+const H2={busy:false,pendFor:'',q:'',ph:[],pimg:[],phBusy:0};   // ph = photos waiting to send
 const H2_IDLE=8*36e5;   // a chat untouched this long is put away and the next visit starts fresh
 const h2Who=()=>((D&&D.me.name)||'').toLowerCase();
 const h2CKey=()=>'h2convs_'+h2Who(),h2CurKey=()=>'h2cur_'+h2Who();
@@ -1322,12 +1330,16 @@ function h2Convs(){if(!h2Who())return [];let c;try{c=JSON.parse(ls.get(h2CKey())
   if(old.length){const id='c'+Date.now();c.push({id,title:old[0].q.slice(0,80),ts:Date.now(),turns:old});ls.set(h2CurKey(),id)}
   ls.set(h2CKey(),JSON.stringify(c));ls.set('h2chat_'+h2Who(),null)}
  return c}
-const h2SaveConvs=c=>{c.sort((x,y)=>y.ts-x.ts);ls.set(h2CKey(),JSON.stringify(c.slice(0,60)))};
+const h2SaveConvs=c=>{c.sort((x,y)=>y.ts-x.ts);c=c.slice(0,60);
+ for(let k=0;k<300;k++){try{localStorage.setItem(h2CKey(),JSON.stringify(c));return}catch(e){}
+  // phone storage is full: let go of photo thumbnails, oldest chats first, so the chat itself still saves
+  let hit=false;for(let i=c.length-1;i>=0&&!hit;i--)for(const t of c[i].turns)if(t.img&&t.img.length){t.img=[];t.imgGone=1;hit=true;break}
+  if(!hit)return}};
 const h2CurId=()=>ls.get(h2CurKey())||'';
 const h2Cur=()=>{const all=h2Convs(),id=h2CurId();return id?all.find(x=>x.id===id)||null:null};
 const h2Load=()=>{const c=h2Cur();return c?c.turns:[]};
 function h2Push(cid,turn){const all=h2Convs();let c=cid&&all.find(x=>x.id===cid);
- if(!c){c={id:cid||'c'+Date.now(),title:turn.q.replace(/\s+/g,' ').slice(0,80),ts:0,turns:[]};all.push(c)}
+ if(!c){c={id:cid||'c'+Date.now(),title:(turn.q||'📷 Photo').replace(/\s+/g,' ').slice(0,80),ts:0,turns:[]};all.push(c)}
  c.turns.push(turn);c.turns=c.turns.slice(-40);c.ts=Date.now();h2SaveConvs(all);return c.id}
 function h2Fresh(){const c=h2Cur();if(c&&!H2.busy&&Date.now()-c.ts>H2_IDLE)ls.set(h2CurKey(),null)}
 function h2NewChat(){if(H2.busy)return;ls.set(h2CurKey(),null);h2HistClose();renderH2();drawHead();if(!coarse())$('#h2In').focus()}
@@ -1342,30 +1354,51 @@ const H2_IDEAS=['Pool turned green overnight. Where do I start?','Heater is show
 // one question and its answer, drawn like Messages: avatar, name, time
 function h2Rows(t){const me=D?D.me.name:'Me',src=t.src&&t.src.length?`<div class="h2-src">From: ${t.src.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:'';
  const row=(who,avh,ts,body,tag)=>`<div class="dc-m h2-m">${avh}<div class="dc-b"><div class="dc-meta"><b style="color:${who===H2_BOT?'var(--o)':`color-mix(in srgb,${avc(who)} 78%,var(--ink))`}">${esc(who)}</b>${tag||''}${ts?`<time>${esc(stamp(ts))}</time>`:''}</div>${body}</div></div>`;
- return row(me,av(me),t.qts,`<div class="dc-txt">${esc(t.q).replace(/\n/g,'<br>')}</div>`)+
+ return row(me,av(me),t.qts,(t.img&&t.img.length?`<div class="h2-pics">${t.img.map(u=>`<button type="button" class="h2-pic" data-h2img aria-label="View photo"><img src="${esc(u)}" alt="Photo you sent"></button>`).join('')}</div>`:t.imgGone?'<p class="h2-gone">📷 Photo no longer saved on this phone</p>':'')+(t.q?`<div class="dc-txt">${esc(t.q).replace(/\n/g,'<br>')}</div>`:''))+
   row(H2_BOT,botAv(),t.ats,t.a!=null?`<div class="dc-txt${t.err?' h2-err':''}">${fmtText(t.a)}</div>${src}`:'<div class="dc-txt"><span class="h2-dots" aria-label="H2Bro is thinking"><span></span><span></span><span></span></span></div>','<span class="dc-role bot">BOT</span>')}
 function renderH2(){
  const c=h2Cur(),t=c?c.turns:[],list=$('#h2List'),pend=H2.busy&&H2.pendFor===(c?c.id:'');
- let h=`<div class="dc-start">${botAv()}<h3>${c?esc(c.title):'H2Bro'}</h3><p>${c?`Chat started ${esc(stamp(c.turns[0]&&c.turns[0].qts||c.ts).replace(/^(Today|Yesterday)/,x=>x.toLowerCase()))}. Only you see it.`:'Ask me anything in the TPI Knowledge Base: water chemistry, equipment troubleshooting, heater codes, procedures. Only you see this chat.'}</p>`+
+ let h=`<div class="dc-start">${botAv()}<h3>${c?esc(c.title):'H2Bro'}</h3><p>${c?`Chat started ${esc(stamp(c.turns[0]&&c.turns[0].qts||c.ts).replace(/^(Today|Yesterday)/,x=>x.toLowerCase()))}. Only you see it.`:'Ask me anything in the TPI Knowledge Base: water chemistry, equipment troubleshooting, heater codes, procedures. Tap 📷 to send a photo of cloudy water, an error code or a broken part. Only you see this chat.'}</p>`+
   (t.length||pend?'':`<p class="muted" style="margin-top:8px">Want the team to see the answer? Type <b>@H2Bro</b> and your question in any channel.</p><div class="h2-ideas">${H2_IDEAS.map(q=>`<button type="button" class="chip" data-h2q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`)+'</div>';
  let pd='';for(const x of t){const d=new Date(x.qts||c.ts).toDateString();if(x.qts&&d!==pd){h+=`<div class="dc-day"><span>${esc(dayLabel(x.qts))}</span></div>`;pd=d}h+=h2Rows(x)}
- if(pend)h+=h2Rows({q:H2.q,qts:Date.now()});
+ if(pend)h+=h2Rows({q:H2.q,img:H2.pimg,qts:Date.now()});
  list.innerHTML=h;h2Send();h2VoiceUI();h2LoadVoices();
  list.scrollTop=t.length||pend?list.scrollHeight:0}
-const h2Send=()=>{$('#h2Go').disabled=H2.busy||!$('#h2In').value.trim()};
+const h2Send=()=>{$('#h2Go').disabled=H2.busy||H2.phBusy>0||(!$('#h2In').value.trim()&&!H2.ph.length)};
 async function h2Ask(q){
- q=String(q||'').trim();if(!q||H2.busy)return;
- const c=h2Cur(),cid=c?c.id:'c'+Date.now();
- H2.busy=true;H2.pendFor=c?c.id:'';H2.q=q;$('#h2In').value='';h2Grow();renderH2();
- const hist=(c?c.turns:[]).filter(x=>!x.err).slice(-6).map(x=>({q:x.q,a:x.a}));
+ q=String(q||'').trim();const ph=H2.ph.slice();if((!q&&!ph.length)||H2.busy||H2.phBusy)return;
+ const c=h2Cur(),cid=c?c.id:'c'+Date.now(),img=ph.map(p=>p.thumb);
+ H2.busy=true;H2.pendFor=c?c.id:'';H2.q=q;H2.pimg=img;H2.ph=[];h2DrawFiles();$('#h2In').value='';h2Grow();renderH2();
+ // earlier photos aren't sent again; H2Bro's answer already says what it saw
+ const hist=(c?c.turns:[]).filter(x=>!x.err).slice(-6).map(x=>({q:(x.img&&x.img.length||x.imgGone?'[Sent a photo] ':'')+(x.q||'What is this, and what should I do?'),a:x.a}));
  let turn;const qts=Date.now();
- try{const r=await call('h2Ask',token,q,hist,h2Voice());turn={q,qts,a:r.answer,src:r.sources||[],ats:Date.now()}}
- catch(e){const m=(e&&e.message)||String(e);if(/SIGNED_OUT/.test(m)){H2.busy=false;fail(e);return}turn={q,qts,a:m,err:1,ats:Date.now()}}
+ try{const r=await call('h2Ask',token,q,hist,h2Voice(),ph.length?ph.map(p=>({mime:p.mime,data:p.data})):null);turn={q,img,qts,a:r.answer,src:r.sources||[],ats:Date.now()}}
+ catch(e){const m=(e&&e.message)||String(e);if(/SIGNED_OUT/.test(m)){H2.busy=false;H2.ph=ph;h2DrawFiles();fail(e);return}turn={q,img,qts,a:m,err:1,ats:Date.now()};
+  if(ph.length&&!H2.ph.length){H2.ph=ph;h2DrawFiles()}}   // keep the photos ready so the tech can just tap send again
  h2Push(cid,turn);if(h2CurId()===(c?c.id:''))ls.set(h2CurKey(),cid);   // still on this chat: keep it open
  H2.busy=false;H2.pendFor='';
  if(h2On()){renderH2();drawHead()}}
 function h2Grow(){const i=$('#h2In');i.style.height='auto';i.style.height=Math.min(i.scrollHeight,160)+'px';h2Send()}
 $('#h2Form').addEventListener('submit',e=>{e.preventDefault();h2Ask($('#h2In').value)});
+/* Photos for H2Bro: shrunk on the phone (about 1500px for H2Bro, a small copy to keep in the saved chat) */
+const H2_PH_MAX=3;
+function h2DrawFiles(){$('#h2Files').innerHTML=H2.ph.map((p,i)=>`<div class="dc-fc"><img src="${esc(p.thumb)}" alt="Photo to send"><button type="button" data-rm="${i}" aria-label="Remove photo">✕</button></div>`).join('')+(H2.phBusy?'<div class="dc-fc"><span class="h2-dots" aria-label="Getting the photo ready"><span></span><span></span><span></span></span></div>':'')}
+async function h2AddFiles(files){
+ const all=[...files],pics=all.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name||''));
+ if(!pics.length){toast('H2Bro can only look at photos');return}
+ const room=H2_PH_MAX-H2.ph.length;if(room<=0){toast(`Up to ${H2_PH_MAX} photos per question`);return}
+ if(pics.length>room||pics.length<all.length)toast(pics.length>room?`Up to ${H2_PH_MAX} photos per question`:'Only photos were added');
+ H2.phBusy++;h2DrawFiles();h2Send();
+ try{for(const f of pics.slice(0,room)){const big=await shrinkBlob(f,1568,.85),sm=big&&await shrinkBlob(f,360,.6);
+   if(!big||!sm){toast('Couldn\'t open that photo. Try another one.');continue}
+   H2.ph.push({mime:'image/jpeg',data:await b64Of(big.blob),thumb:await readURL(sm.blob)})}}
+ catch(e){toast('Couldn\'t open that photo. Try another one.')}
+ finally{H2.phBusy--;h2DrawFiles();h2Send();if(!coarse())$('#h2In').focus()}}
+$('#h2File').addEventListener('change',e=>{const f=e.target.files;if(f&&f.length)h2AddFiles(f);e.target.value=''});
+$('#h2Files').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;H2.ph.splice(+b.dataset.rm,1);h2DrawFiles();h2Send()});
+$('#h2In').addEventListener('paste',e=>{const f=[...((e.clipboardData&&e.clipboardData.files)||[])].filter(x=>/^image\//.test(x.type));if(f.length){e.preventDefault();h2AddFiles(f)}});
+$('#h2List').addEventListener('click',e=>{const b=e.target.closest('[data-h2img]');if(!b)return;const box=$('#lbIn');
+ $('#lbName').textContent='Photo you sent H2Bro';$('#lbOpen').style.display='none';box.innerHTML='<img alt="Photo you sent H2Bro">';box.querySelector('img').src=b.querySelector('img').src;$('#lbx').showModal()});
 $('#h2In').addEventListener('input',h2Grow);
 $('#h2In').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!coarse()){e.preventDefault();h2Ask($('#h2In').value)}});
 $('#h2List').addEventListener('click',e=>{const b=e.target.closest('[data-h2q]');if(b)h2Ask(b.dataset.h2q)});
@@ -1907,7 +1940,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instShow').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 50 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 52 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -2729,7 +2762,7 @@ function openMedia(m,i){
  lb.showModal();
 }
 $('#lbClose').addEventListener('click',()=>$('#lbx').close());
-$('#lbx').addEventListener('close',()=>{$('#lbIn').innerHTML=''});
+$('#lbx').addEventListener('close',()=>{$('#lbIn').innerHTML='';$('#lbOpen').style.display=''});
 $('#lbx').addEventListener('click',e=>{if(e.target.id==='lbIn'||e.target.id==='lbx')$('#lbx').close()});
 
 // press and hold any message (photos and videos too) to show the reaction bar
