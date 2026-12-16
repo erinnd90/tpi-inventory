@@ -153,6 +153,50 @@ label.chk input{width:18px;height:18px;accent-color:#e76f29}
 .rc-row.ch{box-shadow:inset 5px 0 0 #e76f29,0 1px 4px rgba(4,35,66,.08)}
 .rc-row .rc-ok{color:#1b8a4b;font-weight:600}
 .rc-tip{margin:0 0 10px}
+/* camera scanner + labels */
+.srow{display:flex;gap:8px;align-items:flex-start}.srow .search{flex:1;min-width:0}
+.scanb{white-space:nowrap;flex-shrink:0;font-weight:600}
+#scDlg{width:min(560px,100vw);max-width:100vw;max-height:100dvh;border-radius:16px;background:#000;color:#fff}
+#scDlg .sc{display:flex;flex-direction:column;max-height:96dvh}
+.sc-top{display:flex;align-items:center;gap:8px;padding:12px 14px}.sc-top b{font-size:18px;flex:1}
+.sc-top .btn{background:#fff;color:#000;border-color:#fff}
+.sc-view{position:relative;aspect-ratio:4/3;background:#111;overflow:hidden}
+.sc-view video{width:100%;height:100%;object-fit:cover;display:block}
+.sc-frame{position:absolute;inset:22% 12%;border:3px solid #e76f29;border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.sc-stat{padding:10px 14px;font-size:14px;color:#cfd8e2;min-height:20px}
+.sc-msg{padding:0 14px 6px;overflow:auto}
+.sc-msg>div{background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:15px}
+.sc-msg .sc-ok{border-left:6px solid #1b8a4b}.sc-msg .sc-warn{border-left:6px solid #e76f29}
+.sc-msg input{margin:8px 0 6px}.sc-msg .res{max-height:200px;border-top:1.5px solid var(--line);border-radius:10px}
+.sc-type{display:flex;gap:8px;padding:8px 14px 14px}.sc-type input{flex:1;min-width:0}
+.sc-type .btn{background:#fff;color:#000;border-color:#fff}
+.sc-note{margin-top:4px;font-size:13px;color:#b4501a;font-weight:600}.sc-note button{margin-left:6px;font:inherit;text-decoration:underline;background:none;border:0;color:inherit;padding:0;min-height:0}
+.ci .scd{color:#1b8a4b;font-size:12px;font-weight:700;margin-left:4px}
+.pcodes{margin:14px 0 4px;padding:12px;border:1.5px solid var(--line);border-radius:12px}
+.pcodes .l{margin-top:0}.pcodes .cl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.pcodes .cl span{display:inline-flex;align-items:center;gap:6px;background:var(--mist);border-radius:8px;padding:4px 8px;font:500 14px ui-monospace,Menlo,monospace}
+.pcodes .cl button{background:none;border:0;padding:0 2px;min-height:0;font-size:16px;color:var(--mute)}
+.pcodes .bt{display:flex;gap:8px;flex-wrap:wrap}
+.pgrp{display:block;color:#b4501a;font-size:12px;font-weight:600}
+.lb-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line)}.lb-row input{width:20px;height:20px;accent-color:#e76f29;flex-shrink:0}
+.lb-row small{display:block;color:var(--mute)}
+#lbList{max-height:46dvh;overflow:auto;margin:10px 0}
+#lbPrint{display:none}
+@media print{
+ body.plabels>*:not(#lbPrint){display:none!important}
+ body.plabels #lbPrint{display:block}
+ @page{margin:0}
+ .lbs{display:grid;grid-template-columns:repeat(3,2.625in);grid-auto-rows:1in;column-gap:.125in;padding:.5in .1875in 0}
+ .lbs.one{display:block;padding:0}
+ .lb{display:flex;align-items:center;gap:.06in;padding:.06in .1in;overflow:hidden;color:#000;background:#fff;font-family:Raleway,Arial,sans-serif;break-inside:avoid}
+ .lbs.one .lb{width:2.25in;height:1.25in;break-after:page;padding:.08in}
+ .lb svg{width:.82in;height:.82in;flex-shrink:0}.lbs.one .lb svg{width:1in;height:1in}
+ .lb b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:9pt;line-height:1.15}
+ .lb span{display:block;font:700 10pt ui-monospace,Menlo,monospace;margin-top:2px}
+ .lbs:not(.one) .lb:nth-child(30n){break-after:page}
+}
+.rc-row.tmp{background:#fff8f2;border:1.5px dashed rgba(231,111,41,.45)}
+.rc-tag{display:inline-block;font-size:11px;font-weight:700;color:#b4501a;background:rgba(231,111,41,.14);border-radius:6px;padding:1px 6px;margin-right:4px}
 @media(max-width:760px){
  .pe-row{grid-template-columns:22px repeat(4,minmax(0,1fr));grid-template-areas:"s n n n a" ". t t p p" ". m c k k";row-gap:4px;padding:10px 4px}
  .pe-row.hd{display:none}
@@ -787,7 +831,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="acts" id="acts"></div>
 <div id="truckWrap"><label class="l" id="truckLbl">Truck</label><div class="chips" id="trucks"></div><p class="muted" id="truckNote" hidden></p></div>
 <label class="l" for="q">Items <span class="muted" style="font-weight:400">(search, tap an item, then set how many with − / +)</span></label>
-<div class="search"><input id="q" type="search" placeholder="Search by name or part number" autocomplete="off"><div class="res" id="res" hidden></div></div>
+<div class="srow"><div class="search"><input id="q" type="search" placeholder="Search by name or part number" autocomplete="off"><div class="res" id="res" hidden></div></div><button type="button" class="btn p scanb" id="qScan">📷 Scan</button></div>
 <div class="cart" id="cart"></div>
 <div id="custWrap" hidden><label class="l" for="cust">Customer or job</label><input id="cust" type="text" placeholder="Customer name or address"></div>
 <label class="l" for="note">Note (optional)</label><input id="note" type="text" placeholder="Anything the office should know">
@@ -812,7 +856,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <h3 style="margin-bottom:10px">All products</h3>
 <div class="tools">
 <input type="search" id="sq" placeholder="Search products or part #">
-<button class="btn" id="pAdd" hidden>＋ Add product</button><button class="btn" id="peToggle" hidden>Edit all products</button><button class="btn p" id="rcToggle" hidden>Recount</button>
+<button class="btn scanb" id="sScan" hidden>📷 Scan</button><button class="btn" id="lbOpen" hidden>🏷 Labels</button><button class="btn" id="pAdd" hidden>＋ Add product</button><button class="btn" id="peToggle" hidden>Edit all products</button><button class="btn p" id="rcToggle" hidden>Recount</button>
 </div>
 <div class="seg" id="stypes"></div>
 <div id="slist"></div>
@@ -822,7 +866,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="pe-bar"><span id="peN">No changes yet</span><button class="btn" id="peDiscard" disabled>Discard</button><button class="btn p" id="peSave" disabled>Save changes</button></div>
 </div>
 <div id="rcount" hidden>
-<p class="muted rc-tip">Type what's on the shelf next to each product. Leave it blank if you haven't counted it. Your numbers stay on this phone until you tap Save counts, so you can save as you go.</p>
+<p class="muted rc-tip">Type what's on the shelf next to each product. Leave it blank if you haven't counted it. Your numbers stay on this phone until you tap Save counts, so you can save as you go.<br>Parts from your invoices that aren't products yet are in the list too, marked <b>From invoices</b>. Type a count and it becomes a product. Type 0 if you don't stock it and it drops off the list.</p>
 <div id="rcList"></div>
 <div class="pe-bar"><span id="rcN">Nothing counted yet</span><button class="btn" id="rcClear" disabled>Clear</button><button class="btn p" id="rcSave" disabled>Save counts</button></div>
 </div>
@@ -1062,6 +1106,9 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <label class="l" for="pName">Name</label><input type="text" id="pName" required maxlength="150" autocomplete="off">
 <div class="row2"><div><label class="l" for="pType">Category</label><input type="text" id="pType" list="pTypes" maxlength="60" autocomplete="off" placeholder="Pick or type a new one"></div>
 <div><label class="l" for="pPart">Part #</label><input type="text" id="pPart" maxlength="60" autocomplete="off"></div></div>
+<label class="l" for="pGroup">Same part, other brands <span class="muted" style="font-weight:400">(optional group name, like "C&amp;C air relief valve")</span></label><input type="text" id="pGroup" list="pGroups" maxlength="80" autocomplete="off" placeholder="Leave blank if there's only one brand"><datalist id="pGroups"></datalist>
+<div class="pcodes" id="pCodes" hidden><label class="l">Scan codes</label><div class="muted" style="font-size:13px">SKU <b id="pSku"></b> (on its printed label) and the barcodes from the package.</div><div class="cl" id="pCodeList"></div>
+<div class="bt"><button type="button" class="btn" id="pCodeScan">📷 Add a barcode</button><button type="button" class="btn" id="pLabel">🏷 Print label</button></div></div>
 <div class="row2"><div><label class="l" for="pMin">Min stock (reorder at)</label><input type="number" id="pMin" step="any" min="0" inputmode="decimal"></div>
 <div><label class="l" for="pCost">Cost each ($)</label><input type="number" id="pCost" step="any" min="0" inputmode="decimal"></div></div>
 <div class="row2"><div><label class="l" for="pCount" id="pCountL">Shop count now</label><input type="number" id="pCount" step="any" min="0" inputmode="decimal"></div>
@@ -1071,6 +1118,21 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="drow"><button type="button" class="btn" id="pCancel">Cancel</button><button class="btn p" id="pSave">Save</button></div>
 </form></dialog>
 
+<dialog id="scDlg" aria-labelledby="scT"><div class="sc">
+<div class="sc-top"><b id="scT">Scan a barcode</b><button type="button" class="btn" id="scDone">Done</button></div>
+<div class="sc-view"><video id="scVid" playsinline muted autoplay></video><div class="sc-frame"></div></div>
+<div class="sc-stat" id="scStat"></div><div class="sc-msg" id="scMsg"></div>
+<form class="sc-type" id="scForm"><input type="text" id="scCode" placeholder="Or type the code or SKU" autocomplete="off" autocapitalize="characters" aria-label="Code or SKU"><button class="btn">Go</button></form>
+</div></dialog>
+<dialog id="lbDlg" aria-labelledby="lbT"><form id="lbForm">
+<h3 id="lbT">Print labels</h3>
+<p class="muted">Each label has a QR code with the product's SKU. Stick it on the bin, shelf or bag. Techs scan it like a barcode.</p>
+<input type="search" id="lbQ" placeholder="Search products">
+<div class="seg" style="margin-top:8px"><button type="button" class="chip" id="lbNoBar" aria-pressed="true">No factory barcode</button><label class="chk" style="margin-left:auto"><input type="checkbox" id="lbAll"> Select all shown</label></div>
+<div id="lbList"></div>
+<label class="l" for="lbSize">Label paper</label><select id="lbSize"><option value="5160">Avery 5160 sheet (30 per page, 1" × 2⅝")</option><option value="one">Label printer (one per label, 2¼" × 1¼")</option></select>
+<div class="drow"><button type="button" class="btn" id="lbCancel">Cancel</button><button class="btn p" id="lbGo">Print</button></div>
+</form></dialog>
 <dialog id="qsDlg" aria-labelledby="qsT"><div class="qs">
 <div class="qs-top"><b id="qsT">Quick sort</b><span class="muted" id="qsN"></span><button type="button" class="btn" id="qsX" aria-label="Close">Done</button></div>
 <div id="qsBody"></div></div></dialog>
@@ -1206,7 +1268,7 @@ async function load(quiet){
  if(!token){show('login');tpiBootDone();return}
  if(!quiet)status('Loading…');
  try{D=await call('getState',token);P={};for(const p of D.products)P[p.id]=p;
-  $('#nav').hidden=false;$('#who').textContent='Signed in as '+D.me.name;$('#accName').textContent=D.me.name;$('#adminHint').hidden=$('#pAdd').hidden=$('#peToggle').hidden=$('#rcToggle').hidden=D.me.role!=='admin';
+  $('#nav').hidden=false;$('#who').textContent='Signed in as '+D.me.name;$('#accName').textContent=D.me.name;$('#adminHint').hidden=$('#pAdd').hidden=$('#peToggle').hidden=$('#rcToggle').hidden=$('#sScan').hidden=$('#lbOpen').hidden=D.me.role!=='admin';
   status('');route();chatTick();pushSync();thumbSync();maybeInstallGuide(load.fresh);load.fresh=false}catch(e){fail(e)}
  tpiBootDone()
 }
@@ -1477,7 +1539,8 @@ function renderCart(){
  $('#cart').innerHTML=S.cart.map((c,i)=>{
   const hv=u=>isBag(c.p)?fmt(u*10)+' bags':fmt(u);
   const have=(S.act==='grab'||S.act==='receive'||!S.truck||S.truck==='Shop'||!onTruck(c.p))?`Shop has ${hv(D.shop[c.p]||0)}`:`${esc(S.truck)} has ${hv(T[c.p]||0)}`;
-  return `<div class="ci"><div><div>${esc(pname(c.p))}</div><small class="muted">${have}${galNote(c.p,+c.q)}${isBag(c.p)?' · enter bags, 10 per box':''}${onTruck(c.p)?'':' · not tracked on truck'}</small> <button class="x" data-rm="${i}">Remove</button></div><div class="step"><button data-dec="${i}" aria-label="Less">−</button><input type="number" step="${stepOf(c.p)}" min="0" inputmode="decimal" data-qty="${i}" value="${esc(c.q)}" aria-label="Quantity"><button data-inc="${i}" aria-label="More">+</button></div></div>`}).join('');
+  const sib=c.sc?0:grpOf(c.p).length;
+  return `<div class="ci"><div><div>${esc(pname(c.p))}${c.sc?'<span class="scd">✓ scanned</span>':''}</div><small class="muted">${have}${galNote(c.p,+c.q)}${isBag(c.p)?' · enter bags, 10 per box':''}${onTruck(c.p)?'':' · not tracked on truck'}</small> <button class="x" data-rm="${i}">Remove</button>${sib>1?`<div class="sc-note">⚠ We stock ${sib} brands of this part.<button type="button" data-scanchk>Scan it to make sure</button></div>`:''}</div><div class="step"><button data-dec="${i}" aria-label="Less">−</button><input type="number" step="${stepOf(c.p)}" min="0" inputmode="decimal" data-qty="${i}" value="${esc(c.q)}" aria-label="Quantity"><button data-inc="${i}" aria-label="More">+</button></div></div>`}).join('');
  updSave();
 }
 function updSave(){
@@ -1486,10 +1549,10 @@ function updSave(){
  const a=ACTS.find(a=>a.id===S.act);
  b.textContent=(need&&!S.truck)?'Pick a truck':!n?'Add at least one item':`Log ${n} item${n>1?'s':''} as ${a.name.toLowerCase()}`;
 }
-function search(q){q=q.trim().toLowerCase();if(!q)return [];const w=q.split(/\s+/);return D.products.filter(p=>w.every(x=>(p.name+' '+p.part+' '+p.type).toLowerCase().includes(x))).slice(0,12)}
+function search(q){q=q.trim().toLowerCase();if(!q)return [];const w=q.split(/\s+/);return D.products.filter(p=>w.every(x=>(p.name+' '+p.part+' '+p.type+' '+(p.group||'')+' '+(p.sku||'')).toLowerCase().includes(x))).slice(0,12)}
 function showRes(inp,box,pick){
  const r=search(inp.value);box.hidden=!inp.value.trim();
- box.innerHTML=r.length?r.map(p=>`<button type="button" data-pick="${esc(p.id)}"><span>${esc(p.name)}${p.part?` <small>#${esc(p.part)}</small>`:''}</span><small>Shop ${fmt(D.shop[p.id])}</small></button>`).join(''):'<div class="muted" style="padding:12px">No match. Ask the office to add it.</div>';
+ box.innerHTML=r.length?r.map(p=>`<button type="button" data-pick="${esc(p.id)}"><span>${esc(p.name)}${p.part?` <small>#${esc(p.part)}</small>`:''}${p.group&&grpOf(p.id).length>1?`<small class="pgrp">One of ${grpOf(p.id).length} brands: ${esc(p.group)}</small>`:''}</span><small>Shop ${fmt(D.shop[p.id])}</small></button>`).join(''):'<div class="muted" style="padding:12px">No match. Ask the office to add it.</div>';
  box.onclick=e=>{const b=e.target.closest('[data-pick]');if(b){pick(b.dataset.pick);inp.value='';box.hidden=true;inp.focus()}};
 }
 $('#q').addEventListener('input',()=>showRes($('#q'),$('#res'),id=>{const c=S.cart.find(c=>c.p===id);if(c)c.q=fmt(+c.q+stepOf(id));else S.cart.push({p:id,q:1});renderCart()}));
@@ -1501,6 +1564,8 @@ $('#log-sec').addEventListener('click',e=>{
  else if(t.dataset.inc!=null){const c=S.cart[+t.dataset.inc];c.q=fmt(fixQ(c.p,+c.q+stepOf(c.p)));renderCart()}
  else if(t.dataset.dec!=null){const c=S.cart[+t.dataset.dec];c.q=fmt(fixQ(c.p,+c.q-stepOf(c.p)));renderCart()}
 });
+$('#qScan').addEventListener('click',()=>scanOpen(logScan,'Scan parts to log'));
+$('#cart').addEventListener('click',e=>{if(e.target.closest('[data-scanchk]'))scanOpen(logScan,'Scan the part to check the brand')});
 $('#cart').addEventListener('change',e=>{const i=e.target.dataset.qty;if(i!=null){const c=S.cart[+i];c.q=fmt(fixQ(c.p,c.q));renderCart()}});
 $('#cart').addEventListener('input',e=>{const i=e.target.dataset.qty;if(i!=null){S.cart[+i].q=e.target.value;updSave()}});
 $('#save').addEventListener('click',async()=>{
@@ -1551,7 +1616,7 @@ S.pe={on:false,edits:{},sel:new Set()};
 const PF=['name','type','part','min','cost','onTruck','active'];
 const allProds=()=>[...D.products,...(D.hiddenProducts||[])];
 const pById=id=>allProds().find(p=>p.id===id);
-const pBase=p=>({name:p.name,type:p.type||'',part:p.part||'',min:+p.min||0,cost:+p.cost||0,onTruck:p.onTruck!==false,active:p.active!==false});
+const pBase=p=>({name:p.name,type:p.type||'',part:p.part||'',min:+p.min||0,cost:+p.cost||0,onTruck:p.onTruck!==false,active:p.active!==false,group:p.group||''});
 const pCur=p=>Object.assign(pBase(p),S.pe.edits[p.id]||{});
 const peDirty=()=>Object.keys(S.pe.edits).length;
 function fillTypes(){const t=[...new Set([...allProds().map(p=>pCur(p).type),...Object.values(S.pe.edits).map(e=>e.type)].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
@@ -1574,7 +1639,7 @@ function renderStock(){
   +(edit||(S.rc.on&&isAdm())?'':`<button class="chip" data-st="__re" aria-pressed="${!!S.sre}" style="margin-left:auto">Needs reorder <small class="muted">${nre}</small></button>`);
  const q=$('#sq').value.trim().toLowerCase(),ty=sel.value,adm=isAdm();
  $('#peToggle').textContent=edit?'Done editing':'Edit all products';
- const rc=S.rc.on&&!edit&&isAdm();$('#rcToggle').textContent=rc?'Done counting':'Recount';$('#peToggle').hidden=rc||!isAdm();$('#pAdd').hidden=rc||!isAdm();$('#adminHint').hidden=rc||!isAdm();
+ const rc=S.rc.on&&!edit&&isAdm();$('#rcToggle').textContent=rc?'Done counting':'Recount';$('#peToggle').hidden=rc||!isAdm();$('#pAdd').hidden=rc||!isAdm();$('#lbOpen').hidden=rc||edit||!isAdm();$('#adminHint').hidden=rc||!isAdm();
  $('#slist').hidden=edit||rc;$('#pedit').hidden=!edit;$('#rcount').hidden=!rc;
  if(rc){rcDraw(all,ty,q);return}
  if(edit){
@@ -1593,8 +1658,9 @@ function renderStock(){
   $('#peList').innerHTML=list.length?`<div class="pe-row hd"><span></span><span>Name</span><span>Category</span><span>Part #</span><span>Min</span><span>Cost $</span><span>Kept on</span><span>Show</span></div>`+list.map(row).join(''):'<div class="empty">No products match.</div>';
   peBar();return;
  }
- const list=all.filter(r=>(!ty||r.p.type===ty)&&(!S.sre||r.re)&&(!q||(r.p.name+' '+r.p.part).toLowerCase().includes(q))).sort((a,b)=>(b.re-a.re)||a.p.name.localeCompare(b.p.name));
- $('#slist').innerHTML=list.length?`<table class="stack"><thead><tr><th>Product</th><th>Type</th><th class="n">In shop</th><th class="n">On trucks</th><th class="n">Min</th><th>Status</th></tr></thead><tbody>${list.map(r=>`<tr class="${adm?'click':''}" data-pid="${esc(r.p.id)}"><td><div class="pcell">${thumbHTML(r.p.id)}<div>${esc(r.p.name)}${r.p.part?`<br><small class="muted">#${esc(r.p.part)}</small>`:''}</div></div></td><td>${esc(r.p.type)}</td><td class="n ${r.s<0?'neg':''}">${fmt(r.s)}</td><td class="n">${fmt(r.t)}</td><td class="n">${fmt(r.p.min)}</td><td>${r.re?'<span class="tag r">Reorder</span>':'<span class="tag">OK</span>'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No products match.</div>';
+ const gk=p=>(p.group||p.name).toLowerCase();
+ const list=all.filter(r=>(!ty||r.p.type===ty)&&(!S.sre||r.re)&&(!q||(r.p.name+' '+r.p.part+' '+(r.p.group||'')+' '+(r.p.sku||'')).toLowerCase().includes(q))).sort((a,b)=>(b.re-a.re)||gk(a.p).localeCompare(gk(b.p))||a.p.name.localeCompare(b.p.name));
+ $('#slist').innerHTML=list.length?`<table class="stack"><thead><tr><th>Product</th><th>Type</th><th class="n">In shop</th><th class="n">On trucks</th><th class="n">Min</th><th>Status</th></tr></thead><tbody>${list.map(r=>`<tr class="${adm?'click':''}" data-pid="${esc(r.p.id)}"><td><div class="pcell">${thumbHTML(r.p.id)}<div>${esc(r.p.name)}${r.p.part?`<br><small class="muted">#${esc(r.p.part)}</small>`:''}${r.p.group&&grpOf(r.p.id).length>1?`<small class="pgrp">${esc(r.p.group)}</small>`:''}</div></div></td><td>${esc(r.p.type)}</td><td class="n ${r.s<0?'neg':''}">${fmt(r.s)}</td><td class="n">${fmt(r.t)}</td><td class="n">${fmt(r.p.min)}</td><td>${r.re?'<span class="tag r">Reorder</span>':'<span class="tag">OK</span>'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No products match.</div>';
 }
 function peBar(){const n=peDirty(),k=S.pe.sel.size,shown=S.pe.shown||[];
  $('#peN').textContent=n?`${n} changed, not saved`:'No changes yet';
@@ -1634,32 +1700,123 @@ $('#sq').addEventListener('input',renderStock);
 $('#stypes').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const v=b.dataset.st;if(v==='__re')S.sre=!S.sre;else S.stype=v;renderStock()});
 // Recount: type a shop count next to each product. Draft numbers live in localStorage ('recount') until saved;
 // 'rcDone' remembers which products were counted and when, so the "Not counted yet" chip works across visits.
-S.rc={on:false,todo:false};
+S.rc={on:false,todo:false,inv:null,only:false};
 let RC={},RCD={};try{RC=JSON.parse(localStorage.getItem('recount')||'{}')||{};RCD=JSON.parse(localStorage.getItem('rcDone')||'{}')||{}}catch(e){}
 const rcKeep=()=>{try{localStorage.setItem('recount',JSON.stringify(RC));localStorage.setItem('rcDone',JSON.stringify(RCD))}catch(e){}};
+// invoice parts that aren't products yet (temporary list); keys start with "t:"
+async function rcInv(){try{S.rc.inv=await call('getInvoiceParts',token)}catch(e){S.rc.inv=[];if(!/Unknown request/.test(e.message))fail(e)}if(S.rc.on)renderStock()}
 function rcDraw(all,ty,q){
- const list=all.filter(r=>(!ty||r.p.type===ty)&&(!q||(r.p.name+' '+r.p.part).toLowerCase().includes(q))&&(!S.rc.todo||!RCD[r.p.id]||RC[r.p.id]!=null))
+ const inv=(S.rc.inv||[]).map(x=>({p:{id:x.key,name:x.name,type:x.type,part:x.part},tmp:x}));
+ const list=(S.rc.only?inv:all.concat(inv)).filter(r=>(!ty||r.p.type===ty)&&(!q||(r.p.name+' '+r.p.part).toLowerCase().includes(q))&&(!S.rc.todo||!RCD[r.p.id]||RC[r.p.id]!=null))
   .sort((a,b)=>a.p.name.localeCompare(b.p.name));
- const left=all.filter(r=>(!ty||r.p.type===ty)&&!RCD[r.p.id]).length;
- $('#stypes').insertAdjacentHTML('beforeend',`<button class="chip" data-rctodo="1" aria-pressed="${S.rc.todo}" style="margin-left:auto">Not counted yet <small class="muted">${left}</small></button>`);
- $('#rcList').innerHTML=list.length?list.map(r=>{const v=RC[r.p.id],d=RCD[r.p.id];return `<div class="rc-row${v!=null?' ch':''}" data-rcid="${esc(r.p.id)}">${thumbHTML(r.p.id)}
-<div class="rc-n">${esc(r.p.name)}<small>${r.p.part?'#'+esc(r.p.part)+' · ':''}now ${fmt(r.s)}${d?` · <span class="rc-ok">✓ counted ${esc(d)}</span>`:''}</small></div>
-<input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" aria-label="Count for ${esc(r.p.name)}" placeholder="—" value="${v!=null?esc(v):''}"></div>`}).join(''):`<div class="empty">${S.rc.todo?'Everything here is counted.':'No products match.'}</div>`;
+ const left=all.concat(inv).filter(r=>(!ty||r.p.type===ty)&&!RCD[r.p.id]).length;
+ $('#stypes').insertAdjacentHTML('beforeend',`<button class="chip" data-rcinv="1" aria-pressed="${S.rc.only}" style="margin-left:auto">From invoices <small class="muted">${S.rc.inv?inv.length:'…'}</small></button><button class="chip" data-rctodo="1" aria-pressed="${S.rc.todo}">Not counted yet <small class="muted">${left}</small></button>`);
+ $('#rcList').innerHTML=(S.rc.inv?'':'<div class="empty">Loading parts from your invoices…</div>')+(list.length?list.map(r=>{const v=RC[r.p.id],d=RCD[r.p.id];return `<div class="rc-row${v!=null?' ch':''}${r.tmp?' tmp':''}" data-rcid="${esc(r.p.id)}">${r.tmp?'':thumbHTML(r.p.id)}
+<div class="rc-n">${esc(r.p.name)}<small>${r.tmp?`<span class="rc-tag">From invoices</span>${r.tmp.install?'<span class="rc-tag">Install</span>':''}`:''}${r.p.part?'#'+esc(r.p.part)+' · ':''}${r.tmp?esc(r.p.type):'now '+fmt(r.s)}${d?` · <span class="rc-ok">✓ counted ${esc(d)}</span>`:''}</small></div>
+<input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" aria-label="Count for ${esc(r.p.name)}" placeholder="—" value="${v!=null?esc(v):''}"></div>`}).join(''):S.rc.inv?`<div class="empty">${S.rc.todo?'Everything here is counted.':'No products match.'}</div>`:'');
  rcBar()}
 function rcBar(){const n=Object.keys(RC).length;$('#rcN').textContent=n?`${n} counted, not saved`:'Nothing counted yet';$('#rcSave').disabled=$('#rcClear').disabled=!n}
 $('#rcList').addEventListener('input',e=>{const r=e.target.closest('[data-rcid]');if(!r)return;const id=r.dataset.rcid,v=e.target.value.trim();
  if(v===''||!(+v>=0))delete RC[id];else RC[id]=v;r.classList.toggle('ch',RC[id]!=null);rcKeep();rcBar()});
 $('#rcList').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches('input'))return;e.preventDefault();
  const all=[...document.querySelectorAll('#rcList input')],i=all.indexOf(e.target);if(all[i+1]){all[i+1].focus();all[i+1].select()}else e.target.blur()});
-$('#stypes').addEventListener('click',e=>{if(e.target.closest('[data-rctodo]')){S.rc.todo=!S.rc.todo;renderStock()}});
-$('#rcToggle').addEventListener('click',()=>{if(S.pe.on){toast('Finish editing products first');return}S.rc.on=!S.rc.on;S.sre=false;renderStock();if(S.rc.on)$('#stypes').scrollIntoView({behavior:'smooth'})});
+$('#stypes').addEventListener('click',e=>{if(e.target.closest('[data-rctodo]')){S.rc.todo=!S.rc.todo;renderStock()}if(e.target.closest('[data-rcinv]')){S.rc.only=!S.rc.only;renderStock()}});
+$('#rcToggle').addEventListener('click',()=>{if(S.pe.on){toast('Finish editing products first');return}S.rc.on=!S.rc.on;S.sre=false;if(S.rc.on)rcInv();renderStock();if(S.rc.on)$('#stypes').scrollIntoView({behavior:'smooth'})});
 $('#rcClear').addEventListener('click',()=>{if(!confirm('Clear the counts you typed but haven\'t saved?'))return;RC={};rcKeep();renderStock()});
-$('#rcSave').addEventListener('click',async()=>{const ids=Object.keys(RC).filter(id=>pById(id));if(!ids.length)return;
+$('#rcSave').addEventListener('click',async()=>{const tk=new Set((S.rc.inv||[]).map(x=>x.key));
+ const ids=Object.keys(RC).filter(id=>pById(id)),tmp=Object.keys(RC).filter(k=>tk.has(k));if(!ids.length&&!tmp.length)return;
  const items=ids.map(id=>({id,name:pById(id).name,count:+RC[id]}));
  const b=$('#rcSave');b.disabled=true;b.textContent='Saving…';
- try{const r=await call('saveProducts',token,items);const d=new Date(),day=(d.getMonth()+1)+'/'+d.getDate();
-  ids.forEach(id=>{delete RC[id];RCD[id]=day});rcKeep();toast(`Saved ${ids.length} count${ids.length===1?'':'s'}${r.counts?` (${r.counts} changed)`:''}`);await load(true)}
+ try{const d=new Date(),day=(d.getMonth()+1)+'/'+d.getDate(),msg=[];
+  if(items.length){const r=await call('saveProducts',token,items);ids.forEach(id=>{delete RC[id];RCD[id]=day});rcKeep();msg.push(`${ids.length} count${ids.length===1?'':'s'}`)}
+  if(tmp.length){const r=await call('makeInvoiceParts',token,tmp.map(key=>({key,count:+RC[key]})));
+   (r.ids||[]).forEach(id=>RCD[id]=day);tmp.forEach(k=>delete RC[k]);rcKeep();S.rc.inv=(S.rc.inv||[]).filter(x=>!tmp.includes(x.key));
+   if(r.added)msg.push(`${r.added} new product${r.added===1?'':'s'}`);if(r.notStocked)msg.push(`${r.notStocked} marked not stocked`)}
+  toast('Saved '+msg.join(', '));await load(true);rcInv()}
  catch(err){fail(err)}finally{b.textContent='Save counts';rcBar()}});
+// Camera scanner (12/15 Erinn): factory barcodes and our printed SKU labels. scan.js (+ scan/zxing_reader.wasm for
+// iPhones, which have no BarcodeDetector) loads only when Scan is tapped. A code belongs to one product.
+const SC={stream:null,on:null,last:'',at:0,busy:false,hold:false,t:0};
+function loadScan(){return window.TPIScan?Promise.resolve():new Promise((ok,no)=>{const x=document.createElement('script');x.src='scan.js?v=1';x.onload=ok;x.onerror=()=>no(new Error('Could not load the scanner. Check your connection.'));document.head.appendChild(x)})}
+const ckey=c=>{c=String(c||'').trim().toUpperCase().replace(/\s+/g,'');return /^0\d{12}$/.test(c)?c.slice(1):c};
+const byCode=code=>{const k=ckey(code);return k?allProds().find(p=>ckey(p.sku)===k||(p.codes||[]).some(c=>ckey(c)===k)):null};
+const grpOf=id=>{const p=pById(id),g=p&&p.group&&p.group.toLowerCase();return g?D.products.filter(x=>(x.group||'').toLowerCase()===g):[]};
+async function scanOpen(on,title){SC.on=on;SC.hold=false;SC.last='';$('#scT').textContent=title||'Scan a barcode';$('#scMsg').innerHTML='';$('#scCode').value='';
+ if(!$('#scDlg').open)$('#scDlg').showModal();$('#scStat').textContent='Starting the camera…';
+ try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('This browser has no camera access.');
+  await loadScan();const det=await TPIScan.detector();
+  if(!SC.stream)SC.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+  if(!$('#scDlg').open){scanStop();return}
+  const v=$('#scVid');v.srcObject=SC.stream;await v.play().catch(()=>{});$('#scStat').textContent='Point the camera at the barcode or label';
+  clearTimeout(SC.t);const tick=async()=>{if(!SC.stream)return;
+   if(!SC.busy&&!SC.hold&&v.readyState>=2){SC.busy=true;try{const r=await det.detect(v),c=r&&r[0]&&r[0].rawValue,now=Date.now();
+    if(c&&!(c===SC.last&&now-SC.at<2500)){SC.last=c;SC.at=now;if(navigator.vibrate)navigator.vibrate(60);SC.on(c)}}catch(e){}SC.busy=false}
+   SC.t=setTimeout(tick,120)};tick()}
+ catch(e){$('#scStat').textContent=(e&&e.name==='NotAllowedError'?'The camera is blocked. Allow camera access for this app in your phone settings.':(e&&e.message)||'The camera did not start.')+' You can type the code below instead.'}}
+function scanStop(){clearTimeout(SC.t);if(SC.stream){SC.stream.getTracks().forEach(t=>t.stop());SC.stream=null}$('#scVid').srcObject=null}
+$('#scDlg').addEventListener('close',scanStop);
+$('#scDone').addEventListener('click',()=>$('#scDlg').close());
+$('#scForm').addEventListener('submit',e=>{e.preventDefault();const c=$('#scCode').value.trim();if(!c)return;$('#scCode').value='';SC.on&&SC.on(c)});
+const scMsg=h=>{$('#scMsg').innerHTML=h};
+// a code nobody has yet: an admin says which product it is (saved for good); a tech is told to pick from the list
+function scanAssign(code,done){
+ if(!isAdm()){scMsg(`<div class="sc-warn"><b>This barcode isn't set up yet.</b><br>Tap Done and pick the part from the list, and let the office know so they can add it. <small class="muted">(${esc(code)})</small></div>`);return}
+ SC.hold=true;scMsg(`<div class="sc-warn"><b>New barcode</b> <small class="muted">${esc(code)}</small><br>Which product is this? It's saved, so next time it's found right away.
+<input type="search" id="scFind" placeholder="Search products" autocomplete="off"><div class="res" id="scRes" hidden></div><button type="button" class="btn" id="scSkip">Skip</button></div>`);
+ const inp=$('#scFind');inp.focus();
+ inp.addEventListener('input',()=>showRes(inp,$('#scRes'),async id=>{const p=pById(id);scMsg(`<div>Saving the barcode on <b>${esc(p.name)}</b>…</div>`);
+  try{const r=await call('setBarcode',token,id,code);p.codes=r.codes;SC.hold=false;done(id)}catch(e){SC.hold=false;scMsg(`<div class="sc-warn">${esc(e.message)}</div>`)}}));
+ $('#scSkip').addEventListener('click',()=>{SC.hold=false;scMsg('')})}
+// Log items: a scan adds the product; a scanned brand replaces a hand-picked sibling of the same part
+function logScan(code){const p=byCode(code);
+ if(p&&p.active===false){scMsg(`<div class="sc-warn"><b>${esc(p.name)}</b> is hidden in Shop stock, so it can't be logged.</div>`);return}
+ if(p){logAdd(p.id);return}
+ scanAssign(code,logAdd)}
+function logAdd(id){const p=pById(id),g=(p.group||'').toLowerCase();let msg='Added';
+ const sib=g&&S.cart.find(c=>c.p!==id&&!c.sc&&(pById(c.p).group||'').toLowerCase()===g);
+ const have=S.cart.find(c=>c.p===id);
+ if(sib){msg=`Switched ${esc(pname(sib.p))} to`;if(have){have.q=fmt(+have.q+ +sib.q);have.sc=true;S.cart.splice(S.cart.indexOf(sib),1)}else{sib.p=id;sib.sc=true}}
+ else if(have){have.q=fmt(fixQ(id,+have.q+stepOf(id)));have.sc=true}else S.cart.push({p:id,q:1,sc:true});
+ renderCart();const n=S.cart.find(c=>c.p===id);
+ scMsg(`<div class="sc-ok">✓ ${msg} <b>${esc(p.name)}</b> · ${esc(n?n.q:1)} in the list. Scan the next part, or tap Done.</div>`)}
+// Shop stock: scan finds the product (opens it), or in Recount jumps to its count box
+$('#sScan').addEventListener('click',()=>scanOpen(code=>{const p=byCode(code);
+ const go=id=>{$('#scDlg').close();if(S.rc.on){S.rc.todo=false;S.rc.only=false;S.stype='';$('#sq').value='';renderStock();
+   const r=$(`#rcList [data-rcid="${CSS.escape(id)}"]`);if(r){r.scrollIntoView({block:'center'});const i=r.querySelector('input');setTimeout(()=>{i.focus();i.select()},250)}else toast('That product is hidden')}
+  else openProd(id)};
+ if(p)go(p.id);else scanAssign(code,go)},S.rc.on?'Scan to count':'Scan to find a product'));
+// product dialog: SKU, barcodes, print one label
+function pCodesDraw(p){$('#pCodes').hidden=!p;if(!p)return;$('#pSku').textContent=p.sku||'(given on save)';
+ $('#pCodeList').innerHTML=(p.codes||[]).length?p.codes.map(c=>`<span>${esc(c)}<button type="button" data-rmcode="${esc(c)}" aria-label="Remove barcode ${esc(c)}">×</button></span>`).join(''):'<small class="muted">No barcodes yet</small>'}
+$('#pCodeList').addEventListener('click',async e=>{const b=e.target.closest('[data-rmcode]');const p=adjId&&pById(adjId);if(!b||!p)return;
+ if(!confirm('Remove barcode '+b.dataset.rmcode+' from this product?'))return;
+ try{const r=await call('setBarcode',token,p.id,b.dataset.rmcode,true);p.codes=r.codes;pCodesDraw(p)}catch(err){fail(err)}});
+$('#pCodeScan').addEventListener('click',()=>{const p=adjId&&pById(adjId);if(!p)return;
+ scanOpen(async code=>{const o=byCode(code);
+  if(o&&o.id===p.id){scMsg(`<div class="sc-ok">✓ That code is already on this product.</div>`);return}
+  if(o){scMsg(`<div class="sc-warn">That barcode is already on <b>${esc(o.name)}</b>. Remove it there first.</div>`);return}
+  SC.hold=true;scMsg('<div>Saving…</div>');
+  try{const r=await call('setBarcode',token,p.id,code);p.codes=r.codes;pCodesDraw(p);$('#scDlg').close();toast('Barcode added')}catch(err){SC.hold=false;scMsg(`<div class="sc-warn">${esc(err.message)}</div>`)}},'Scan the barcode on the package')});
+$('#pLabel').addEventListener('click',()=>{const p=adjId&&pById(adjId);if(p&&p.sku)printLabels([p],'one');else toast('Save the product first')});
+// labels: QR with the SKU, name and SKU text; Avery 5160 sheets or one per label
+const LB={sel:new Set(),nobar:true};
+function lbDraw(){const q=$('#lbQ').value.trim().toLowerCase();
+ const list=D.products.filter(p=>p.sku&&(!LB.nobar||!(p.codes||[]).length)&&(!q||(p.name+' '+p.part+' '+p.sku).toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name));LB.shown=list.map(p=>p.id);
+ $('#lbNoBar').setAttribute('aria-pressed',LB.nobar);
+ $('#lbList').innerHTML=list.length?list.map(p=>`<label class="lb-row"><input type="checkbox" data-lb="${esc(p.id)}"${LB.sel.has(p.id)?' checked':''}><span>${esc(p.name)}<small>${esc(p.sku)}${p.part?' · #'+esc(p.part):''}</small></span></label>`).join(''):'<div class="empty">No products match.</div>';
+ $('#lbAll').checked=list.length>0&&list.every(p=>LB.sel.has(p.id));$('#lbGo').textContent=LB.sel.size?`Print ${LB.sel.size} label${LB.sel.size===1?'':'s'}`:'Print'}
+$('#lbOpen').addEventListener('click',()=>{LB.sel.clear();$('#lbQ').value='';lbDraw();$('#lbDlg').showModal()});
+$('#lbQ').addEventListener('input',lbDraw);
+$('#lbNoBar').addEventListener('click',()=>{LB.nobar=!LB.nobar;lbDraw()});
+$('#lbList').addEventListener('change',e=>{const id=e.target.dataset.lb;if(!id)return;e.target.checked?LB.sel.add(id):LB.sel.delete(id);lbDraw()});
+$('#lbAll').addEventListener('change',e=>{for(const id of LB.shown||[])e.target.checked?LB.sel.add(id):LB.sel.delete(id);lbDraw()});
+$('#lbCancel').addEventListener('click',()=>$('#lbDlg').close());
+$('#lbForm').addEventListener('submit',e=>{e.preventDefault();const ps=[...LB.sel].map(pById).filter(Boolean);if(!ps.length){toast('Tick the products to print');return}
+ $('#lbDlg').close();printLabels(ps,$('#lbSize').value)});
+async function printLabels(ps,size){try{await loadScan()}catch(e){fail(e);return}
+ $('#lbPrint').innerHTML=`<div class="lbs${size==='one'?' one':''}">${ps.map(p=>`<div class="lb">${TPIScan.qr(p.sku)}<div><b>${esc(p.name)}</b><span>${esc(p.sku)}</span></div></div>`).join('')}</div>`;
+ document.body.classList.add('plabels');const done=()=>{document.body.classList.remove('plabels');$('#lbPrint').innerHTML=''};
+ addEventListener('afterprint',done,{once:true});setTimeout(()=>window.print(),60)}
 // Product photos: a small thumbnail per product is kept on the phone (localStorage) and refreshed when its version changes.
 let TH={};try{TH=JSON.parse(localStorage.getItem('pthumbs')||'{}')||{}}catch(e){TH={}}
 const thumbHTML=id=>{const t=TH[id]&&D.photos&&D.photos[id]?TH[id].t:'';return t?`<img class="pthumb" src="${t}" alt="" loading="lazy">`:''};
@@ -1707,6 +1864,7 @@ function openProd(id,sup){adjId=id||null;fromSup=!id&&sup?sup:null;const p=id&&p
  $('#pName').value=c.name;$('#pType').value=c.type;$('#pPart').value=c.part;$('#pMin').value=c.min;$('#pCost').value=c.cost||'';
  $('#pCount').value=p?fmt(D.shop[id]||0):'';$('#pCountL').textContent=p?'Shop count now':'Starting shop count';
  $('#pTruck').value=c.onTruck?'1':'0';$('#pHide').checked=!c.active;$('#pHideL').hidden=!p;$('#pSave').disabled=false;
+ $('#pGroup').value=p?p.group||'':'';$('#pGroups').innerHTML=[...new Set(allProds().map(x=>x.group).filter(Boolean))].sort().map(g=>`<option value="${esc(g)}">`).join('');pCodesDraw(p);
  phShow(id);
  $('#pErr').hidden=true;$('#pdlg').showModal();if(p)document.activeElement.blur();else $('#pName').focus()}
 $('#slist').addEventListener('click',e=>{const r=e.target.closest('[data-pid]');if(!r||!isAdm())return;openProd(r.dataset.pid)});
@@ -1715,7 +1873,7 @@ $('#pCancel').addEventListener('click',()=>$('#pdlg').close());
 $('#pform').addEventListener('submit',async e=>{e.preventDefault();
  const p=adjId&&pById(adjId),cnt=$('#pCount').value.trim();
  const it={name:$('#pName').value.replace(/\s+/g,' ').trim(),type:$('#pType').value.replace(/\s+/g,' ').trim(),part:$('#pPart').value.trim(),
-  min:+$('#pMin').value||0,cost:+$('#pCost').value||0,onTruck:$('#pTruck').value==='1',active:!$('#pHide').checked};
+  min:+$('#pMin').value||0,cost:+$('#pCost').value||0,onTruck:$('#pTruck').value==='1',active:!$('#pHide').checked,group:$('#pGroup').value.replace(/\s+/g,' ').trim()};
  if(p){it.id=p.id;if(cnt!==''&&+cnt!==(D.shop[p.id]||0))it.count=+cnt}else it.count=cnt===''?0:+cnt;
  if(!it.name){toast('Give the product a name');return}
  $('#pSave').disabled=true;
@@ -2920,5 +3078,6 @@ load();
 }
 </script>
 
+<div id="lbPrint"></div>
 </body>
 </html>
