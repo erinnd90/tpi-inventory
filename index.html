@@ -709,6 +709,39 @@ a.srow:active,button.srow:active{background:light-dark(#dde9f5,#0d2f52)}
 .subnav .sback span{font-size:22px;line-height:1;margin-top:-2px}
 .subnav .sback:hover{background:var(--mist)}
 .subnav .scrumb{align-self:center;font-weight:600;color:var(--mute);margin-left:6px}
+
+/* truck service (oil, tires, registration) */
+.svgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.svcard{border:1.5px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column}
+.svcard.w{border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+.svhead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.svhead h4{margin:0;font-size:17px}.svhead small{display:block;color:var(--mute);font-size:13px}
+.svhead .x{margin-left:auto;background:none;border:0;color:var(--gd);font:600 13px Raleway,sans-serif;cursor:pointer;padding:6px}
+.svrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.svrow:first-of-type{border-top:0}
+.svic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--mist);color:var(--gd)}
+.svic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.svrow.st-due .svic{background:var(--warnbg);color:var(--warn)}
+.svrow.st-soon .svic{background:light-dark(#fff4d6,#3a2c0a);color:light-dark(#8a5a00,#ffcf66)}
+.svrow b{display:block;font-size:15px}.svrow small{display:block;color:var(--mute);font-size:13px}
+.svrow .bar{height:5px;border-radius:9px;background:var(--mist);margin-top:6px;overflow:hidden}
+.svrow .bar i{display:block;height:100%;border-radius:9px;background:var(--okc)}
+.svrow.st-soon .bar i{background:#e0a100}.svrow.st-due .bar i{background:var(--warn)}
+.tag.y{background:light-dark(#fff4d6,#3a2c0a);color:light-dark(#8a5a00,#ffcf66)}
+.tag.n{background:var(--mist);color:var(--mute)}
+.svfoot{margin-top:auto;display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line);background:var(--mist)}
+.svfoot .btn{flex:1}
+.svlist{list-style:none;padding:0;margin:0}
+.svlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:10px}
+.svlist li small{display:block;color:var(--mute);font-size:13px}
+.svlist li .r{text-align:right}
+.svlist a{color:var(--gd);font-size:13px;margin-right:10px}
+.svdel{background:none;border:0;color:var(--warn);font:600 13px Raleway,sans-serif;cursor:pointer;padding:4px 0}
+#svdlg .row2,#svsdlg .row2{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+#svErr,#svsErr{color:var(--warn);font-weight:600;margin:14px 0 0}
+.svhint{background:var(--mist);border-radius:12px;padding:10px 12px;margin-top:14px;font-size:14px}
+.ihint{background:var(--mist);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}
+.ihint a{color:var(--gd);font-weight:600}
 </style>
 </head>
 <body>
@@ -812,11 +845,8 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <form id="iform">
 <h2 style="font-size:24px">Weekly truck inspection</h2>
 <div id="iTruckWrap"><label class="l">Truck</label><div class="chips" id="iTrucks"></div></div>
-<div class="row2">
-<div><label class="l" for="iMiles">Current mileage</label><input id="iMiles" type="number" inputmode="numeric" min="1" required></div>
-<div><label class="l" for="iOil">Next oil change due at (miles)</label><input id="iOil" type="number" inputmode="numeric" min="1"></div>
-</div>
-<label class="l" for="iReg">Registration / inspection due date</label><input id="iReg" type="date">
+<label class="l" for="iMiles">Current mileage</label><input id="iMiles" type="number" inputmode="numeric" min="1" required style="max-width:260px">
+<div class="ihint" id="iSvc" hidden></div>
 <div id="iChecks"></div>
 <label class="l" for="iNotes">Any other issues we need to know about?</label><textarea id="iNotes" style="min-height:80px"></textarea>
 <label class="l" for="pExt">Photos of exterior and truck bed (at least one)</label><input id="pExt" type="file" accept="image/*" multiple data-kind="exterior"><small class="muted" id="nExt"></small>
@@ -829,13 +859,22 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <ul id="iList" style="padding:0;margin:0"></ul>
 </section>
 
+<section id="service-sec" class="sec">
+<div class="tools"><button type="button" class="btn p" id="svNew">＋ Log service</button><span class="muted" id="svIntro"></span></div>
+<div class="svgrid" id="svTrucks"></div>
+<h3 style="margin-top:32px" id="svListTtl">Service history</h3>
+<div class="tools" id="svTools"><select id="svTruckF" aria-label="Truck"><option value="">All trucks</option></select><select id="svTypeF" aria-label="Type"><option value="">Everything</option></select></div>
+<ul class="svlist" id="svList"></ul>
+<p class="muted" style="max-width:720px">Mileage comes from weekly inspections and service entries. Alerts go out when something is 500 miles or 30 days away, again when it&#39;s due, then once a week until it&#39;s logged.</p>
+</section>
+
 <section id="setHome-sec" class="sec">
 <div class="shome">
 <div class="sgrp"><div class="slist">
 <a class="srow me" href="#settings/account"><span id="shAv"></span><span class="stx"><b id="shName">My account</b><small id="shInfo"></small><small>Your profile picture and password</small></span><span class="sgo" aria-hidden="true">›</span></a>
 </div></div>
 <div class="sgrp" data-adm hidden><h4>Team and trucks</h4><div class="slist">
-<a class="srow" href="#settings/trucks"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6h11.5v10H2.5zM14 9.5h4l3.5 3.5v3H14"/><circle cx="6.5" cy="17.5" r="1.9"/><circle cx="17.5" cy="17.5" r="1.9"/></svg></span><span class="stx"><b>Trucks</b><small>Add or remove trucks and choose which tech drives each one.</small></span><span class="sgo" aria-hidden="true">›</span></a>
+<a class="srow" href="#settings/trucks"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6h11.5v10H2.5zM14 9.5h4l3.5 3.5v3H14"/><circle cx="6.5" cy="17.5" r="1.9"/><circle cx="17.5" cy="17.5" r="1.9"/></svg></span><span class="stx"><b>Trucks</b><small>Add or remove trucks, set oil, tire and registration schedules, and choose which tech drives each one.</small></span><span class="sgo" aria-hidden="true">›</span></a>
 <a class="srow" href="#settings/techs"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18.2 14.6c1.9.7 3.3 2.5 3.3 5.4"/></svg></span><span class="stx"><b>Techs &amp; accounts</b><small>Add people, reset passwords, pick who is an admin, or turn off access for someone who left.</small></span><span class="sgo" aria-hidden="true">›</span></a>
 </div></div>
 <div class="sgrp" data-adm hidden><h4>Tools</h4><div class="slist">
@@ -987,6 +1026,32 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <label class="l" for="inote">Office notes (what was done, who's fixing it)</label><textarea id="inote" style="min-height:80px"></textarea>
 </div>
 <div class="drow"><button type="button" class="btn" id="idel" hidden style="margin-right:auto;color:var(--warn)">Delete</button><button class="btn" value="cancel">Close</button><button class="btn p" value="save" id="isave" hidden>Save</button></div>
+</form></dialog>
+
+<dialog id="svdlg" aria-labelledby="svT"><form id="svform">
+<h3 id="svT">Log service</h3>
+<div id="svTruckWrap"><label class="l">Truck</label><div class="chips" id="svTrucksPick"></div></div>
+<label class="l">What was done?</label><div class="chips" id="svTypes"></div>
+<div class="row2"><div><label class="l" for="svDate">Date</label><input type="date" id="svDate" required></div>
+<div><label class="l" for="svMiles" id="svMilesL">Mileage</label><input type="number" id="svMiles" inputmode="numeric" min="0" step="1"></div></div>
+<div id="svRegWrap" hidden><label class="l" for="svReg">New registration runs out on</label><input type="date" id="svReg"></div>
+<div id="svCostWrap"><label class="l" for="svCost">Cost ($, optional)</label><input type="number" id="svCost" inputmode="decimal" min="0" step="any"></div>
+<label class="l" for="svNotes">Notes (shop, oil type, which tires)</label><textarea id="svNotes" style="min-height:70px" maxlength="1000"></textarea>
+<label class="l" for="svPh">Receipt photo (optional)</label><input type="file" id="svPh" accept="image/*" multiple><small class="muted" id="svPhN"></small>
+<div class="svhint" id="svNext" hidden></div>
+<p id="svErr" hidden></p>
+<div class="drow"><button type="button" class="btn" id="svCancel">Cancel</button><button class="btn p" id="svSave">Save</button></div>
+</form></dialog>
+
+<dialog id="svsdlg" aria-labelledby="svsT"><form id="svsform">
+<h3 id="svsT">Service schedule</h3>
+<p class="muted" id="svsSub"></p>
+<div class="row2"><div><label class="l" for="svsOil">Oil change every (miles)</label><input type="number" id="svsOil" inputmode="numeric" min="500" step="100"></div>
+<div><label class="l" for="svsTires">Tire rotation every (miles)</label><input type="number" id="svsTires" inputmode="numeric" min="500" step="100"></div></div>
+<label class="l" for="svsReg">Registration due</label><input type="date" id="svsReg">
+<p class="muted" style="margin-top:10px">Leave the miles blank to use the default. Logging a renewed registration updates the date for you.</p>
+<p id="svsErr" hidden></p>
+<div class="drow"><button type="button" class="btn" id="svsCancel">Cancel</button><button class="btn p" id="svsSave">Save</button></div>
 </form></dialog>
 
 <dialog id="pdlg"><form id="pform">
@@ -1141,7 +1206,7 @@ let P={};
 function status(m,bad){const s=$('#status');s.textContent=m||'';s.className='status'+(m?' on':'')+(bad?' bad':'')}
 let tt;function toast(m,undo){$('#tmsg').textContent=m;const u=$('#tundo');u.hidden=!undo;u.onclick=undo?async()=>{$('#toast').classList.remove('on');await undo()}:null;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),undo?8000:3000)}
 function fail(e){const m=(e&&e.message)||String(e);if(/SIGNED_OUT/.test(m)){signedOut();status('Please sign in again.',true)}else status(m,true)}
-function signedOut(){clearTimeout(CH.timer);Object.assign(CH,{ver:'',open:'',data:null,info:null,msgs:[],pend:[],loadedFor:'',last:''});$('#chatBadge').hidden=true;token=null;ls.set('tok',null);D=null;H2.voices=null;$('#nav').hidden=true;$('#who').textContent='Team chat, H2Bro and truck supplies.';location.hash='';show('login')}
+function signedOut(){clearTimeout(CH.timer);Object.assign(CH,{ver:'',open:'',data:null,info:null,msgs:[],pend:[],loadedFor:'',last:''});$('#chatBadge').hidden=true;token=null;M=null;ls.set('tok',null);D=null;H2.voices=null;$('#nav').hidden=true;$('#who').textContent='Team chat, H2Bro and truck supplies.';location.hash='';show('login')}
 
 async function load(quiet){
  if(!token){show('login');tpiBootDone();return}
@@ -1163,14 +1228,14 @@ const bagsTxt=(id,u)=>isBag(id)?` (${fmt(u*10)} bags)`:'';
 const galNote=(id,q)=>QUARTER.test(((P[id]&&P[id].name)||'').trim())?` · ${fmt(q*4)} gal`:'';
 const pname=id=>(P[id]&&P[id].name)||'Removed item';
 
-const SECS=['setHome','dash','log','chat','setH2','setPrices','trucks','stock','history','inspect','account','setTrucks','setTechs'];
+const SECS=['setHome','dash','log','chat','setH2','setPrices','trucks','stock','history','inspect','service','account','setTrucks','setTechs'];
 // hash route -> section; "admin" routes are hidden from techs
-const ROUTES={'log':{top:'fleet',sec:'log'},'chat':{top:'chat',sec:'chat'},'settings/h2bro':{top:'settings',sec:'setH2',admin:1},'settings/prices':{top:'settings',sec:'setPrices',admin:1},'trucks':{top:'fleet',sec:'dash',admin:1},'trucks/inventory':{top:'fleet',sec:'trucks'},'trucks/inspections':{top:'fleet',sec:'inspect'},
+const ROUTES={'log':{top:'fleet',sec:'log'},'chat':{top:'chat',sec:'chat'},'settings/h2bro':{top:'settings',sec:'setH2',admin:1},'settings/prices':{top:'settings',sec:'setPrices',admin:1},'trucks':{top:'fleet',sec:'dash',admin:1},'trucks/inventory':{top:'fleet',sec:'trucks'},'trucks/inspections':{top:'fleet',sec:'inspect'},'trucks/service':{top:'fleet',sec:'service'},
  'stock':{top:'fleet',sec:'stock',admin:1},'settings':{top:'settings',sec:'setHome'},'settings/account':{top:'settings',sec:'account'},'settings/trucks':{top:'settings',sec:'setTrucks',admin:1},'settings/techs':{top:'settings',sec:'setTechs',admin:1},'settings/history':{top:'settings',sec:'history',admin:1}};
 const isAdm=()=>D&&D.me.role==='admin';
 const canSee=v=>D&&ROUTES[v]&&(isAdm()||!ROUTES[v].admin);
 // Fleet & Supply holds everything inventory: logging, trucks, inspections and shop stock
-const SUBS=()=>({fleet:isAdm()?[['log','Log items'],['trucks','Trucks'],['trucks/inventory','Truck inventory'],['trucks/inspections','Inspections'],['stock','Shop stock']]:[['log','Log items'],['trucks/inventory','My truck'],['trucks/inspections','Inspection']],
+const SUBS=()=>({fleet:isAdm()?[['log','Log items'],['trucks','Trucks'],['trucks/inventory','Truck inventory'],['trucks/inspections','Inspections'],['trucks/service','Service'],['stock','Shop stock']]:[['log','Log items'],['trucks/inventory','My truck'],['trucks/inspections','Inspection'],['trucks/service','Service']],
  settings:[]});
 // Settings is a described list (Settings home); each page below it gets a "‹ Settings" back link instead of chips
 const SET_TTL={'settings/account':'My account','settings/trucks':'Trucks','settings/techs':'Techs & accounts','settings/h2bro':'H2Bro','settings/prices':'Supplier prices','settings/history':'History'};
@@ -1188,7 +1253,7 @@ function route(){if(!D){show('login');return}let v=location.hash.slice(1);
  const legacy={dash:'trucks',inspect:'trucks/inspections',history:'settings/history',account:'settings/account'};if(legacy[v])v=legacy[v];
  if(!canSee(v))v='chat';show(v);render(ROUTES[v].sec)}
 addEventListener('hashchange',route);
-function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setHome')renderSetHome();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat();else if(sec==='setH2')renderH2Setup();else if(sec==='setPrices')renderPrices()}
+function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setHome')renderSetHome();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='service')loadSvc();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat();else if(sec==='setH2')renderH2Setup();else if(sec==='setPrices')renderPrices()}
 
 /* H2Bro private chat (inside Messages). Each chat is saved on this device; past chats live in the Chats panel. */
 const H2_BOT='H2Bro',h2On=()=>chatOn()&&CH.open==='h2bro';
@@ -1754,10 +1819,10 @@ $('#addForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#apNam
 function renderTruckAdmin(){
  const cnt=t=>{const s=(D.truck||{})[t];return s?Object.values(s).filter(q=>q>1e-9).length:0};
  const who=t=>(D.team||[]).filter(u=>u.truck===t).map(u=>u.name).join(', ');
- $('#truckAdmin').innerHTML=D.trucks.map(t=>{const n=cnt(t),w=who(t);return `<div class="ci" data-truck="${esc(t)}"><div>${esc(t)}<br><small class="muted">${w?esc(w):'No one assigned'}${n?` · ${n} item${n>1?'s':''} on board`:''}</small></div><button type="button" class="btn" data-act="rmTruck" style="color:var(--warn)">Remove</button></div>`}).join('')||'<div class="empty">No trucks yet. Add one below.</div>';
+ $('#truckAdmin').innerHTML=D.trucks.map(t=>{const n=cnt(t),w=who(t);return `<div class="ci" data-truck="${esc(t)}"><div>${esc(t)}<br><small class="muted">${w?esc(w):'No one assigned'}${n?` · ${n} item${n>1?'s':''} on board`:''}</small></div><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn" data-sched="${esc(t)}">Service schedule</button><button type="button" class="btn" data-act="rmTruck" style="color:var(--warn)">Remove</button></span></div>`}).join('')||'<div class="empty">No trucks yet. Add one below.</div>';
 }
 const truckErr=err=>fail(/Unknown request/.test(err.message)?new Error('Adding and removing trucks needs the new server code. Paste Code.gs and deploy a New version.'):err);
-$('#truckAdmin').addEventListener('click',async e=>{const b=e.target.closest('[data-act=rmTruck]'),c=e.target.closest('[data-truck]');if(!b||!c)return;const t=c.dataset.truck;
+$('#truckAdmin').addEventListener('click',async e=>{const sc=e.target.closest('[data-sched]');if(sc){openSvSched(sc.dataset.sched);return}const b=e.target.closest('[data-act=rmTruck]'),c=e.target.closest('[data-truck]');if(!b||!c)return;const t=c.dataset.truck;
  if(!b.dataset.arm){b.dataset.arm=1;b.textContent=`Tap again to remove ${t}`;return}
  b.disabled=true;try{const r=await call('deleteTruck',token,t);toast(`${t} removed`+(r&&r.returned?` · ${r.returned} item${r.returned>1?'s':''} back to shop`:''));await load(true)}catch(err){b.disabled=false;truckErr(err)}});
 $('#addTruck').addEventListener('submit',async e=>{e.preventDefault();const n=$('#atName').value.trim();if(!n)return;
@@ -1792,6 +1857,7 @@ $('#prList').addEventListener('click',async e=>{const c=e.target.closest('[data-
 async function renderDash(){
  drawDash();
  if(!I){try{I=await call('getInspections',token)}catch(e){I=null}drawDash()}
+ try{M=await call('getService',token)}catch(e){}drawDash()
 }
 function drawDash(){
  const onT={};for(const t in D.truck)for(const p in D.truck[t])if(onTruck(p))onT[p]=(onT[p]||0)+Math.max(0,D.truck[t][p]);
@@ -1802,13 +1868,14 @@ function drawDash(){
  const open=I?I.list.filter(x=>['Flagged','Reviewed','Repair in Progress'].includes(x.status)):[];
  const dueTrucks=I?D.trucks.filter(t=>{const l=lastFor(t);return !l||daysAgo(l.date)>7}):[];
  const tile=(n,label,href,warn,extra)=>`<a class="tile${warn?' w':''}" href="${href}" ${extra||''} style="text-decoration:none;color:inherit"><b>${n}</b><span>${label}</span></a>`;
- const svcDue=I?D.trucks.filter(t=>{const l=lastFor(t);return l&&((l.oilDue&&l.miles>=l.oilDue)||(l.regDue&&daysAgo(l.regDue)>=0))}).length:'…';
- $('#dTiles').innerHTML=tile(I?open.length:'…','Inspections to review','#trucks/inspections',open.length)+tile(I?dueTrucks.length:'…','Trucks due for inspection','#trucks/inspections',dueTrucks.length)+tile(svcDue,'Oil change / registration due','#trucks',svcDue>0)+tile(money(truckVal),'Inventory on trucks (at cost)','#trucks/inventory');
+ const svcDue=M?M.trucks.filter(t=>svItems(t).some(x=>x.s.state==='due'||x.s.state==='soon')).length:'…';
+ $('#dTiles').innerHTML=tile(I?open.length:'…','Inspections to review','#trucks/inspections',open.length)+tile(I?dueTrucks.length:'…','Trucks due for inspection','#trucks/inspections',dueTrucks.length)+tile(svcDue,'Trucks due for service','#trucks/service',svcDue>0)+tile(money(truckVal),'Inventory on trucks (at cost)','#trucks/inventory');
  const tech=t=>((D.team||[]).find(u=>u.truck===t)||{}).name;
  $('#dTrucks').innerHTML=D.trucks.map(t=>{const T=D.truck[t]||{};let n=0,v=0;for(const p in T)if(T[p]>0&&onTruck(p)){n++;v+=T[p]*((P[p]&&P[p].cost)||0)}
   const l=lastFor(t),flags=[];
-  if(I){if(!l)flags.push('Never inspected');else{if(daysAgo(l.date)>7)flags.push('Inspection over a week old');if(l.oilDue&&l.miles>=l.oilDue)flags.push('Oil change due');if(l.regDue&&daysAgo(l.regDue)>=0)flags.push('Registration due');if(['Flagged','Repair in Progress'].includes(l.status))flags.push(l.status)}}
-  return `<div class="prow" data-go="trucks/inventory" data-truck="${esc(t)}"><div><b>${esc(t)}</b>${tech(t)?` <span class="muted">· ${esc(tech(t))}</span>`:''}<small>${n} item${n===1?'':'s'} · ${money(v)}${l?` · inspected ${esc(l.date)}`:''}</small>${flags.length?`<div class="pills" style="margin-top:4px">${flags.map(f=>`<span class="pill">${esc(f)}</span>`).join('')}</div>`:''}</div><span class="muted">›</span></div>`}).join('');
+  if(I){if(!l)flags.push('Never inspected');else{if(daysAgo(l.date)>7)flags.push('Inspection over a week old');if(['Flagged','Repair in Progress'].includes(l.status))flags.push(l.status)}}
+  const m=M&&M.trucks.find(x=>x.truck===t);if(m)for(const x of svItems(m))if(x.s.state==='due'||x.s.state==='soon')flags.push(x.label+(x.s.state==='due'?' due':' soon'));
+  return `<div class="prow" data-go="trucks/inventory" data-truck="${esc(t)}"><div><b>${esc(t)}</b>${tech(t)?` <span class="muted">· ${esc(tech(t))}</span>`:''}<small>${n} item${n===1?'':'s'} · ${money(v)}${l?` · inspected ${esc(l.date)}`:''}</small>${flags.length?`<div class="pills" style="margin-top:4px">${flags.map(f=>`<span class="pill${/ soon$/.test(f)?' y':''}">${esc(f)}</span>`).join('')}</div>`:''}</div><span class="muted">›</span></div>`}).join('');
  $('#dReorder').innerHTML=re.length?re.slice(0,8).map(r=>`<div class="prow" data-go="stock"><div>${esc(r.p.name)}<small>${esc(r.p.type)}${r.p.part?' · #'+esc(r.p.part):''}</small></div><div style="text-align:right"><b class="bd">${fmt(r.s)}</b><small>min ${fmt(r.p.min)}</small></div></div>`).join('')+(re.length>8?`<div class="prow" data-go="stock"><span class="muted">+ ${re.length-8} more</span><span class="muted">›</span></div>`:''):'<div class="prow"><span class="ok">✓ Nothing to reorder</span><span></span></div>';
  $('#dInsp').innerHTML=!I?'<div class="prow"><span class="muted">Loading…</span><span></span></div>':open.length?open.slice(0,6).map(x=>`<div class="prow" data-go="trucks/inspections" data-insp="${esc(x.id)}"><div><b>${esc(x.truck)}</b> <span class="muted">· ${esc(x.date)} · ${esc(x.tech)}</span><small>${esc(x.problems.split('; ').slice(0,3).join(', '))}${x.problems.split('; ').length>3?'…':''}</small></div>${statusTag(x.status)}</div>`).join(''):'<div class="prow"><span class="ok">✓ Nothing to review</span><span></span></div>';
  $('#dAct').innerHTML=D.history.length?D.history.slice(0,8).map(h=>`<div class="prow" data-go="settings/history"><div>${esc(h.action)}${h.truck?' · '+esc(h.truck):''} <span class="muted">· ${esc(h.tech)}</span><small>${esc(h.items.slice(0,3).map(i=>fmt(i.q)+' × '+i.n).join(', '))}${h.items.length>3?'…':''}</small></div><small>${esc(h.date)}</small></div>`).join(''):'<div class="prow"><span class="muted">Nothing logged yet</span><span></span></div>';
@@ -1840,9 +1907,8 @@ function renderInsp(){
  $('#iTrucks').innerHTML=trucks.map(t=>`<button type="button" class="chip" data-it="${esc(t)}" aria-pressed="${IT===t}">${esc(t)}</button>`).join('')||'<span class="muted">No truck is assigned to you yet. Ask the office to assign one.</span>';
  if(!I){$('#iChecks').innerHTML='<p class="muted">Loading…</p>';$('#iList').innerHTML='';$('#iSum').innerHTML='';return}
  $('#iChecks').innerHTML=I.checks.map(([k,label,ch])=>`<label class="l">${esc(label)}</label><div class="chips">${ch.map(v=>`<button type="button" class="chip" data-ck="${k}" data-v="${esc(v)}" aria-pressed="${IA[k]===v}">${esc(v)}</button>`).join('')}</div>`).join('');
- // prefill oil / registration from the truck's last inspection
- const last=lastFor(IT);
- if(last&&$('#iform').dataset.pf!==IT){$('#iform').dataset.pf=IT;if(last.oilDue)$('#iOil').value=last.oilDue;if(last.regDue)$('#iReg').value=last.regDue}
+ // what's coming up for this truck (from the service schedule)
+ drawISvc();
  // admin: one line per truck
  $('#iSum').innerHTML=''; const _unused=adm?`<table class="stack" style="margin-bottom:28px"><thead><tr><th>Truck</th><th>Last inspection</th><th class="n">Mileage</th><th>Oil change</th><th>Registration</th><th>Status</th></tr></thead><tbody>${D.trucks.map(t=>{const l=lastFor(t);if(!l)return `<tr><td data-l="Truck">${esc(t)}</td><td data-l="Last inspection"><span class="tag r">Never</span></td><td></td><td></td><td></td><td></td></tr>`;
   const late=daysAgo(l.date)>7,oil=l.oilDue&&l.miles>=l.oilDue,oilSoon=l.oilDue&&!oil&&l.oilDue-l.miles<500,reg=l.regDue&&daysAgo(l.regDue)>=0,regSoon=l.regDue&&!reg&&daysAgo(l.regDue)>-30;
@@ -1931,12 +1997,110 @@ $('#iform').addEventListener('submit',async e=>{e.preventDefault();if(!I)return;
  if(!iPhotos.exterior.length||!iPhotos.interior.length)return status('Add at least one exterior/bed photo and one interior photo.',true);
  const photos=[];for(const k in iPhotos)for(const d of iPhotos[k])photos.push({kind:k,data:d.data,mime:d.mime});
  const b=$('#iSave');b.disabled=true;b.textContent='Uploading…';status('');
- try{const r=await call('addInspection',token,{truck:IT,miles:$('#iMiles').value,oilDue:$('#iOil').value,regDue:$('#iReg').value,checks:IA,notes:$('#iNotes').value},photos);
+ try{const r=await call('addInspection',token,{truck:IT,miles:$('#iMiles').value,checks:IA,notes:$('#iNotes').value},photos);M=null;
   IA={};for(const k in iPhotos)iPhotos[k]=[];for(const s of ['#pExt','#pInt','#pIss'])$(s).value='';for(const s of ['#nExt','#nInt','#nIss'])$(s).textContent='';$('#iMiles').value='';$('#iNotes').value='';
   toast(r.flagged?'Inspection saved. Flagged for the office: '+r.problems.join(', '):'Inspection saved. Everything good.');
   S.iform=false;I=await call('getInspections',token);renderInsp();scrollTo(0,0);
  }catch(err){fail(err)}
  b.disabled=false;b.textContent='Submit inspection'});
+
+
+/* truck service: oil changes, tire rotations, registration */
+let M=null,SV={truck:'',type:'',photos:[]};
+const SV_IC={oil:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5s5.5 6 5.5 10a5.5 5.5 0 0 1-11 0c0-4 5.5-10 5.5-10z"/></svg>',
+ tires:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5V9M12 15v5.5M3.5 12H9M15 12h5.5"/></svg>',
+ reg:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/></svg>'};
+const svItems=t=>[{k:'oil',label:'Oil change',s:t.oil},{k:'tires',label:'Tire rotation',s:t.tires},{k:'reg',label:'Registration',s:t.reg}];
+const mi=n=>Math.round(n).toLocaleString()+' mi';
+const dShort=d=>{const [y,m,dd]=String(d).split('-').map(Number);return y?new Date(y,m-1,dd).toLocaleDateString(undefined,{month:'short',day:'numeric',year:y===new Date().getFullYear()?undefined:'numeric'}):''};
+function svLine(t,x){const s=x.s;let main,sub='',pct=null;
+ if(x.k==='reg'){if(!s.due){main='Not set';sub=isAdm()?'Tap Schedule to add the date':'The office hasn\'t added it yet'}
+  else{main=s.days<0?`${Math.abs(s.days)} day${s.days===-1?'':'s'} overdue`:s.days===0?'Due today':`Due ${dShort(s.due)} · ${s.days} day${s.days===1?'':'s'}`;sub=s.days<0?`Was due ${dShort(s.due)}`:s.last?`Renewed ${dShort(s.last.date)}`:'';pct=s.days<=0?1:Math.max(0,Math.min(1,1-s.days/365))}}
+ else{if(!s.due){main='No record yet';sub=`Log the last ${x.k==='oil'?'oil change':'rotation or new tires'} to start · every ${mi(s.every)}`}
+  else{main=s.left<=0?`${mi(-s.left)} overdue`:`${mi(s.left)} to go`;sub=`Due at ${mi(s.due)}`+(s.last?` · last ${dShort(s.last.date)} at ${mi(s.last.miles)}`:'')+` · every ${mi(s.every)}`;pct=Math.max(0,Math.min(1,1-s.left/s.every))}}
+ const tag=s.state==='due'?'<span class="tag r">Due</span>':s.state==='soon'?'<span class="tag y">Soon</span>':s.state==='ok'?'<span class="tag">OK</span>':'<span class="tag n">Not set</span>';
+ return `<div class="svrow st-${s.state}"><span class="svic">${SV_IC[x.k]}</span><div><b>${esc(x.label)}</b><small>${esc(main)}</small>${sub?`<small>${esc(sub)}</small>`:''}${pct!=null?`<div class="bar"><i style="width:${Math.round(pct*100)}%"></i></div>`:''}</div>${tag}</div>`}
+async function loadSvc(){renderSvc();
+ try{M=await call('getService',token);renderSvc()}catch(e){if(/Unknown request/.test(e.message))status('Truck service needs the new server code. It goes live within 5 minutes of the update.',true);else fail(e)}}
+function renderSvc(){
+ const adm=isAdm();
+ $('#svNew').hidden=!adm&&!D.me.truck;
+ $('#svIntro').textContent=adm?'':D.me.truck?'':'No truck is assigned to you yet. Ask the office to assign one.';
+ if(!M){$('#svTrucks').innerHTML='<p class="muted">Loading…</p>';$('#svList').innerHTML='';return}
+ $('#svTrucks').innerHTML=M.trucks.map(t=>{const it=svItems(t),bad=it.some(x=>x.s.state==='due');
+  return `<div class="svcard${bad?' w':''}"><div class="svhead"><div><h4>${esc(t.truck)}</h4><small>${t.miles?`${mi(t.miles)}${t.milesOn?' · as of '+esc(dShort(t.milesOn)):''}`:'No mileage yet'}</small></div>${adm?`<button type="button" class="x" data-svsched="${esc(t.truck)}">Schedule</button>`:''}</div>
+  ${it.map(x=>svLine(t,x)).join('')}
+  <div class="svfoot"><button type="button" class="btn" data-svlog="${esc(t.truck)}">Log service</button></div></div>`}).join('')||'<div class="empty">No trucks yet.</div>';
+ $('#svTools').hidden=!adm;$('#svListTtl').textContent=adm?'Service history':'Your truck\'s service history';
+ if(adm){const f=$('#svTruckF'),cur=f.value;f.innerHTML='<option value="">All trucks</option>'+D.trucks.map(t=>`<option${t===cur?' selected':''}>${esc(t)}</option>`).join('');
+  const g=$('#svTypeF'),cg=g.value;g.innerHTML='<option value="">Everything</option>'+M.types.map(t=>`<option${t===cg?' selected':''}>${esc(t)}</option>`).join('')}
+ const ft=adm?$('#svTruckF').value:'',fy=adm?$('#svTypeF').value:'';
+ const list=M.list.filter(x=>(!ft||x.truck===ft)&&(!fy||x.type===fy));
+ $('#svList').innerHTML=list.length?list.map(x=>{const mine=x.by===D.me.name&&Date.now()-x.ts<864e5;
+  return `<li><div><b>${esc(x.type)}</b> <span class="muted">· ${esc(x.truck)}</span><small>${esc(dShort(x.date))}${x.miles?' · '+mi(x.miles):''}${x.regUntil?' · good until '+esc(dShort(x.regUntil)):''} · ${esc(x.by)}</small>${x.notes?`<small>${esc(x.notes)}</small>`:''}${x.receipts.length?`<div style="margin-top:4px">${x.receipts.map((r,i)=>`<a href="${esc(r.url)}" target="_blank" rel="noopener">🧾 Receipt${x.receipts.length>1?' '+(i+1):''}</a>`).join('')}</div>`:''}</div>
+  <div class="r">${adm&&x.cost?`<b>${money(x.cost)}</b>`:''}${adm||mine?`<div><button type="button" class="svdel" data-svdel="${esc(x.id)}">Delete</button></div>`:''}</div></li>`}).join(''):'<div class="empty">Nothing logged yet. Tap Log service after an oil change, tire rotation or registration renewal.</div>';
+}
+['#svTruckF','#svTypeF'].forEach(s=>$(s).addEventListener('change',renderSvc));
+$('#service-sec').addEventListener('click',async e=>{
+ const lg=e.target.closest('[data-svlog]');if(lg)return openSvc(lg.dataset.svlog);
+ const sc=e.target.closest('[data-svsched]');if(sc)return openSvSched(sc.dataset.svsched);
+ const d=e.target.closest('[data-svdel]');if(!d)return;
+ if(!d.dataset.arm){d.dataset.arm=1;d.textContent='Tap again to delete';return}
+ d.disabled=true;try{M=await call('deleteService',token,d.dataset.svdel);toast('Service entry deleted');renderSvc()}catch(err){d.disabled=false;fail(err)}});
+$('#svNew').addEventListener('click',()=>openSvc(isAdm()?'':D.me.truck));
+function openSvc(truck){
+ const adm=isAdm();SV={truck:adm?(truck||''):D.me.truck,type:SV.type||'Oil change',photos:[]};
+ $('#svTruckWrap').hidden=!adm;$('#svCostWrap').hidden=!adm;
+ $('#svTrucksPick').innerHTML=D.trucks.map(t=>`<button type="button" class="chip" data-svt="${esc(t)}" aria-pressed="${SV.truck===t}">${esc(t)}</button>`).join('');
+ $('#svTypes').innerHTML=((M&&M.types)||['Oil change','Tire rotation','New tires','Registration renewed','Other repair']).map(t=>`<button type="button" class="chip" data-svy="${esc(t)}" aria-pressed="${SV.type===t}">${esc(t)}</button>`).join('');
+ $('#svDate').value=new Date().toLocaleDateString('en-CA');$('#svDate').max=$('#svDate').value;
+ const m=M&&M.trucks.find(x=>x.truck===SV.truck);$('#svMiles').value=m&&m.miles?m.miles:'';
+ for(const s of ['#svReg','#svCost','#svNotes','#svPh'])$(s).value='';$('#svPhN').textContent='';$('#svErr').hidden=true;
+ svFormSync();$('#svdlg').showModal();document.activeElement.blur()}
+function svFormSync(){const reg=SV.type==='Registration renewed',needMi=['Oil change','Tire rotation','New tires'].includes(SV.type);
+ $('#svRegWrap').hidden=!reg;$('#svReg').required=reg;$('#svMiles').required=needMi;
+ $('#svMilesL').textContent=needMi?'Mileage when it was done':'Mileage (optional)';
+ for(const b of $('#svTypes').children)b.setAttribute('aria-pressed',b.dataset.svy===SV.type);
+ for(const b of $('#svTrucksPick').children)b.setAttribute('aria-pressed',b.dataset.svt===SV.truck);
+ // show what comes next once this is saved
+ const m=M&&M.trucks.find(x=>x.truck===SV.truck),n=Number($('#svMiles').value)||0;let h='';
+ if(m&&SV.type==='Oil change'&&n)h=`Next oil change will be due at <b>${mi(n+m.oil.every)}</b>.`;
+ else if(m&&(SV.type==='Tire rotation'||SV.type==='New tires')&&n)h=`Next tire rotation will be due at <b>${mi(n+m.tires.every)}</b>.`;
+ else if(reg&&$('#svReg').value)h=`You'll get a reminder 30 days before ${esc(dShort($('#svReg').value))}.`;
+ $('#svNext').innerHTML=h;$('#svNext').hidden=!h}
+$('#svdlg').addEventListener('click',e=>{const t=e.target.closest('[data-svt]'),y=e.target.closest('[data-svy]');
+ if(t){SV.truck=t.dataset.svt;const m=M&&M.trucks.find(x=>x.truck===SV.truck);$('#svMiles').value=m&&m.miles?m.miles:'';svFormSync()}
+ if(y){SV.type=y.dataset.svy;svFormSync()}});
+['#svMiles','#svReg'].forEach(s=>$(s).addEventListener('input',svFormSync));
+$('#svCancel').addEventListener('click',()=>$('#svdlg').close());
+$('#svPh').addEventListener('change',async e=>{$('#svPhN').textContent='Preparing…';const got=[];
+ for(const f of [...e.target.files].slice(0,4)){try{got.push(await shrink(f))}catch(err){$('#svErr').textContent=err.message;$('#svErr').hidden=false}}
+ SV.photos=got;$('#svPhN').textContent=got.length?`${got.length} photo${got.length>1?'s':''} ready`:''});
+$('#svform').addEventListener('submit',async e=>{e.preventDefault();const err=m=>{$('#svErr').textContent=m;$('#svErr').hidden=false};
+ if(isAdm()&&!SV.truck)return err('Pick a truck.');
+ const b=$('#svSave');b.disabled=true;b.textContent=SV.photos.length?'Uploading…':'Saving…';$('#svErr').hidden=true;
+ try{M=await call('addService',token,{truck:SV.truck,type:SV.type,date:$('#svDate').value,miles:$('#svMiles').value,cost:isAdm()?$('#svCost').value:'',regUntil:$('#svReg').value,notes:$('#svNotes').value},SV.photos.map(p=>({data:p.data,mime:p.mime})));
+  $('#svdlg').close();toast(`${SV.type} logged for ${SV.truck}`);if(ROUTES[location.hash.slice(1)]&&ROUTES[location.hash.slice(1)].sec==='service')renderSvc();else route()}
+ catch(x){if(/SIGNED_OUT/.test(x.message)){$('#svdlg').close();fail(x)}else err(/Unknown request/.test(x.message)?'This needs the new server code. Try again in a few minutes.':x.message)}
+ b.disabled=false;b.textContent='Save'});
+let svsTruck='';
+async function openSvSched(t){svsTruck=t;if(!M){try{M=await call('getService',token)}catch(e){return fail(e)}}
+ const m=M.trucks.find(x=>x.truck===t);if(!m)return;
+ $('#svsT').textContent=t+' service schedule';$('#svsSub').textContent=`Defaults: oil every ${mi(M.defaults.oil)}, tires every ${mi(M.defaults.tires)}.`;
+ $('#svsOil').value=m.oilEvery||'';$('#svsOil').placeholder=M.defaults.oil;$('#svsTires').value=m.tireEvery||'';$('#svsTires').placeholder=M.defaults.tires;$('#svsReg').value=m.regSet||m.reg.due||'';
+ $('#svsErr').hidden=true;$('#svsdlg').showModal();document.activeElement.blur()}
+$('#svsCancel').addEventListener('click',()=>$('#svsdlg').close());
+$('#svsform').addEventListener('submit',async e=>{e.preventDefault();const b=$('#svsSave');b.disabled=true;
+ try{M=await call('saveTruckSchedule',token,svsTruck,{oil:$('#svsOil').value,tires:$('#svsTires').value,regDue:$('#svsReg').value});$('#svsdlg').close();toast(`${svsTruck} schedule saved`);
+  const sec=(ROUTES[location.hash.slice(1)]||{}).sec;if(sec==='service')renderSvc();else if(sec==='dash')drawDash()}
+ catch(x){if(/SIGNED_OUT/.test(x.message)){$('#svsdlg').close();fail(x)}else{$('#svsErr').textContent=/Unknown request/.test(x.message)?'This needs the new server code. Try again in a few minutes.':x.message;$('#svsErr').hidden=false}}
+ b.disabled=false});
+// inspection form: what's coming up for the picked truck
+async function drawISvc(){const box=$('#iSvc');if(!IT){box.hidden=true;return}
+ if(!M){box.hidden=true;try{M=await call('getService',token)}catch(e){return}}
+ const m=M.trucks.find(x=>x.truck===IT);if(!m){box.hidden=true;return}
+ const bits=[];if(m.oil.due)bits.push(`Oil change due at <b>${mi(m.oil.due)}</b>`);if(m.tires.due)bits.push(`tires at <b>${mi(m.tires.due)}</b>`);if(m.reg.due)bits.push(`registration <b>${esc(dShort(m.reg.due))}</b>`);
+ box.innerHTML=bits.length?bits.join(' · ')+'. <a href="#trucks/service">Service</a>':'No service schedule yet. <a href="#trucks/service">Set it up in Service</a>';box.hidden=false}
 
 $('#hmore').addEventListener('click',()=>{S.hlim+=100;renderHistory()});
 let pend=null;

@@ -3,6 +3,7 @@
 // v2: tapping an alert when the app is already open tells the open page where to go
 // (instead of navigating the window, which left a blank white screen on Android).
 // v3: each kind of alert has its own picture (messages, H2Bro, truck inspections).
+// v4: truck service reminders (tag maint-...) use the truck picture too.
 // Android and computers show the picture and a matching status-bar badge. iPhone always
 // shows the tpiOS icon for web app alerts, so there the title starts with an emoji instead.
 self.addEventListener('install', () => self.skipWaiting());
@@ -22,7 +23,7 @@ const APPLE = /AppleWebKit/.test(ua) && !/Chrome|Chromium|CriOS|Edg|Android|Fire
 function kindOf(d) {
   if (KINDS[d.kind]) return d.kind;
   const tag = String(d.tag || ''), title = String(d.title || '');
-  if (/^insp-/.test(tag) || /^Truck inspection/.test(title)) return 'inspection';
+  if (/^(insp|maint)-/.test(tag) || /^Truck inspection/.test(title)) return 'inspection';
   if (/^H2Bro\b/.test(title)) return 'h2bro';
   if (/^chat-/.test(tag)) return 'chat';
   return 'other';
