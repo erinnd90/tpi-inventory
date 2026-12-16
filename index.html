@@ -720,6 +720,16 @@ dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bac
 .h2-a.err{border-left-color:var(--warn);color:var(--warn)}
 .h2-src{margin-top:8px;font-size:13px;color:var(--mute);white-space:normal}
 .h2-src .tag{margin:2px 4px 0 0}
+.kb-tag{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 10px;border-radius:999px;background:light-dark(#e9f6ee,#14301f);color:light-dark(#1d6b3a,#8fdcab);font-size:12.5px;font-weight:600;text-decoration:none}
+a.kb-tag:hover{text-decoration:underline}
+.kb-save{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 12px;min-height:34px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
+.kb-save:hover{border-color:var(--g)}
+.kb-cats{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 2px}
+.kb-cats label{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;min-height:40px;border:1.5px solid var(--line);border-radius:999px;cursor:pointer;font-size:14px}
+.kb-cats label:has(input:checked){border-color:var(--g);background:var(--mist);font-weight:600}
+.kb-cats input{margin:0}
+#kbText{min-height:min(180px,22vh);max-height:46vh;font-size:15px;line-height:1.4}
+.kb-note{font-size:13.5px;color:var(--mute);margin:10px 0 0}
 .h2-who{font-size:12px;font-weight:700;color:var(--o);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px;white-space:normal}
 .h2-dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:4px;animation:h2b 1s infinite}
 .h2-dots span:nth-child(2){animation-delay:.15s}.h2-dots span:nth-child(3){animation-delay:.3s}
@@ -935,7 +945,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 </div></div>
 <div class="sgrp" data-adm hidden><h4>Tools</h4><div class="slist">
 <a class="srow" href="#settings/h2bro"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/><path d="M9.2 14.5a2.9 2.9 0 0 0 2.8 2.8"/></svg></span><span class="stx"><b>H2Bro</b><small>Connect Notion and Claude, sync the knowledge base, and set H2Bro&#39;s house style.</small></span><span class="sgo" aria-hidden="true">›</span></a>
-<button type="button" class="srow" id="meetSet"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7v10l-5.5-3.5"/></svg></span><span class="stx"><b>Video calls</b><small>The Google Meet link that 📹 opens in Messages.</small></span><span class="sgo" aria-hidden="true">›</span></button>
+<button type="button" class="srow" id="meetSet"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7v10l-5.5-3.5"/></svg></span><span class="stx"><b>Video calls</b><small>The Google Meet link that 📹 opens in one-on-one messages.</small></span><span class="sgo" aria-hidden="true">›</span></button>
 <a class="srow" href="#settings/prices"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.2V4h8.2l9.8 9.8-8.2 8.2z"/><circle cx="7.6" cy="8.6" r="1.5"/></svg></span><span class="stx"><b>Supplier prices</b><small>Keep product costs current from Heritage and SCP invoices in the office inbox.</small></span><span class="sgo" aria-hidden="true">›</span></a>
 <a class="srow" href="#settings/history"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span><span class="stx"><b>History</b><small>Every grab, use, return and delivery. Filter by action, tech or truck.</small></span><span class="sgo" aria-hidden="true">›</span></a>
 </div></div>
@@ -1214,6 +1224,20 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="drow"><span id="thActs" style="display:flex;gap:8px;flex-wrap:wrap;margin-right:auto"><button type="button" class="btn" id="thClose">Close thread</button><button type="button" class="btn" id="thLeave">Leave thread</button><button type="button" class="btn" id="thDel" style="color:var(--warn)">Delete</button></span><button class="btn" value="cancel" formnovalidate id="thCancel">Cancel</button><button type="button" class="btn p" id="thSave">Start thread</button></div>
 </form></dialog>
 
+<dialog id="kbDlg" aria-labelledby="kbTtl"><form method="dialog">
+<h3 id="kbTtl">📗 Save to knowledge base</h3>
+<p class="muted" id="kbWhere" style="margin:-4px 0 10px"></p>
+<div id="kbFrom"></div>
+<div id="kbBody">
+<label class="l" for="kbName">Title</label><input id="kbName" type="text" maxlength="200" placeholder="e.g. Green pool after a storm" autocomplete="off">
+<div id="kbCatW"><label class="l">Category</label><div class="kb-cats" id="kbCats"></div></div>
+<label class="l" for="kbText">What to save (fix it up if you like)</label><textarea id="kbText" maxlength="12000"></textarea>
+<p class="kb-note">It becomes a new page in Notion under TPI Knowledge Base &gt; Knowledge, and H2Bro can use it right away.</p>
+</div>
+<p id="kbErr" hidden style="color:var(--warn);font-weight:600;margin:12px 0 0;white-space:pre-line"></p>
+<div class="drow"><button class="btn" value="cancel" formnovalidate>Cancel</button><button type="button" class="btn p" id="kbSave">Save</button></div>
+</form></dialog>
+
 <dialog id="thList"><form method="dialog">
 <h3 id="thLTtl">Threads</h3>
 <p class="muted" style="margin:-4px 0 12px">Side conversations in this channel. 🔒 threads are only seen by the people in them.</p>
@@ -1252,9 +1276,9 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 </form></dialog>
 <dialog id="callDlg"><form method="dialog">
 <h3>Video calls with Google Meet</h3>
-<p class="muted">Save a Meet link once and 📹 opens it for everyone. It's free with your Google Workspace.</p>
+<p class="muted">Save a Meet link once. Then 📹 in any one-on-one message opens it for both of you. It's free with your Google Workspace.</p>
 <ol class="muted" style="padding-left:20px;margin:8px 0 12px"><li>Go to <a href="https://meet.google.com/" target="_blank" rel="noopener">meet.google.com</a> and sign in with the work account.</li><li>Tap <b>New meeting</b>, then <b>Create a meeting for later</b>.</li><li>Copy the link and paste it here.</li></ol>
-<label class="l" for="callKey">Team Meet link (all channels and DMs)</label><input id="callKey" type="text" inputmode="url" autocomplete="off" placeholder="https://meet.google.com/abc-defg-hij">
+<label class="l" for="callKey">Meet link for video calls</label><input id="callKey" type="text" inputmode="url" autocomplete="off" placeholder="https://meet.google.com/abc-defg-hij">
 <div id="callChWrap" hidden><label class="l" for="callChKey" id="callChLbl">Link just for this channel (optional)</label><input id="callChKey" type="text" inputmode="url" autocomplete="off" placeholder="Leave empty to use the team link"></div>
 <p class="muted" style="font-size:13px;margin:8px 0 0">Tip: in Meet's host controls, turn on Quick access so teammates join without waiting to be let in.</p>
 <div class="drow"><button class="btn" value="cancel" formnovalidate>Cancel</button><button type="button" class="btn p" id="callKeySave">Save</button></div>
@@ -1369,7 +1393,7 @@ async function h2LoadVoices(){if(H2.voices||H2.vLoading)return;H2.vLoading=1;try
 $('#h2V').addEventListener('change',e=>{ls.set(h2VKey(),e.target.value);h2VoiceUI();toast('Voice: '+e.target.selectedOptions[0].textContent)});
 const H2_IDEAS=['Pool turned green overnight. Where do I start?','Heater is showing an error code','Salt cell isn\'t making chlorine','How do I test a pump capacitor?'];
 // one question and its answer, drawn like Messages: avatar, name, time
-function h2Rows(t){const me=D?D.me.name:'Me',src=t.src&&t.src.length?`<div class="h2-src">From: ${t.src.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:'';
+function h2Rows(t,i){const me=D?D.me.name:'Me',src=(t.src&&t.src.length?`<div class="h2-src">From: ${t.src.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:'')+(t.kb?kbTag(t.kb):i!=null&&isAdm()&&t.a&&!t.err?`<button type="button" class="kb-save" data-h2kb="${i}">📗 Save to knowledge base</button>`:'');
  const row=(who,avh,ts,body,tag)=>`<div class="dc-m h2-m">${avh}<div class="dc-b"><div class="dc-meta"><b style="color:${who===H2_BOT?'var(--o)':`color-mix(in srgb,${avc(who)} 78%,var(--ink))`}">${esc(who)}</b>${tag||''}${ts?`<time>${esc(stamp(ts))}</time>`:''}</div>${body}</div></div>`;
  return row(me,av(me),t.qts,(t.img&&t.img.length?`<div class="h2-pics">${t.img.map(u=>`<button type="button" class="h2-pic" data-h2img aria-label="View photo"><img src="${esc(u)}" alt="Photo you sent"></button>`).join('')}</div>`:t.imgGone?'<p class="h2-gone">📷 Photo no longer saved on this phone</p>':'')+(t.q?`<div class="dc-txt">${esc(t.q).replace(/\n/g,'<br>')}</div>`:''))+
   row(H2_BOT,botAv(),t.ats,t.a!=null?`<div class="dc-txt${t.err?' h2-err':''}">${fmtText(t.a)}</div>${src}`:'<div class="dc-txt"><span class="h2-dots" aria-label="H2Bro is thinking"><span></span><span></span><span></span></span></div>','<span class="dc-role bot">BOT</span>')}
@@ -1377,7 +1401,7 @@ function renderH2(){
  const c=h2Cur(),t=c?c.turns:[],list=$('#h2List'),pend=H2.busy&&H2.pendFor===(c?c.id:'');
  let h=`<div class="dc-start">${botAv()}<h3>${c?esc(c.title):'H2Bro'}</h3><p>${c?`Chat started ${esc(stamp(c.turns[0]&&c.turns[0].qts||c.ts).replace(/^(Today|Yesterday)/,x=>x.toLowerCase()))}. Only you see it.`:'Ask me anything in the TPI Knowledge Base: water chemistry, equipment troubleshooting, heater codes, procedures. Tap 📷 to send a photo of cloudy water, an error code or a broken part. Only you see this chat.'}</p>`+
   (t.length||pend?'':`<p class="muted" style="margin-top:8px">Want the team to see the answer? Type <b>@H2Bro</b> and your question in any channel.</p><div class="h2-ideas">${H2_IDEAS.map(q=>`<button type="button" class="chip" data-h2q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`)+'</div>';
- let pd='';for(const x of t){const d=new Date(x.qts||c.ts).toDateString();if(x.qts&&d!==pd){h+=`<div class="dc-day"><span>${esc(dayLabel(x.qts))}</span></div>`;pd=d}h+=h2Rows(x)}
+ let pd='';for(const [i,x] of t.entries()){const d=new Date(x.qts||c.ts).toDateString();if(x.qts&&d!==pd){h+=`<div class="dc-day"><span>${esc(dayLabel(x.qts))}</span></div>`;pd=d}h+=h2Rows(x,i)}
  if(pend)h+=h2Rows({q:H2.q,img:H2.pimg,qts:Date.now()});
  list.innerHTML=h;h2Send();h2VoiceUI();h2LoadVoices();
  list.scrollTop=t.length||pend?list.scrollHeight:0}
@@ -1418,7 +1442,8 @@ $('#h2List').addEventListener('click',e=>{const b=e.target.closest('[data-h2img]
  $('#lbName').textContent='Photo you sent H2Bro';$('#lbOpen').style.display='none';box.innerHTML='<img alt="Photo you sent H2Bro">';box.querySelector('img').src=b.querySelector('img').src;$('#lbx').showModal()});
 $('#h2In').addEventListener('input',h2Grow);
 $('#h2In').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!coarse()){e.preventDefault();h2Ask($('#h2In').value)}});
-$('#h2List').addEventListener('click',e=>{const b=e.target.closest('[data-h2q]');if(b)h2Ask(b.dataset.h2q)});
+$('#h2List').addEventListener('click',e=>{const b=e.target.closest('[data-h2q]');if(b)return h2Ask(b.dataset.h2q);
+ const k=e.target.closest('[data-h2kb]');if(k){const c=h2Cur(),t=c&&c.turns[+k.dataset.h2kb];if(t)openKb({q:t.q,a:t.a,src:t.src||[],conv:c.id,qts:t.qts})}});
 $('#h2New').addEventListener('click',h2NewChat);
 /* Past chats */
 function h2HistDraw(){const q=$('#h2HistQ').value.trim().toLowerCase(),cur=h2CurId();
@@ -1447,6 +1472,32 @@ $('#h2Setup').addEventListener('submit',async e=>{e.preventDefault();const b=$('
  try{const s=await call('h2SaveSetup',token,{notion:$('#h2N').value,claude:$('#h2C').value});$('#h2N').value='';$('#h2C').value='';$('#h2Stat').innerHTML=h2StatHTML(s);toast('Saved')}catch(err){fail(err)}finally{b.disabled=false;b.textContent='Save keys'}});
 $('#h2Sync').addEventListener('click',async()=>{const b=$('#h2Sync');b.disabled=true;b.textContent='Reading Notion…';
  try{const s=await call('h2SyncNow',token);$('#h2Stat').innerHTML=h2StatHTML(s);toast(`Read ${s.articles} articles`)}catch(err){fail(err)}finally{b.disabled=false;b.textContent='Sync knowledge base now'}});
+
+/* Save to knowledge base (admins): a chat answer becomes a new page in the Notion Knowledge database */
+let kbCtx=null;
+const kbErr=e=>{if(/SIGNED_OUT/.test(e.message))return fail(e);$('#kbErr').textContent=/Unknown request/.test(e.message)?'Saving to the knowledge base needs the newest server code. It goes live within 5 minutes of an update, so try again shortly.':e.message;$('#kbErr').hidden=false};
+async function openKb(x){kbCtx=x;const d=$('#kbDlg');
+ $('#kbWhere').textContent='Loading…';$('#kbFrom').innerHTML='';$('#kbBody').hidden=true;$('#kbErr').hidden=true;$('#kbSave').hidden=true;d.showModal();
+ try{const r=await call('kbDraft',token,x.msg?{ch:x.ch,msg:x.msg}:{q:x.q,a:x.a,src:x.src});if(kbCtx!==x)return;
+  if(r.saved){$('#kbWhere').textContent='This message is already in the knowledge base.';$('#kbFrom').innerHTML=kbTag(r.saved);return}
+  $('#kbWhere').textContent='From '+r.where+(r.from?' · answer by '+r.from:'');
+  $('#kbFrom').innerHTML=r.q?`<div class="th-from"><b>${esc(r.qFrom||(x.msg?'Question':D.me.name))}</b>: ${esc(r.q)}</div>`:'';
+  $('#kbName').value=r.title||'';$('#kbText').value=r.text||'';
+  $('#kbCatW').hidden=!(r.cats||[]).length;
+  $('#kbCats').innerHTML=(r.cats||[]).map(c=>`<label><input type="checkbox" value="${esc(c)}"${(r.picked||[]).includes(c)?' checked':''}> ${esc(c)}</label>`).join('');
+  $('#kbBody').hidden=false;$('#kbSave').hidden=false;if(!coarse())$('#kbName').focus()}
+ catch(e){if(kbCtx===x){$('#kbWhere').textContent='';kbErr(e)}}}
+$('#kbDlg').addEventListener('close',()=>{kbCtx=null});
+$('#kbSave').addEventListener('click',async()=>{const x=kbCtx,b=$('#kbSave');if(!x)return;$('#kbErr').hidden=true;
+ if(!$('#kbName').value.trim()){kbErr(new Error('Give it a title.'));$('#kbName').focus();return}
+ b.disabled=true;b.textContent='Saving to Notion…';
+ try{const v={title:$('#kbName').value,text:$('#kbText').value,cats:[...document.querySelectorAll('#kbCats input:checked')].map(i=>i.value)};
+  if(x.msg)Object.assign(v,{ch:x.ch,msg:x.msg});else Object.assign(v,{q:x.q,src:x.src});
+  const r=await call('kbSave',token,v);
+  if(x.msg){if(x.m)x.m.kb=r.url;CH.ver='';CH.last='';drawMain();chatTick(true)}
+  else{const all=h2Convs(),c=all.find(y=>y.id===x.conv),t=c&&c.turns.find(y=>y.qts===x.qts&&y.q===x.q);if(t){t.kb=r.url;h2SaveConvs(all)}if(h2On())renderH2()}
+  $('#kbDlg').close();toast(r.existed?'That one was already in the knowledge base':r.live===false?'Saved to Notion. H2Bro picks it up at the next sync.':'Saved. H2Bro knows it now.')}
+ catch(e){kbErr(e)}finally{b.disabled=false;b.textContent='Save'}});
 
 /* supplier prices (Settings): Heritage + SCP invoices from office@ set product costs */
 const SP={d:null,tab:'New',busy:false};
@@ -1957,7 +2008,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instShow').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 54 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 56 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -2488,7 +2539,7 @@ function chatApply(r,open){
  if(r.same){drawSide();drawHead();return}
  CH.ver=r.ver;CH.data=r;if(r.sched)CH.sched=r.sched;drawSchBar();
  if(r.must){CH.mustMine=r.must.mine||[];if(open&&open===CH.open)CH.mr=r.must.open||{}}
- if(open&&open===CH.open){CH.call=r.call||null;CH.meet=r.meet||'';drawCallBar();
+ if(open&&open===CH.open){CH.call=r.call||null;CH.meet=r.meet||'';CH.meetBusy=r.meetBusy||'';drawCallBar();
   CH.info=r.open||{missing:true};CH.reads=r.reads||{};CH.h2typing=!!r.h2typing;
   const first=r.msgs[0];
   let older=CH.loadedFor===CH.open&&first?CH.msgs.filter(m=>m.ts<first.ts):[];
@@ -2507,7 +2558,7 @@ function badge(){const d=CH.data;if(!d)return;let n=0;
 function renderChat(){
  let id=CH.want||'';
  if(!id&&!narrow())id=ls.get('chatCh')||'general';
- if(id!==CH.open){CH.open=id;CH.call=null;CH.meet='';drawSchBar();drawCallBar();CH.msgs=[];CH.more=false;CH.loadedFor='';CH.info=null;CH.reply=null;CH.edit=null;CH.sel=null;CH.stick=true;CH.last='';closeEmo();$('#dcPop').hidden=true;
+ if(id!==CH.open){CH.open=id;CH.call=null;CH.meet='';CH.meetBusy='';drawSchBar();drawCallBar();CH.msgs=[];CH.more=false;CH.loadedFor='';CH.info=null;CH.reply=null;CH.edit=null;CH.sel=null;CH.stick=true;CH.last='';closeEmo();$('#dcPop').hidden=true;
   h2HistClose();if(id==='h2bro')h2Fresh();
   if(id&&id!=='h2bro'){const t=$('#dcText');t.value=ls.get('draft:'+id)||'';fitTa()}}
  if(id)ls.set('chatCh',id);
@@ -2560,7 +2611,7 @@ function drawHead(){const o=chInfo();$('#h2New').hidden=$('#h2Hist').hidden=true
  bell.title=muted?'Muted: no phone alerts except @mentions. Tap to unmute.':'Mute phone alerts for this channel';bell.setAttribute('aria-label',bell.title);
  $('#dcGear').hidden=o.dm||!isAdm()||!c;
  if(c){const ts=thAll().filter(t=>t.ch===c.id&&!t.closed),un=ts.some(thUn),n=$('#dcThrN');$('#dcThr').hidden=!ts.length&&!thCan(c.id)&&!thAll().some(t=>t.ch===c.id);n.textContent=ts.length||'';n.classList.toggle('un',un)}
- $('#dcCall').hidden=!o.canPost&&!(CH.call);
+ $('#dcCall').hidden=!o.dm||(!o.canPost&&!CH.call);
 }
 function drawMain(){
  $('#dc').classList.toggle('open',!!CH.open);$('#dc').classList.toggle('bot',CH.open==='h2bro');
@@ -2615,16 +2666,17 @@ function msgHtml(m,cont,bare,extra){
  let srcs='';if(bot&&m.text){const k=m.text.lastIndexOf('\n\n📚 ');if(k>=0){srcs=`<div class="h2-src">From: ${m.text.slice(k+4).split(' · ').map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`;m={...m,text:m.text.slice(0,k)}}}
  const rep=m.reply?`<div class="dc-rep" data-jump="${esc(m.reply.id||'')}">${m.reply.gone?'<span><i>Original message was deleted</i></span>':`${m.reply.from===H2_BOT?botAv():av(m.reply.from)}<b style="color:${avc(m.reply.from)}">${esc(m.reply.from)}</b><span>${m.reply.text?esc(m.reply.text.replace(/\s*📚.*$/s,'')):'<i>Photo or file</i>'}</span>`}</div>`:'';
  const mrTag=mr?'<span class="mr-tag">📌 Must read</span>':'';
- const text=m.text?`<div class="dc-txt${bigEmoji(m.text)?' big':''}">${fmtText(m.text)}${m.edited?' <small class="dc-ed">(edited)</small>':''}</div>${srcs}`:'';
+ const text=m.text?`<div class="dc-txt${bigEmoji(m.text)?' big':''}">${fmtText(m.text)}${m.edited?' <small class="dc-ed">(edited)</small>':''}</div>${srcs}${kbTag(m.kb)}`:'';
  const at=m.att||[],att=at.length?`<div class="dc-att n${Math.min(at.length,4)}">${at.map((a,i)=>attHtml(a,i,at.length===1)).join('')}</div>`:'';
  const rk=Object.keys(m.react||{});
  const reacts=rk.length?`<div class="dc-reacts">${rk.map(e=>{const ns=m.react[e];return `<button type="button" class="dc-r${ns.some(isMe)?' me':''}" data-react="${esc(e)}" title="${esc(ns.join(', '))}">${esc(e)}<b>${ns.length}</b></button>`}).join('')}</div>`:'';
  const inCh=thCan(CH.open);
- const tools=m.pending||bare?'':`<div class="dc-tools">${topEmo(coarse()?5:6).map(e=>`<button type="button" data-react="${e}" aria-label="React ${e}">${e}</button>`).join('')}<button type="button" data-act="emoji" class="dc-more-e" title="More reactions" aria-label="More reactions">More</button><i class="dc-tsep" aria-hidden="true"></i><button type="button" data-act="reply" title="Reply" aria-label="Reply">↩</button>${inCh?'<button type="button" data-act="thread" title="Start a thread" aria-label="Start a thread">🧵</button>':''}${mine&&m.text?'<button type="button" data-act="edit" title="Edit" aria-label="Edit">✎</button>':''}${mine||isAdm()?'<button type="button" data-act="del" title="Delete" aria-label="Delete">🗑</button>':''}</div>`;
+ const tools=m.pending||bare?'':`<div class="dc-tools">${topEmo(coarse()?5:6).map(e=>`<button type="button" data-react="${e}" aria-label="React ${e}">${e}</button>`).join('')}<button type="button" data-act="emoji" class="dc-more-e" title="More reactions" aria-label="More reactions">More</button><i class="dc-tsep" aria-hidden="true"></i><button type="button" data-act="reply" title="Reply" aria-label="Reply">↩</button>${inCh?'<button type="button" data-act="thread" title="Start a thread" aria-label="Start a thread">🧵</button>':''}${isAdm()&&m.text&&!m.kb?'<button type="button" data-act="kb" title="Save to knowledge base" aria-label="Save to knowledge base">📗</button>':''}${mine&&m.text?'<button type="button" data-act="edit" title="Edit" aria-label="Edit">✎</button>':''}${mine||isAdm()?'<button type="button" data-act="del" title="Delete" aria-label="Delete">🗑</button>':''}</div>`;
  const pend=m.pending?`<div class="dc-pend${m.failed?' bad':''}">${m.failed?`Not sent: ${esc(m.failed)} <button type="button" data-act="retry">Retry</button><button type="button" data-act="drop">Remove</button>`:esc(m.progress||'Sending…')}</div>`:'';
  const head=cont?'':`<div class="dc-meta"><b style="color:color-mix(in srgb,${avc(m.from)} 78%,var(--ink))">${esc(m.from)}</b>${role}<time>${esc(stamp(m.ts))}</time></div>`;
  return `<div class="dc-m${cont?' cont':''}${!mine&&mentionsMe(m.text)?' ment':''}${m.pending?' pending':''}${mr?' must':''}${CH.sel===key?' sel':''}" data-id="${esc(key)}">${rep}${cont?`<time class="dc-gut">${esc(tm(m.ts))}</time>`:bot?botAv():av(m.from)}<div class="dc-b">${head}${mrTag}${text}${att}${mr&&!mr.pend?mrFoot(mr,m):''}${reacts}${pend}${extra||''}</div>${tools}</div>`;
 }
+const kbTag=u=>!u?'':isAdm()&&typeof u==='string'&&/^https:\/\/[\w.-]*notion\.(so|site|com)\//.test(u)?`<a class="kb-tag" href="${esc(u)}" target="_blank" rel="noopener" title="Open the page in Notion">📗 In the knowledge base</a>`:'<span class="kb-tag">📗 In the knowledge base</span>';
 const ar=(a,one)=>one&&a.w&&a.h?` style="aspect-ratio:${a.w}/${a.h};width:min(${Math.round(340*a.w/a.h)}px,100%)"`:'';
 const gifOk=u=>/^https:\/\/([a-z0-9-]+\.)*(klipy\.com|giphy\.com)\//i.test(String(u||''));
 function attHtml(a,i,one){
@@ -2857,6 +2909,7 @@ $('#dcMsgs').addEventListener('click',e=>{
  if(act==='reply')return startReply(m);
  if(act==='thread'){CH.sel=null;const t=thAll().find(x=>x.start===m.id&&x.ch===CH.open&&!x.priv);if(t){location.hash='#chat/'+encodeURIComponent(t.id);return}return openThDlg({ch:CH.open,start:m})}
  if(act==='edit')return startEdit(m);
+ if(act==='kb'){CH.sel=null;for(const r of document.querySelectorAll('.dc-m.sel'))r.classList.remove('sel');return openKb({ch:CH.open,msg:m.id,m})}
  if(act==='del'){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Delete?';return}return delMsg(id)}
  if(act==='retry')return sendPending(m);
  if(act==='drop'){CH.pend=CH.pend.filter(x=>x!==m);CH.last='';return drawMain()}
@@ -2982,14 +3035,15 @@ function meetOpen(u){if(!/^https:\/\/meet\.google\.com\//.test(u||''))return fal
 async function callGo(){if(CALL.busy)return;const ch=CH.open;if(!ch||ch==='h2bro')return;
  const live=CH.call&&CH.call.url,pre=live||CH.meet||'';
  if(!pre){if(isAdm())meetDlg(ch);else toast("Video calls aren't set up yet. Ask an admin.");return}
+ if(!live&&CH.meetBusy){toast(CH.meetBusy+' are on a video call right now. Try again when they finish.');return}
  meetOpen(pre);   // open right away, inside the tap, so phones don't block it
  if(live)return;
  CALL.busy=true;const b=$('#dcCall');b.disabled=true;
- try{const r=await call('callStart',token,ch);if(r.off)toast("Video calls aren't set up yet. Ask an admin.");else if(r.started)toast('Call started. Everyone here got a Join card.');chatTick(true)}
+ try{const r=await call('callStart',token,ch);if(r.off)toast("Video calls aren't set up yet. Ask an admin.");else if(r.started)toast('Call started. They got a Join card and an alert.');chatTick(true)}
  catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);toast(e.message);chatTick(true)}
  finally{CALL.busy=false;b.disabled=false}}
 async function meetDlg(ch){const o=ch&&chInfo(),w=$('#callChWrap');$('#callKey').value='';$('#callChKey').value='';
- w.hidden=!(o&&!o.dm&&!o.thread);if(!w.hidden)$('#callChLbl').textContent='Link just for #'+o.name+' (optional)';
+ w.hidden=true;if(!w.hidden)$('#callChLbl').textContent='Link just for #'+o.name+' (optional)';
  $('#callDlg').dataset.ch=w.hidden?'':ch;$('#callDlg').showModal();
  try{const r=await call('callSetup',token,w.hidden?{}:{ch});$('#callKey').value=r.link||'';$('#callChKey').value=r.chLink||''}catch(e){}}
 $('#dcCall').addEventListener('click',callGo);
