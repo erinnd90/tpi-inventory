@@ -1016,6 +1016,9 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div id="chMem" class="chmem" hidden></div>
 <label class="l">Who can post</label>
 <div class="rad"><label><input type="radio" name="chPost" value="everyone" checked> Everyone</label><label><input type="radio" name="chPost" value="admins"> Only admins (everyone can read)</label></div>
+<label class="l">Threads 🧵</label>
+<div class="rad" style="margin-bottom:4px"><label><input type="radio" name="chThr" value="off" checked> Off: no threads in this channel</label><label><input type="radio" name="chThr" value="everyone"> On: anyone can start a thread</label><label><input type="radio" name="chThr" value="admins"> On: only admins start threads</label><label><input type="radio" name="chThr" value="members"> On: only people I pick start threads</label></div>
+<div id="chThrWho" class="chmem" hidden></div>
 <p id="chErr" hidden style="color:var(--warn);font-weight:600;margin:12px 0 0"></p>
 <div class="drow"><button type="button" class="btn" id="chDel" hidden style="margin-right:auto;color:var(--warn)">Delete channel</button><button class="btn" value="cancel" formnovalidate>Cancel</button><button type="button" class="btn p" id="chSave">Save</button></div>
 </form></dialog>
@@ -2053,6 +2056,7 @@ function drawSide(){
 /* threads: side conversations inside a channel; private ones only show for the people in them */
 const thAll=()=>CH.data&&CH.data.threads||[];
 const thGet=id=>thAll().find(t=>t.id===id);
+const thCan=ch=>{const c=CH.data&&CH.data.channels.find(x=>x.id===ch);return !!(c&&c.canThr)};
 const thCanEdit=t=>!!t&&(isAdm()||isMe(t.by));
 const thUn=t=>t.in&&!t.closed&&t.id!==CH.open?(t.muted?t.ment:t.unread):0;
 function thSide(ch,cnt){return thAll().filter(t=>t.ch===ch&&!t.closed&&(t.in||t.id===CH.open)).sort((a,b)=>b.last-a.last).map(t=>
@@ -2082,7 +2086,7 @@ function drawHead(){const o=chInfo();$('#h2New').hidden=$('#h2Hist').hidden=true
  const bell=$('#dcBell');bell.hidden=o.dm||!c;bell.textContent=muted?'🔕':'🔔';bell.setAttribute('aria-pressed',muted);
  bell.title=muted?'Muted: no phone alerts except @mentions. Tap to unmute.':'Mute phone alerts for this channel';bell.setAttribute('aria-label',bell.title);
  $('#dcGear').hidden=o.dm||!isAdm()||!c;
- if(c){const ts=thAll().filter(t=>t.ch===c.id&&!t.closed),un=ts.some(thUn),n=$('#dcThrN');$('#dcThr').hidden=false;n.textContent=ts.length||'';n.classList.toggle('un',un)}
+ if(c){const ts=thAll().filter(t=>t.ch===c.id&&!t.closed),un=ts.some(thUn),n=$('#dcThrN');$('#dcThr').hidden=!ts.length&&!thCan(c.id)&&!thAll().some(t=>t.ch===c.id);n.textContent=ts.length||'';n.classList.toggle('un',un)}
 }
 function drawMain(){
  $('#dc').classList.toggle('open',!!CH.open);$('#dc').classList.toggle('bot',CH.open==='h2bro');
@@ -2139,7 +2143,7 @@ function msgHtml(m,cont,bare,extra){
  const at=m.att||[],att=at.length?`<div class="dc-att n${Math.min(at.length,4)}">${at.map((a,i)=>attHtml(a,i,at.length===1)).join('')}</div>`:'';
  const rk=Object.keys(m.react||{});
  const reacts=rk.length?`<div class="dc-reacts">${rk.map(e=>{const ns=m.react[e];return `<button type="button" class="dc-r${ns.some(isMe)?' me':''}" data-react="${esc(e)}" title="${esc(ns.join(', '))}">${esc(e)}<b>${ns.length}</b></button>`}).join('')}</div>`:'';
- const inCh=CH.data&&CH.data.channels.some(c=>c.id===CH.open);
+ const inCh=thCan(CH.open);
  const tools=m.pending||bare?'':`<div class="dc-tools">${topEmo(coarse()?5:6).map(e=>`<button type="button" data-react="${e}" aria-label="React ${e}">${e}</button>`).join('')}<button type="button" data-act="emoji" class="dc-more-e" title="More reactions" aria-label="More reactions">More</button><i class="dc-tsep" aria-hidden="true"></i><button type="button" data-act="reply" title="Reply" aria-label="Reply">↩</button>${inCh?'<button type="button" data-act="thread" title="Start a thread" aria-label="Start a thread">🧵</button>':''}${mine&&m.text?'<button type="button" data-act="edit" title="Edit" aria-label="Edit">✎</button>':''}${mine||isAdm()?'<button type="button" data-act="del" title="Delete" aria-label="Delete">🗑</button>':''}</div>`;
  const pend=m.pending?`<div class="dc-pend${m.failed?' bad':''}">${m.failed?`Not sent: ${esc(m.failed)} <button type="button" data-act="retry">Retry</button><button type="button" data-act="drop">Remove</button>`:esc(m.progress||'Sending…')}</div>`:'';
  const head=cont?'':`<div class="dc-meta"><b style="color:color-mix(in srgb,${avc(m.from)} 78%,var(--ink))">${esc(m.from)}</b>${role}<time>${esc(stamp(m.ts))}</time></div>`;
@@ -2543,11 +2547,14 @@ function openChDlg(c){chEdit=c||null;$('#chTtl').textContent=c?'Edit #'+c.name:'
  for(const r of document.querySelectorAll('[name=chSee]'))r.checked=r.value===(c&&c.see||'everyone');
  const mem=(c&&c.members||[]).map(n=>n.toLowerCase());
  $('#chMem').innerHTML='<p class="muted" style="margin:4px 0 6px">Who\'s in this channel (you are always in it):</p>'+CH.people.map(p=>`<label><input type="checkbox" value="${esc(p.name)}"${isMe(p.name)?' checked disabled':mem.includes(p.name.toLowerCase())?' checked':''}> ${av(p.name)} ${esc(p.name)}${p.role==='admin'?' <small class="muted">admin</small>':''}</label>`).join('');
+ for(const r of document.querySelectorAll('[name=chThr]'))r.checked=r.value===(c&&c.thr||'off');
+ const tw=(c&&c.thrWho||[]).map(n=>n.toLowerCase());
+ $('#chThrWho').innerHTML='<p class="muted" style="margin:4px 0 6px">Who can start threads (admins always can; everyone who can see the channel can still read and reply):</p>'+CH.people.map(p=>{const a=p.role==='admin';return `<label><input type="checkbox" value="${esc(p.name)}"${a||tw.includes(p.name.toLowerCase())?' checked':''}${a?' disabled':''}> ${av(p.name)} ${esc(p.name)}${a?' <small class="muted">admin</small>':''}</label>`}).join('');
  drawChMem();
  $('#chErr').hidden=true;const d=$('#chDel');d.hidden=!c;d.textContent='Delete channel';d.dataset.arm='';$('#chdlg').showModal();$('#chName').focus()}
 $('#dcAddCh').addEventListener('click',()=>openChDlg(null));
-function drawChMem(){$('#chMem').hidden=(document.querySelector('[name=chSee]:checked')||{}).value!=='members'}
-for(const r of document.querySelectorAll('[name=chSee]'))r.addEventListener('change',drawChMem);
+function drawChMem(){$('#chMem').hidden=(document.querySelector('[name=chSee]:checked')||{}).value!=='members';$('#chThrWho').hidden=(document.querySelector('[name=chThr]:checked')||{}).value!=='members'}
+for(const r of document.querySelectorAll('[name=chSee],[name=chThr]'))r.addEventListener('change',drawChMem);
 $('#dcGear').addEventListener('click',()=>{const o=chInfo();if(o&&o.thread)return openThDlg({edit:o});const c=CH.data&&CH.data.channels.find(x=>x.id===CH.open);if(c)openChDlg(c)});
 /* thread dialogs */
 let thCtx=null;
@@ -2591,15 +2598,15 @@ async function thAct(act,btn){const ed=thCtx&&thCtx.edit;if(!ed)return;btn.disab
 $('#thClose').addEventListener('click',e=>{const ed=thCtx&&thCtx.edit;if(ed)thAct(ed.closed?'reopen':'close',e.currentTarget)});
 $('#thLeave').addEventListener('click',e=>{const b=e.currentTarget,ed=thCtx&&thCtx.edit;if(ed&&ed.priv&&!b.dataset.arm){b.dataset.arm='1';b.textContent='Tap again to leave';return}thAct('leave',b)});
 $('#thDel').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Tap again to delete';return}thAct('delete',b)});
-function drawThList(){const ch=CH.open,ts=thAll().filter(t=>t.ch===ch);$('#thLTtl').textContent='Threads in #'+chName(ch);
+function drawThList(){const ch=CH.open,ts=thAll().filter(t=>t.ch===ch);$('#thNew').hidden=!thCan(ch);$('#thLTtl').textContent='Threads in #'+chName(ch);
  const row=t=>`<a class="th-row${t.closed?' shut':''}" href="#chat/${encodeURIComponent(t.id)}"><span class="ic">${t.priv?'🔒':'🧵'}</span><div><b>${esc(t.name)}</b><small>${t.n?plural(t.n,'message'):'No messages yet'}${t.n?' · '+esc(stamp(t.last)):''}${t.priv?' · '+esc(t.members.join(', ')):t.by?' · started by '+esc(t.by):''}</small></div>${thUn(t)?`<span class="dc-n">${thUn(t)}</span>`:''}</a>`;
  const op=ts.filter(t=>!t.closed).sort((a,b)=>b.last-a.last),cl=ts.filter(t=>t.closed);
- $('#thItems').innerHTML=(op.length?op.map(row).join(''):'<p class="muted">No open threads yet. Start one here, or from any message with 🧵.</p>')+(cl.length?'<div class="th-sec">Closed</div>'+cl.map(row).join(''):'')}
+ $('#thItems').innerHTML=(op.length?op.map(row).join(''):(thCan(ch)?'<p class="muted">No open threads yet. Start one here, or from any message with 🧵.</p>':'<p class="muted">No open threads. New threads are turned off here or limited to certain people.</p>'))+(cl.length?'<div class="th-sec">Closed</div>'+cl.map(row).join(''):'')}
 $('#dcThr').addEventListener('click',()=>{drawThList();$('#thList').showModal()});
 $('#thItems').addEventListener('click',e=>{if(e.target.closest('a'))$('#thList').close()});
 $('#thNew').addEventListener('click',()=>{const ch=CH.open;$('#thList').close();openThDlg({ch})});
 $('#chSave').addEventListener('click',async()=>{const b=$('#chSave');b.disabled=true;$('#chErr').hidden=true;
- try{const id=await call('chatSaveChannel',token,{id:chEdit?chEdit.id:'',name:$('#chName').value,desc:$('#chDesc').value,post:(document.querySelector('[name=chPost]:checked')||{}).value,see:(document.querySelector('[name=chSee]:checked')||{}).value,members:[...document.querySelectorAll('#chMem input:checked')].map(x=>x.value)});
+ try{const id=await call('chatSaveChannel',token,{id:chEdit?chEdit.id:'',name:$('#chName').value,desc:$('#chDesc').value,post:(document.querySelector('[name=chPost]:checked')||{}).value,see:(document.querySelector('[name=chSee]:checked')||{}).value,members:[...document.querySelectorAll('#chMem input:checked')].map(x=>x.value),thr:(document.querySelector('[name=chThr]:checked')||{}).value||'off',thrWho:[...document.querySelectorAll('#chThrWho input:checked:not(:disabled)')].map(x=>x.value)});
   $('#chdlg').close();toast(chEdit?'Channel saved':'Channel added');CH.ver='';CH.info=null;if(location.hash!=='#chat/'+encodeURIComponent(id))location.hash='#chat/'+encodeURIComponent(id);else chatTick(true)}
  catch(e){$('#chErr').textContent=e.message;$('#chErr').hidden=false}b.disabled=false});
 $('#chDel').addEventListener('click',async()=>{const b=$('#chDel');if(!chEdit)return;
