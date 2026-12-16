@@ -330,10 +330,27 @@ dialog#instdlg{width:min(460px,94vw);max-height:92dvh}
 .av{position:relative;flex:none;width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:700;font-size:13px;letter-spacing:0;user-select:none}
 .av .dot{position:absolute;right:-2px;bottom:-2px;width:13px;height:13px;border-radius:50%;background:#8796a8;border:3px solid var(--side)}
 .av .dot.on{background:#23a55a}
+.dc-callb{font-size:20px}
+#dcCallBar:empty{display:none}
+.dc-callbar{display:flex;align-items:center;gap:10px;margin:8px 14px 0;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,#16a34a,#15803d);color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(21,128,61,.3)}
+.dc-callbar span{flex:1;min-width:0}.dc-callbar small{display:block;font-weight:500;opacity:.9}
+.dc-callbar .btn{background:#fff;color:#15803d;border:0;min-height:38px;padding:6px 16px;font-weight:800}
+.dc-callbar i{width:10px;height:10px;border-radius:50%;background:#fff;animation:callPulse 1.4s ease-in-out infinite;flex:none}
+@keyframes callPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+.dc-call{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;max-width:340px;margin-top:4px}
+.dc-call>span{font-size:26px}.dc-call div{flex:1}.dc-call small{display:block;color:var(--mute)}
+.dc-call .btn{min-height:36px;padding:6px 14px;background:#16a34a;color:#fff;border:0;font-weight:800}
+.call-ov{position:fixed;inset:0;z-index:60;background:#0b1220;display:flex;flex-direction:column}
+.call-ov[hidden]{display:none}
+.call-ov.mini{inset:auto;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+.call-top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;color:#fff}
+.call-top b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.call-top .btn{min-height:36px;padding:6px 12px;font-size:14px;color:#0b1220;background:#fff;border:0;flex:none}
+.call-leave{background:#dc2626!important;color:#fff!important;border:0!important}
+#callFrame{flex:1;width:100%;border:0;background:#0b1220}
+.call-pill{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 90px);z-index:59;border:0;border-radius:999px;padding:12px 18px;background:#16a34a;color:#fff;font:800 15px Raleway,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:bubIn .3s cubic-bezier(.34,1.56,.64,1)}
+.call-pill[hidden]{display:none}
 .av>img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
-.acc-av{display:flex;gap:16px;align-items:center;margin:16px 0 20px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);max-width:520px}
-.acc-av .av{width:84px;height:84px;font-size:30px}
-.acc-av p{margin:2px 0 0}
 #avPick{cursor:pointer}
 .dc-me{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);background:light-dark(#d8e2ee,#04142a)}
 .dc-me b{display:block;line-height:1.2}.dc-me small{color:var(--mute);font-size:12px}
@@ -451,6 +468,12 @@ dialog#instdlg{width:min(460px,94vw);max-height:92dvh}
 .dc-plus:hover{background:var(--ink)}
 .dc-box textarea#dcText{flex:1;border:0;background:transparent;resize:none;min-height:40px;max-height:168px;padding:8px 6px;font-size:16px;line-height:1.4;box-shadow:none;border-radius:0}
 .dc-box textarea#dcText:focus{box-shadow:none;border:0;outline:none}
+/* keep the "Message #channel" hint on one line (it wrapped and got cut off on phones with bigger text) */
+.dc-box textarea:placeholder-shown{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-box textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dcText::placeholder{font-size:var(--phs,inherit);line-height:var(--phl,inherit)}
+.dc-box textarea#dcText{overflow-y:hidden}
+.dc-box textarea#dcText.full{overflow-y:auto}
 .dc-send{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:linear-gradient(180deg,#e76f29,#bf5115);color:#fff;font-size:17px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(231,111,41,.35)}
 .dc-send:disabled{background:var(--line);box-shadow:none;color:var(--mute)}
 .dc-ro{margin-top:8px;padding:14px;border-radius:12px;background:var(--mist);color:var(--mute);text-align:center;font-size:14px}
@@ -528,8 +551,40 @@ dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bac
 #lbx .lb-in{position:absolute;inset:60px 0 0;display:grid;place-items:center;padding:0 8px 8px}
 #lbx img,#lbx video{max-width:100%;max-height:100%;object-fit:contain}
 #lbx iframe{width:min(1100px,100%);height:100%;border:0;background:#000}
-#chdlg .rad{display:flex;flex-direction:column;gap:6px}
-#chdlg .rad label{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+#chdlg .rad,#thdlg .rad{display:flex;flex-direction:column;gap:6px}
+#chdlg .rad label,#thdlg .rad label{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+/* threads */
+.dc-it.dc-th{min-height:36px;padding:4px 10px 4px 34px;font-size:14.5px}
+.dc-it.dc-th::after{content:"";position:absolute;left:18px;top:-2px;width:10px;height:calc(50% + 2px);border-left:2px solid var(--line);border-bottom:2px solid var(--line);border-bottom-left-radius:7px}
+.dc-it.dc-th.un::before{left:-8px}
+.dc-thb{position:relative;font-size:19px}
+.dc-thb i{position:absolute;right:1px;top:2px;font:700 11px/1 Raleway,system-ui,sans-serif;font-style:normal;background:var(--mist);color:var(--ink);border-radius:999px;padding:2px 5px;min-width:17px}
+.dc-thb i.un{background:var(--o);color:#fff}
+.dc-thb i:empty{display:none}
+.dc-thchip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:fit-content;max-width:100%;margin:6px 0 2px;padding:7px 12px;border:1.5px solid var(--line);border-radius:10px;background:light-dark(#f4f8fc,rgba(255,255,255,.04));color:var(--ink);text-decoration:none;font-size:14px;position:relative}
+.dc-thchip::before{content:"";position:absolute;left:-26px;top:-8px;width:20px;height:24px;border-left:2px solid var(--line);border-bottom:2px solid var(--line);border-bottom-left-radius:8px}
+.dc-thchip:hover{border-color:var(--g);background:var(--mist)}
+.dc-thchip b{font-weight:700}
+.dc-thchip span{color:var(--gd);font-weight:600}
+.dc-thchip small{color:var(--mute)}
+.dc-thchip .dc-n{margin-left:2px}
+.dc-thstart{margin:0 0 4px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.dc-thstart .dc-m{margin-top:4px}
+.dc-start .dc-pvn{display:inline-block;margin-top:8px;padding:6px 10px;border-radius:8px;background:light-dark(#fff3ea,#3a210f);color:var(--ot);font-weight:600}
+.th-from{border-left:3px solid var(--line);padding:4px 10px;margin:0 0 8px;color:var(--mute);font-size:14px;max-height:4.5em;overflow:hidden;overflow-wrap:anywhere}
+.th-from b{color:var(--ink)}
+.th-row{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--card);color:var(--ink);text-decoration:none}
+.th-row:hover{border-color:var(--g)}
+.th-row .ic{font-size:20px;flex:none}
+.th-row div{flex:1;min-width:0}
+.th-row b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.th-row small{color:var(--mute)}
+.th-row.shut{opacity:.7}
+.th-sec{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:14px 2px 8px}
+.dc-desc a,.dc-start p a{color:var(--gd);font-weight:600;text-decoration:none}
+.dc-desc a:hover,.dc-start p a:hover{text-decoration:underline}
+#thActs{flex-basis:100%}#thActs[hidden]{display:none!important}
+.th-info{margin:4px 0 0;color:var(--mute);font-size:14px}
 .dc-seen{display:flex;justify-content:flex-end;align-items:center;gap:3px;padding:2px 16px 0;font-size:11.5px;color:var(--mute)}
 .dc-seen .av{width:18px;height:18px;font-size:8px}
 .dc-seen span{margin-left:5px}
@@ -616,8 +671,69 @@ dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bac
 #boot.slow img{animation:bootPulse 1.6s ease-in-out infinite}
 @keyframes bootPulse{50%{opacity:.7;transform:scale(.97)}}
 @media (prefers-reduced-motion:reduce){#boot,#boot img{transition:none;animation:none!important}}
-.accBtns{display:flex;flex-direction:column;gap:12px;max-width:380px;margin-top:20px}
-.accBtns .btn{width:100%;min-height:52px;border-radius:999px;padding:12px 20px;font-weight:600;text-align:center}
+/* Settings: a described list (Settings home and My account), each page has a back link */
+.shome{max-width:640px}
+.sgrp{margin:0 0 22px}
+.sgrp>h4{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:0 6px 8px}
+.slist{border:1.5px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;box-shadow:var(--sh);background-image:linear-gradient(180deg,light-dark(rgba(255,255,255,0),rgba(255,255,255,.04)),rgba(255,255,255,0) 60%)}
+.srow{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:14px 16px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:inherit;text-decoration:none;text-align:left;cursor:pointer;transition:background-color .12s ease}
+.srow:first-child{border-top:0}
+a.srow:hover,button.srow:hover{background:var(--mist)}
+a.srow:active,button.srow:active{background:light-dark(#dde9f5,#0d2f52)}
+.srow[hidden]{display:none}
+.sic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#2c84dc,#015eb8);box-shadow:0 2px 6px rgba(1,94,184,.3)}
+.sic.r{background:linear-gradient(180deg,#f2843f,#bf5115);box-shadow:0 2px 6px rgba(231,111,41,.3)}
+.sic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.stx{flex:1;min-width:0;display:block}
+.stx b{display:block;font-size:16.5px;font-weight:600;line-height:1.25}
+.stx small{display:block;color:var(--mute);font-size:13.5px;line-height:1.4;margin-top:3px}
+.sgo{flex:none;color:var(--mute);font-size:26px;line-height:1;margin-left:2px}
+.srow.me .av{width:58px;height:58px;font-size:22px}
+.srow.me .stx b{font-size:19px}
+.srow.warn .stx b{color:var(--ot)}
+.srow.sav{cursor:default;align-items:flex-start}
+.srow.sav .av{width:72px;height:72px;font-size:26px}
+.sbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sbtns .btn{border-radius:999px;padding:8px 16px;min-height:40px;font-weight:600}
+#account-sec h2{margin-bottom:4px}
+#account-sec #accInfo{margin:0 0 18px}
+.subnav .sback{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px 6px 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);font-weight:600;color:var(--ot);box-shadow:0 1px 2px var(--shc)}
+.subnav .sback span{font-size:22px;line-height:1;margin-top:-2px}
+.subnav .sback:hover{background:var(--mist)}
+.subnav .scrumb{align-self:center;font-weight:600;color:var(--mute);margin-left:6px}
+
+/* truck service (oil, tires, registration) */
+.svgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.svcard{border:1.5px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column}
+.svcard.w{border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+.svhead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.svhead h4{margin:0;font-size:17px}.svhead small{display:block;color:var(--mute);font-size:13px}
+.svhead .x{margin-left:auto;background:none;border:0;color:var(--gd);font:600 13px Raleway,sans-serif;cursor:pointer;padding:6px}
+.svrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.svrow:first-of-type{border-top:0}
+.svic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--mist);color:var(--gd)}
+.svic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.svrow.st-due .svic{background:var(--warnbg);color:var(--warn)}
+.svrow.st-soon .svic{background:light-dark(#fff4d6,#3a2c0a);color:light-dark(#8a5a00,#ffcf66)}
+.svrow b{display:block;font-size:15px}.svrow small{display:block;color:var(--mute);font-size:13px}
+.svrow .bar{height:5px;border-radius:9px;background:var(--mist);margin-top:6px;overflow:hidden}
+.svrow .bar i{display:block;height:100%;border-radius:9px;background:var(--okc)}
+.svrow.st-soon .bar i{background:#e0a100}.svrow.st-due .bar i{background:var(--warn)}
+.tag.y{background:light-dark(#fff4d6,#3a2c0a);color:light-dark(#8a5a00,#ffcf66)}
+.tag.n{background:var(--mist);color:var(--mute)}
+.svfoot{margin-top:auto;display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line);background:var(--mist)}
+.svfoot .btn{flex:1}
+.svlist{list-style:none;padding:0;margin:0}
+.svlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:10px}
+.svlist li small{display:block;color:var(--mute);font-size:13px}
+.svlist li .r{text-align:right}
+.svlist a{color:var(--gd);font-size:13px;margin-right:10px}
+.svdel{background:none;border:0;color:var(--warn);font:600 13px Raleway,sans-serif;cursor:pointer;padding:4px 0}
+#svdlg .row2,#svsdlg .row2{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+#svErr,#svsErr{color:var(--warn);font-weight:600;margin:14px 0 0}
+.svhint{background:var(--mist);border-radius:12px;padding:10px 12px;margin-top:14px;font-size:14px}
+.ihint{background:var(--mist);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}
+.ihint a{color:var(--gd);font-weight:600}
 </style>
 </head>
 <body>
@@ -721,11 +837,8 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <form id="iform">
 <h2 style="font-size:24px">Weekly truck inspection</h2>
 <div id="iTruckWrap"><label class="l">Truck</label><div class="chips" id="iTrucks"></div></div>
-<div class="row2">
-<div><label class="l" for="iMiles">Current mileage</label><input id="iMiles" type="number" inputmode="numeric" min="1" required></div>
-<div><label class="l" for="iOil">Next oil change due at (miles)</label><input id="iOil" type="number" inputmode="numeric" min="1"></div>
-</div>
-<label class="l" for="iReg">Registration / inspection due date</label><input id="iReg" type="date">
+<label class="l" for="iMiles">Current mileage</label><input id="iMiles" type="number" inputmode="numeric" min="1" required style="max-width:260px">
+<div class="ihint" id="iSvc" hidden></div>
 <div id="iChecks"></div>
 <label class="l" for="iNotes">Any other issues we need to know about?</label><textarea id="iNotes" style="min-height:80px"></textarea>
 <label class="l" for="pExt">Photos of exterior and truck bed (at least one)</label><input id="pExt" type="file" accept="image/*" multiple data-kind="exterior"><small class="muted" id="nExt"></small>
@@ -738,21 +851,52 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <ul id="iList" style="padding:0;margin:0"></ul>
 </section>
 
+<section id="service-sec" class="sec">
+<div class="tools"><button type="button" class="btn p" id="svNew">＋ Log service</button><span class="muted" id="svIntro"></span></div>
+<div class="svgrid" id="svTrucks"></div>
+<h3 style="margin-top:32px" id="svListTtl">Service history</h3>
+<div class="tools" id="svTools"><select id="svTruckF" aria-label="Truck"><option value="">All trucks</option></select><select id="svTypeF" aria-label="Type"><option value="">Everything</option></select></div>
+<ul class="svlist" id="svList"></ul>
+<p class="muted" style="max-width:720px">Mileage comes from weekly inspections and service entries. Alerts go out when something is 500 miles or 30 days away, again when it&#39;s due, then once a week until it&#39;s logged.</p>
+</section>
+
+<section id="setHome-sec" class="sec">
+<div class="shome">
+<div class="sgrp"><div class="slist">
+<a class="srow me" href="#settings/account"><span id="shAv"></span><span class="stx"><b id="shName">My account</b><small id="shInfo"></small><small>Your profile picture and password</small></span><span class="sgo" aria-hidden="true">›</span></a>
+</div></div>
+<div class="sgrp" data-adm hidden><h4>Team and trucks</h4><div class="slist">
+<a class="srow" href="#settings/trucks"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6h11.5v10H2.5zM14 9.5h4l3.5 3.5v3H14"/><circle cx="6.5" cy="17.5" r="1.9"/><circle cx="17.5" cy="17.5" r="1.9"/></svg></span><span class="stx"><b>Trucks</b><small>Add or remove trucks, set oil, tire and registration schedules, and choose which tech drives each one.</small></span><span class="sgo" aria-hidden="true">›</span></a>
+<a class="srow" href="#settings/techs"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18.2 14.6c1.9.7 3.3 2.5 3.3 5.4"/></svg></span><span class="stx"><b>Techs &amp; accounts</b><small>Add people, reset passwords, pick who is an admin, or turn off access for someone who left.</small></span><span class="sgo" aria-hidden="true">›</span></a>
+</div></div>
+<div class="sgrp" data-adm hidden><h4>Tools</h4><div class="slist">
+<a class="srow" href="#settings/h2bro"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/><path d="M9.2 14.5a2.9 2.9 0 0 0 2.8 2.8"/></svg></span><span class="stx"><b>H2Bro</b><small>Connect Notion and Claude, sync the knowledge base, and set H2Bro&#39;s house style.</small></span><span class="sgo" aria-hidden="true">›</span></a>
+<a class="srow" href="#settings/prices"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.2V4h8.2l9.8 9.8-8.2 8.2z"/><circle cx="7.6" cy="8.6" r="1.5"/></svg></span><span class="stx"><b>Supplier prices</b><small>Keep product costs current from Heritage and SCP invoices in the office inbox.</small></span><span class="sgo" aria-hidden="true">›</span></a>
+<a class="srow" href="#settings/history"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span><span class="stx"><b>History</b><small>Every grab, use, return and delivery. Filter by action, tech or truck.</small></span><span class="sgo" aria-hidden="true">›</span></a>
+</div></div>
+<div class="sgrp"><h4>This device</h4><div class="slist">
+<button type="button" class="srow" id="instShow"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M10.5 18.2h3"/></svg></span><span class="stx"><b>Put tpiOS on your home screen</b><small>Step-by-step for iPhone and Android, so it opens like an app and can send alerts.</small></span><span class="sgo" aria-hidden="true">›</span></button>
+<button type="button" class="srow warn" id="signout"><span class="sic r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4.5a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5H14M10 8l-4 4 4 4M6 12h10"/></svg></span><span class="stx"><b>Sign out</b><small>Sign out of tpiOS on this device. Alerts stop on this device until you sign back in.</small></span></button>
+</div></div>
+<p class="muted" id="ver" style="margin:4px 4px 0"></p>
+</div>
+</section>
 <section id="account-sec" class="sec">
+<div class="shome">
 <h2 style="font-size:26px" id="accName">Account</h2>
 <p class="muted" id="accInfo"></p>
-<div class="acc-av"><span id="accAv"></span><div><b>Profile picture</b><p class="muted">Shows next to your messages in Messages.</p>
-<div class="accBtns" style="margin-top:8px"><label class="btn" id="avPick">Change photo<input type="file" id="avFile" accept="image/*" hidden></label><button class="btn" id="avDel" type="button" hidden>Remove photo</button></div></div></div>
-<div class="accBtns"><button class="btn" id="pwShow" type="button">Change password</button>
+<div class="sgrp"><div class="slist">
+<div class="srow sav"><span id="accAv"></span><span class="stx"><b>Profile picture</b><small>Shows next to your messages in Messages.</small>
+<span class="sbtns"><label class="btn" id="avPick">Change photo<input type="file" id="avFile" accept="image/*" hidden></label><button class="btn" id="avDel" type="button" hidden>Remove photo</button></span></span></div>
+<button type="button" class="srow" id="pwShow"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4"/><path d="M10.5 12.5 20 3M16.5 6.5l3 3M14 9l2 2"/></svg></span><span class="stx"><b>Change password</b><small>Pick a new password for signing in. You&#39;ll need your current one.</small></span><span class="sgo" aria-hidden="true">›</span></button>
+</div></div>
 <dialog id="pwdlg" aria-labelledby="pwTitle"><form id="pwform">
 <h3 id="pwTitle">Change password</h3>
 <label class="l" for="opw">Current password</label><input id="opw" type="password" autocomplete="current-password" required>
 <label class="l" for="npw">New password</label><input id="npw" type="password" autocomplete="new-password" minlength="4" required>
 <div class="drow"><button type="button" class="btn" id="pwCancel">Cancel</button><button class="btn p">Change password</button></div>
 </form></dialog>
-<p id="instWrap" style="margin:0"><button class="btn" id="instShow" type="button">Put tpiOS on your home screen</button></p>
-<button class="btn" id="signout">Sign out</button></div>
-<p class="muted" id="ver" style="margin-top:24px"></p>
+</div>
 </section>
 <section id="setTrucks-sec" class="sec">
 <div style="max-width:520px;margin-bottom:28px">
@@ -828,7 +972,8 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="dc-me" id="dcMe"></div>
 </aside>
 <div class="dc-main" id="dcMain">
-<div class="dc-head"><button type="button" class="dc-back" id="dcBack" aria-label="Back to channels">‹</button><span id="dcHIcon"></span><b id="dcTitle"></b><span class="dc-desc" id="dcDesc"></span><button type="button" class="dc-hb" id="dcBell" hidden></button><button type="button" class="btn dc-newc" id="h2Hist" hidden aria-haspopup="dialog">🕘 <span>Chats</span></button><button type="button" class="btn dc-newc" id="h2New" hidden>＋ <span>New chat</span></button><button type="button" class="dc-hb" id="dcGear" title="Channel settings" aria-label="Channel settings" hidden>⚙</button></div>
+<div class="dc-head"><button type="button" class="dc-back" id="dcBack" aria-label="Back to channels">‹</button><span id="dcHIcon"></span><b id="dcTitle"></b><span class="dc-desc" id="dcDesc"></span><button type="button" class="dc-hb dc-thb" id="dcThr" title="Threads in this channel" aria-label="Threads in this channel" aria-haspopup="dialog" hidden>🧵<i id="dcThrN"></i></button><button type="button" class="dc-hb dc-callb" id="dcCall" title="Start a video call" aria-label="Start a video call" hidden>📹</button><button type="button" class="dc-hb" id="dcBell" hidden></button><button type="button" class="btn dc-newc" id="h2Hist" hidden aria-haspopup="dialog">🕘 <span>Chats</span></button><button type="button" class="btn dc-newc" id="h2New" hidden>＋ <span>New chat</span></button><button type="button" class="dc-hb" id="dcGear" title="Channel settings" aria-label="Channel settings" hidden>⚙</button></div>
+<div id="dcCallBar"></div>
 <div class="dc-msgs" id="dcMsgs" aria-live="polite"></div>
 <div class="dc-botp" id="dcBot">
 <div class="h2-list" id="h2List" aria-live="polite"></div>
@@ -873,6 +1018,32 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <label class="l" for="inote">Office notes (what was done, who's fixing it)</label><textarea id="inote" style="min-height:80px"></textarea>
 </div>
 <div class="drow"><button type="button" class="btn" id="idel" hidden style="margin-right:auto;color:var(--warn)">Delete</button><button class="btn" value="cancel">Close</button><button class="btn p" value="save" id="isave" hidden>Save</button></div>
+</form></dialog>
+
+<dialog id="svdlg" aria-labelledby="svT"><form id="svform">
+<h3 id="svT">Log service</h3>
+<div id="svTruckWrap"><label class="l">Truck</label><div class="chips" id="svTrucksPick"></div></div>
+<label class="l">What was done?</label><div class="chips" id="svTypes"></div>
+<div class="row2"><div><label class="l" for="svDate">Date</label><input type="date" id="svDate" required></div>
+<div><label class="l" for="svMiles" id="svMilesL">Mileage</label><input type="number" id="svMiles" inputmode="numeric" min="0" step="1"></div></div>
+<div id="svRegWrap" hidden><label class="l" for="svReg">New registration runs out on</label><input type="date" id="svReg"></div>
+<div id="svCostWrap"><label class="l" for="svCost">Cost ($, optional)</label><input type="number" id="svCost" inputmode="decimal" min="0" step="any"></div>
+<label class="l" for="svNotes">Notes (shop, oil type, which tires)</label><textarea id="svNotes" style="min-height:70px" maxlength="1000"></textarea>
+<label class="l" for="svPh">Receipt photo (optional)</label><input type="file" id="svPh" accept="image/*" multiple><small class="muted" id="svPhN"></small>
+<div class="svhint" id="svNext" hidden></div>
+<p id="svErr" hidden></p>
+<div class="drow"><button type="button" class="btn" id="svCancel">Cancel</button><button class="btn p" id="svSave">Save</button></div>
+</form></dialog>
+
+<dialog id="svsdlg" aria-labelledby="svsT"><form id="svsform">
+<h3 id="svsT">Service schedule</h3>
+<p class="muted" id="svsSub"></p>
+<div class="row2"><div><label class="l" for="svsOil">Oil change every (miles)</label><input type="number" id="svsOil" inputmode="numeric" min="500" step="100"></div>
+<div><label class="l" for="svsTires">Tire rotation every (miles)</label><input type="number" id="svsTires" inputmode="numeric" min="500" step="100"></div></div>
+<label class="l" for="svsReg">Registration due</label><input type="date" id="svsReg">
+<p class="muted" style="margin-top:10px">Leave the miles blank to use the default. Logging a renewed registration updates the date for you.</p>
+<p id="svsErr" hidden></p>
+<div class="drow"><button type="button" class="btn" id="svsCancel">Cancel</button><button class="btn p" id="svsSave">Save</button></div>
 </form></dialog>
 
 <dialog id="pdlg"><form id="pform">
@@ -933,8 +1104,32 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div id="chMem" class="chmem" hidden></div>
 <label class="l">Who can post</label>
 <div class="rad"><label><input type="radio" name="chPost" value="everyone" checked> Everyone</label><label><input type="radio" name="chPost" value="admins"> Only admins (everyone can read)</label></div>
+<label class="l">Threads 🧵</label>
+<div class="rad" style="margin-bottom:4px"><label><input type="radio" name="chThr" value="off" checked> Off: no threads in this channel</label><label><input type="radio" name="chThr" value="everyone"> On: anyone can start a thread</label><label><input type="radio" name="chThr" value="admins"> On: only admins start threads</label><label><input type="radio" name="chThr" value="members"> On: only people I pick start threads</label></div>
+<div id="chThrWho" class="chmem" hidden></div>
 <p id="chErr" hidden style="color:var(--warn);font-weight:600;margin:12px 0 0"></p>
 <div class="drow"><button type="button" class="btn" id="chDel" hidden style="margin-right:auto;color:var(--warn)">Delete channel</button><button class="btn" value="cancel" formnovalidate>Cancel</button><button type="button" class="btn p" id="chSave">Save</button></div>
+</form></dialog>
+
+<dialog id="thdlg"><form method="dialog">
+<h3 id="thTtl">New thread</h3>
+<p class="muted" id="thWhere" style="margin:-4px 0 10px"></p>
+<div id="thFrom"></div>
+<label class="l" for="thName">Thread name</label><input id="thName" type="text" maxlength="80" placeholder="e.g. Smith pool, green to clean" autocomplete="off">
+<label class="l">Who can see it</label>
+<div class="rad" style="margin-bottom:4px"><label><input type="radio" name="thSee" value="pub" checked> <span id="thPubL">Everyone in the channel</span></label><label><input type="radio" name="thSee" value="priv"> 🔒 Private: only people I add</label></div>
+<div id="thMem" class="chmem" hidden></div>
+<p class="th-info" id="thInfo" hidden></p>
+<p id="thErr" hidden style="color:var(--warn);font-weight:600;margin:12px 0 0"></p>
+<div class="drow"><span id="thActs" style="display:flex;gap:8px;flex-wrap:wrap;margin-right:auto"><button type="button" class="btn" id="thClose">Close thread</button><button type="button" class="btn" id="thLeave">Leave thread</button><button type="button" class="btn" id="thDel" style="color:var(--warn)">Delete</button></span><button class="btn" value="cancel" formnovalidate id="thCancel">Cancel</button><button type="button" class="btn p" id="thSave">Start thread</button></div>
+</form></dialog>
+
+<dialog id="thList"><form method="dialog">
+<h3 id="thLTtl">Threads</h3>
+<p class="muted" style="margin:-4px 0 12px">Side conversations in this channel. 🔒 threads are only seen by the people in them.</p>
+<button type="button" class="btn p" id="thNew" style="margin-bottom:6px">＋ New thread</button>
+<div id="thItems"></div>
+<div class="drow"><button class="btn" value="cancel">Close</button></div>
 </form></dialog>
 
 <dialog id="schDlg"><form method="dialog">
@@ -951,6 +1146,15 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <p class="muted" style="margin:-4px 0 12px">They send on their own at the time shown. Only you can see this list.</p>
 <div id="schItems"></div>
 <div class="drow"><button class="btn" value="cancel">Close</button></div>
+</form></dialog>
+<div class="call-ov" id="callOv" hidden role="dialog" aria-label="Video call"><div class="call-top"><b id="callTtl">Video call</b><button type="button" class="btn" id="callMin">💬 Chat</button><button type="button" class="btn" id="callEnd" hidden>End call</button><button type="button" class="btn call-leave" id="callLeave">Leave</button></div><iframe id="callFrame" title="Video call" allow="camera; microphone; fullscreen; display-capture; autoplay; speaker-selection; picture-in-picture" allowfullscreen></iframe></div>
+<button type="button" class="call-pill" id="callPill" hidden>📹 Back to call</button>
+<dialog id="callDlg"><form method="dialog">
+<h3>Turn on video calls</h3>
+<p class="muted">Video calls run on Daily. The free plan covers 10,000 person-minutes a month. Paste the key once and everyone can call.</p>
+<ol class="muted" style="padding-left:20px;margin:8px 0 12px"><li>Sign up at <a href="https://dashboard.daily.co/" target="_blank" rel="noopener">dashboard.daily.co</a>.</li><li>Open <b>Developers</b> and copy the <b>API key</b>.</li></ol>
+<label class="l" for="callKey">Daily API key</label><input id="callKey" type="password" autocomplete="off" placeholder="Paste the API key">
+<div class="drow"><button class="btn" value="cancel" formnovalidate>Cancel</button><button type="button" class="btn p" id="callKeySave">Save and test</button></div>
 </form></dialog>
 <div class="askbar" id="askbar" hidden><span>🔔 Allow notifications on this phone so you get team messages and alerts.</span><span style="display:flex;gap:8px;flex:none"><button type="button" class="btn p" id="askYes">Allow</button><button type="button" class="btn" id="askNo" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">Not now</button></span></div>
 <div class="toast" id="toast"><span id="tmsg"></span><button id="tundo" hidden>Undo</button></div>
@@ -980,7 +1184,7 @@ let P={};
 function status(m,bad){const s=$('#status');s.textContent=m||'';s.className='status'+(m?' on':'')+(bad?' bad':'')}
 let tt;function toast(m,undo){$('#tmsg').textContent=m;const u=$('#tundo');u.hidden=!undo;u.onclick=undo?async()=>{$('#toast').classList.remove('on');await undo()}:null;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),undo?8000:3000)}
 function fail(e){const m=(e&&e.message)||String(e);if(/SIGNED_OUT/.test(m)){signedOut();status('Please sign in again.',true)}else status(m,true)}
-function signedOut(){clearTimeout(CH.timer);Object.assign(CH,{ver:'',open:'',data:null,info:null,msgs:[],pend:[],loadedFor:'',last:''});$('#chatBadge').hidden=true;token=null;ls.set('tok',null);D=null;H2.voices=null;$('#nav').hidden=true;$('#who').textContent='Team chat, H2Bro and truck supplies.';location.hash='';show('login')}
+function signedOut(){clearTimeout(CH.timer);Object.assign(CH,{ver:'',open:'',data:null,info:null,msgs:[],pend:[],loadedFor:'',last:''});$('#chatBadge').hidden=true;token=null;M=null;ls.set('tok',null);D=null;H2.voices=null;$('#nav').hidden=true;$('#who').textContent='Team chat, H2Bro and truck supplies.';location.hash='';show('login')}
 
 async function load(quiet){
  if(!token){show('login');tpiBootDone();return}
@@ -1002,28 +1206,32 @@ const bagsTxt=(id,u)=>isBag(id)?` (${fmt(u*10)} bags)`:'';
 const galNote=(id,q)=>QUARTER.test(((P[id]&&P[id].name)||'').trim())?` · ${fmt(q*4)} gal`:'';
 const pname=id=>(P[id]&&P[id].name)||'Removed item';
 
-const SECS=['dash','log','chat','setH2','setPrices','trucks','stock','history','inspect','account','setTrucks','setTechs'];
+const SECS=['setHome','dash','log','chat','setH2','setPrices','trucks','stock','history','inspect','service','account','setTrucks','setTechs'];
 // hash route -> section; "admin" routes are hidden from techs
-const ROUTES={'log':{top:'fleet',sec:'log'},'chat':{top:'chat',sec:'chat'},'settings/h2bro':{top:'settings',sec:'setH2',admin:1},'settings/prices':{top:'settings',sec:'setPrices',admin:1},'trucks':{top:'fleet',sec:'dash',admin:1},'trucks/inventory':{top:'fleet',sec:'trucks'},'trucks/inspections':{top:'fleet',sec:'inspect'},
- 'stock':{top:'fleet',sec:'stock',admin:1},'settings':{top:'settings',sec:'account'},'settings/trucks':{top:'settings',sec:'setTrucks',admin:1},'settings/techs':{top:'settings',sec:'setTechs',admin:1},'settings/history':{top:'settings',sec:'history',admin:1}};
+const ROUTES={'log':{top:'fleet',sec:'log'},'chat':{top:'chat',sec:'chat'},'settings/h2bro':{top:'settings',sec:'setH2',admin:1},'settings/prices':{top:'settings',sec:'setPrices',admin:1},'trucks':{top:'fleet',sec:'dash',admin:1},'trucks/inventory':{top:'fleet',sec:'trucks'},'trucks/inspections':{top:'fleet',sec:'inspect'},'trucks/service':{top:'fleet',sec:'service'},
+ 'stock':{top:'fleet',sec:'stock',admin:1},'settings':{top:'settings',sec:'setHome'},'settings/account':{top:'settings',sec:'account'},'settings/trucks':{top:'settings',sec:'setTrucks',admin:1},'settings/techs':{top:'settings',sec:'setTechs',admin:1},'settings/history':{top:'settings',sec:'history',admin:1}};
 const isAdm=()=>D&&D.me.role==='admin';
 const canSee=v=>D&&ROUTES[v]&&(isAdm()||!ROUTES[v].admin);
 // Fleet & Supply holds everything inventory: logging, trucks, inspections and shop stock
-const SUBS=()=>({fleet:isAdm()?[['log','Log items'],['trucks','Trucks'],['trucks/inventory','Truck inventory'],['trucks/inspections','Inspections'],['stock','Shop stock']]:[['log','Log items'],['trucks/inventory','My truck'],['trucks/inspections','Inspection']],
- settings:isAdm()?[['settings','My account'],['settings/trucks','Trucks'],['settings/techs','Techs & accounts'],['settings/h2bro','H2Bro'],['settings/prices','Supplier prices'],['settings/history','History']]:[]});
+const SUBS=()=>({fleet:isAdm()?[['log','Log items'],['trucks','Trucks'],['trucks/inventory','Truck inventory'],['trucks/inspections','Inspections'],['trucks/service','Service'],['stock','Shop stock']]:[['log','Log items'],['trucks/inventory','My truck'],['trucks/inspections','Inspection'],['trucks/service','Service']],
+ settings:[]});
+// Settings is a described list (Settings home); each page below it gets a "‹ Settings" back link instead of chips
+const SET_TTL={'settings/account':'My account','settings/trucks':'Trucks','settings/techs':'Techs & accounts','settings/h2bro':'H2Bro','settings/prices':'Supplier prices','settings/history':'History'};
 function show(v){const r=ROUTES[v]||{};document.body.classList.toggle('chatting',r.sec==='chat'&&v!=='login');
  for(const n of ['login',...SECS])document.getElementById(n+'-sec').classList.toggle('on',v==='login'?n==='login':n===r.sec);
  for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.dataset.top===r.top);
- const subs=(D&&SUBS()[r.top])||[],sn=$('#subnav');sn.hidden=subs.length<2;
+ const subs=(D&&SUBS()[r.top])||[],sn=$('#subnav');
+ if(D&&SET_TTL[v]){sn.hidden=false;sn.innerHTML=`<a class="sback" href="#settings"><span aria-hidden="true">‹</span> Settings</a><span class="scrumb">${esc(SET_TTL[v])}</span>`;return}
+ sn.hidden=subs.length<2;
  sn.innerHTML=subs.map(([h,l])=>`<a class="chip" href="#${h}"${h===v?' aria-current="page"':''}>${esc(l)}</a>`).join('');}
 function route(){if(!D){show('login');return}let v=location.hash.slice(1);
  if(v==='h2bro'){v='chat/h2bro';history.replaceState(null,'','#chat/h2bro')}   // old Ask H2Bro tab now lives in Messages
  if(v.startsWith('chat/')){try{CH.want=decodeURIComponent(v.slice(5))}catch(e){CH.want=''}v='chat'}else if(v==='chat')CH.want='';
  if(v==='trucks'&&!isAdm())v='trucks/inventory';
- const legacy={dash:'trucks',inspect:'trucks/inspections',history:'settings/history',account:'settings'};if(legacy[v])v=legacy[v];
+ const legacy={dash:'trucks',inspect:'trucks/inspections',history:'settings/history',account:'settings/account'};if(legacy[v])v=legacy[v];
  if(!canSee(v))v='chat';show(v);render(ROUTES[v].sec)}
 addEventListener('hashchange',route);
-function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat();else if(sec==='setH2')renderH2Setup();else if(sec==='setPrices')renderPrices()}
+function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setHome')renderSetHome();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='service')loadSvc();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat();else if(sec==='setH2')renderH2Setup();else if(sec==='setPrices')renderPrices()}
 
 /* H2Bro private chat (inside Messages). Each chat is saved on this device; past chats live in the Chats panel. */
 const H2_BOT='H2Bro',h2On=()=>chatOn()&&CH.open==='h2bro';
@@ -1531,12 +1739,17 @@ function renderHistory(){
 ['#hact','#htech','#htruck'].forEach(s=>$(s).addEventListener('change',()=>{S.hlim=60;renderHistory()}));
 /* account: admin assigns trucks */
 function renderAccount(){try{drawAccAv()}catch(e){}
- $('#instWrap').hidden=standalone;
+ $('#instShow').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 43 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 50 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
+}
+function renderSetHome(){renderAccount();
+ $('#shAv').innerHTML=av(D.me.name);$('#shName').textContent=D.me.name;
+ $('#shInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
+ for(const g of document.querySelectorAll('#setHome-sec [data-adm]'))g.hidden=!isAdm();
 }
 function renderPeople(){
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
@@ -1565,10 +1778,10 @@ $('#addForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#apNam
 function renderTruckAdmin(){
  const cnt=t=>{const s=(D.truck||{})[t];return s?Object.values(s).filter(q=>q>1e-9).length:0};
  const who=t=>(D.team||[]).filter(u=>u.truck===t).map(u=>u.name).join(', ');
- $('#truckAdmin').innerHTML=D.trucks.map(t=>{const n=cnt(t),w=who(t);return `<div class="ci" data-truck="${esc(t)}"><div>${esc(t)}<br><small class="muted">${w?esc(w):'No one assigned'}${n?` · ${n} item${n>1?'s':''} on board`:''}</small></div><button type="button" class="btn" data-act="rmTruck" style="color:var(--warn)">Remove</button></div>`}).join('')||'<div class="empty">No trucks yet. Add one below.</div>';
+ $('#truckAdmin').innerHTML=D.trucks.map(t=>{const n=cnt(t),w=who(t);return `<div class="ci" data-truck="${esc(t)}"><div>${esc(t)}<br><small class="muted">${w?esc(w):'No one assigned'}${n?` · ${n} item${n>1?'s':''} on board`:''}</small></div><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn" data-sched="${esc(t)}">Service schedule</button><button type="button" class="btn" data-act="rmTruck" style="color:var(--warn)">Remove</button></span></div>`}).join('')||'<div class="empty">No trucks yet. Add one below.</div>';
 }
 const truckErr=err=>fail(/Unknown request/.test(err.message)?new Error('Adding and removing trucks needs the new server code. Paste Code.gs and deploy a New version.'):err);
-$('#truckAdmin').addEventListener('click',async e=>{const b=e.target.closest('[data-act=rmTruck]'),c=e.target.closest('[data-truck]');if(!b||!c)return;const t=c.dataset.truck;
+$('#truckAdmin').addEventListener('click',async e=>{const sc=e.target.closest('[data-sched]');if(sc){openSvSched(sc.dataset.sched);return}const b=e.target.closest('[data-act=rmTruck]'),c=e.target.closest('[data-truck]');if(!b||!c)return;const t=c.dataset.truck;
  if(!b.dataset.arm){b.dataset.arm=1;b.textContent=`Tap again to remove ${t}`;return}
  b.disabled=true;try{const r=await call('deleteTruck',token,t);toast(`${t} removed`+(r&&r.returned?` · ${r.returned} item${r.returned>1?'s':''} back to shop`:''));await load(true)}catch(err){b.disabled=false;truckErr(err)}});
 $('#addTruck').addEventListener('submit',async e=>{e.preventDefault();const n=$('#atName').value.trim();if(!n)return;
@@ -1603,6 +1816,7 @@ $('#prList').addEventListener('click',async e=>{const c=e.target.closest('[data-
 async function renderDash(){
  drawDash();
  if(!I){try{I=await call('getInspections',token)}catch(e){I=null}drawDash()}
+ try{M=await call('getService',token)}catch(e){}drawDash()
 }
 function drawDash(){
  const onT={};for(const t in D.truck)for(const p in D.truck[t])if(onTruck(p))onT[p]=(onT[p]||0)+Math.max(0,D.truck[t][p]);
@@ -1613,13 +1827,14 @@ function drawDash(){
  const open=I?I.list.filter(x=>['Flagged','Reviewed','Repair in Progress'].includes(x.status)):[];
  const dueTrucks=I?D.trucks.filter(t=>{const l=lastFor(t);return !l||daysAgo(l.date)>7}):[];
  const tile=(n,label,href,warn,extra)=>`<a class="tile${warn?' w':''}" href="${href}" ${extra||''} style="text-decoration:none;color:inherit"><b>${n}</b><span>${label}</span></a>`;
- const svcDue=I?D.trucks.filter(t=>{const l=lastFor(t);return l&&((l.oilDue&&l.miles>=l.oilDue)||(l.regDue&&daysAgo(l.regDue)>=0))}).length:'…';
- $('#dTiles').innerHTML=tile(I?open.length:'…','Inspections to review','#trucks/inspections',open.length)+tile(I?dueTrucks.length:'…','Trucks due for inspection','#trucks/inspections',dueTrucks.length)+tile(svcDue,'Oil change / registration due','#trucks',svcDue>0)+tile(money(truckVal),'Inventory on trucks (at cost)','#trucks/inventory');
+ const svcDue=M?M.trucks.filter(t=>svItems(t).some(x=>x.s.state==='due'||x.s.state==='soon')).length:'…';
+ $('#dTiles').innerHTML=tile(I?open.length:'…','Inspections to review','#trucks/inspections',open.length)+tile(I?dueTrucks.length:'…','Trucks due for inspection','#trucks/inspections',dueTrucks.length)+tile(svcDue,'Trucks due for service','#trucks/service',svcDue>0)+tile(money(truckVal),'Inventory on trucks (at cost)','#trucks/inventory');
  const tech=t=>((D.team||[]).find(u=>u.truck===t)||{}).name;
  $('#dTrucks').innerHTML=D.trucks.map(t=>{const T=D.truck[t]||{};let n=0,v=0;for(const p in T)if(T[p]>0&&onTruck(p)){n++;v+=T[p]*((P[p]&&P[p].cost)||0)}
   const l=lastFor(t),flags=[];
-  if(I){if(!l)flags.push('Never inspected');else{if(daysAgo(l.date)>7)flags.push('Inspection over a week old');if(l.oilDue&&l.miles>=l.oilDue)flags.push('Oil change due');if(l.regDue&&daysAgo(l.regDue)>=0)flags.push('Registration due');if(['Flagged','Repair in Progress'].includes(l.status))flags.push(l.status)}}
-  return `<div class="prow" data-go="trucks/inventory" data-truck="${esc(t)}"><div><b>${esc(t)}</b>${tech(t)?` <span class="muted">· ${esc(tech(t))}</span>`:''}<small>${n} item${n===1?'':'s'} · ${money(v)}${l?` · inspected ${esc(l.date)}`:''}</small>${flags.length?`<div class="pills" style="margin-top:4px">${flags.map(f=>`<span class="pill">${esc(f)}</span>`).join('')}</div>`:''}</div><span class="muted">›</span></div>`}).join('');
+  if(I){if(!l)flags.push('Never inspected');else{if(daysAgo(l.date)>7)flags.push('Inspection over a week old');if(['Flagged','Repair in Progress'].includes(l.status))flags.push(l.status)}}
+  const m=M&&M.trucks.find(x=>x.truck===t);if(m)for(const x of svItems(m))if(x.s.state==='due'||x.s.state==='soon')flags.push(x.label+(x.s.state==='due'?' due':' soon'));
+  return `<div class="prow" data-go="trucks/inventory" data-truck="${esc(t)}"><div><b>${esc(t)}</b>${tech(t)?` <span class="muted">· ${esc(tech(t))}</span>`:''}<small>${n} item${n===1?'':'s'} · ${money(v)}${l?` · inspected ${esc(l.date)}`:''}</small>${flags.length?`<div class="pills" style="margin-top:4px">${flags.map(f=>`<span class="pill${/ soon$/.test(f)?' y':''}">${esc(f)}</span>`).join('')}</div>`:''}</div><span class="muted">›</span></div>`}).join('');
  $('#dReorder').innerHTML=re.length?re.slice(0,8).map(r=>`<div class="prow" data-go="stock"><div>${esc(r.p.name)}<small>${esc(r.p.type)}${r.p.part?' · #'+esc(r.p.part):''}</small></div><div style="text-align:right"><b class="bd">${fmt(r.s)}</b><small>min ${fmt(r.p.min)}</small></div></div>`).join('')+(re.length>8?`<div class="prow" data-go="stock"><span class="muted">+ ${re.length-8} more</span><span class="muted">›</span></div>`:''):'<div class="prow"><span class="ok">✓ Nothing to reorder</span><span></span></div>';
  $('#dInsp').innerHTML=!I?'<div class="prow"><span class="muted">Loading…</span><span></span></div>':open.length?open.slice(0,6).map(x=>`<div class="prow" data-go="trucks/inspections" data-insp="${esc(x.id)}"><div><b>${esc(x.truck)}</b> <span class="muted">· ${esc(x.date)} · ${esc(x.tech)}</span><small>${esc(x.problems.split('; ').slice(0,3).join(', '))}${x.problems.split('; ').length>3?'…':''}</small></div>${statusTag(x.status)}</div>`).join(''):'<div class="prow"><span class="ok">✓ Nothing to review</span><span></span></div>';
  $('#dAct').innerHTML=D.history.length?D.history.slice(0,8).map(h=>`<div class="prow" data-go="settings/history"><div>${esc(h.action)}${h.truck?' · '+esc(h.truck):''} <span class="muted">· ${esc(h.tech)}</span><small>${esc(h.items.slice(0,3).map(i=>fmt(i.q)+' × '+i.n).join(', '))}${h.items.length>3?'…':''}</small></div><small>${esc(h.date)}</small></div>`).join(''):'<div class="prow"><span class="muted">Nothing logged yet</span><span></span></div>';
@@ -1651,9 +1866,8 @@ function renderInsp(){
  $('#iTrucks').innerHTML=trucks.map(t=>`<button type="button" class="chip" data-it="${esc(t)}" aria-pressed="${IT===t}">${esc(t)}</button>`).join('')||'<span class="muted">No truck is assigned to you yet. Ask the office to assign one.</span>';
  if(!I){$('#iChecks').innerHTML='<p class="muted">Loading…</p>';$('#iList').innerHTML='';$('#iSum').innerHTML='';return}
  $('#iChecks').innerHTML=I.checks.map(([k,label,ch])=>`<label class="l">${esc(label)}</label><div class="chips">${ch.map(v=>`<button type="button" class="chip" data-ck="${k}" data-v="${esc(v)}" aria-pressed="${IA[k]===v}">${esc(v)}</button>`).join('')}</div>`).join('');
- // prefill oil / registration from the truck's last inspection
- const last=lastFor(IT);
- if(last&&$('#iform').dataset.pf!==IT){$('#iform').dataset.pf=IT;if(last.oilDue)$('#iOil').value=last.oilDue;if(last.regDue)$('#iReg').value=last.regDue}
+ // what's coming up for this truck (from the service schedule)
+ drawISvc();
  // admin: one line per truck
  $('#iSum').innerHTML=''; const _unused=adm?`<table class="stack" style="margin-bottom:28px"><thead><tr><th>Truck</th><th>Last inspection</th><th class="n">Mileage</th><th>Oil change</th><th>Registration</th><th>Status</th></tr></thead><tbody>${D.trucks.map(t=>{const l=lastFor(t);if(!l)return `<tr><td data-l="Truck">${esc(t)}</td><td data-l="Last inspection"><span class="tag r">Never</span></td><td></td><td></td><td></td><td></td></tr>`;
   const late=daysAgo(l.date)>7,oil=l.oilDue&&l.miles>=l.oilDue,oilSoon=l.oilDue&&!oil&&l.oilDue-l.miles<500,reg=l.regDue&&daysAgo(l.regDue)>=0,regSoon=l.regDue&&!reg&&daysAgo(l.regDue)>-30;
@@ -1742,12 +1956,110 @@ $('#iform').addEventListener('submit',async e=>{e.preventDefault();if(!I)return;
  if(!iPhotos.exterior.length||!iPhotos.interior.length)return status('Add at least one exterior/bed photo and one interior photo.',true);
  const photos=[];for(const k in iPhotos)for(const d of iPhotos[k])photos.push({kind:k,data:d.data,mime:d.mime});
  const b=$('#iSave');b.disabled=true;b.textContent='Uploading…';status('');
- try{const r=await call('addInspection',token,{truck:IT,miles:$('#iMiles').value,oilDue:$('#iOil').value,regDue:$('#iReg').value,checks:IA,notes:$('#iNotes').value},photos);
+ try{const r=await call('addInspection',token,{truck:IT,miles:$('#iMiles').value,checks:IA,notes:$('#iNotes').value},photos);M=null;
   IA={};for(const k in iPhotos)iPhotos[k]=[];for(const s of ['#pExt','#pInt','#pIss'])$(s).value='';for(const s of ['#nExt','#nInt','#nIss'])$(s).textContent='';$('#iMiles').value='';$('#iNotes').value='';
   toast(r.flagged?'Inspection saved. Flagged for the office: '+r.problems.join(', '):'Inspection saved. Everything good.');
   S.iform=false;I=await call('getInspections',token);renderInsp();scrollTo(0,0);
  }catch(err){fail(err)}
  b.disabled=false;b.textContent='Submit inspection'});
+
+
+/* truck service: oil changes, tire rotations, registration */
+let M=null,SV={truck:'',type:'',photos:[]};
+const SV_IC={oil:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5s5.5 6 5.5 10a5.5 5.5 0 0 1-11 0c0-4 5.5-10 5.5-10z"/></svg>',
+ tires:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5V9M12 15v5.5M3.5 12H9M15 12h5.5"/></svg>',
+ reg:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/></svg>'};
+const svItems=t=>[{k:'oil',label:'Oil change',s:t.oil},{k:'tires',label:'Tire rotation',s:t.tires},{k:'reg',label:'Registration',s:t.reg}];
+const mi=n=>Math.round(n).toLocaleString()+' mi';
+const dShort=d=>{const [y,m,dd]=String(d).split('-').map(Number);return y?new Date(y,m-1,dd).toLocaleDateString(undefined,{month:'short',day:'numeric',year:y===new Date().getFullYear()?undefined:'numeric'}):''};
+function svLine(t,x){const s=x.s;let main,sub='',pct=null;
+ if(x.k==='reg'){if(!s.due){main='Not set';sub=isAdm()?'Tap Schedule to add the date':'The office hasn\'t added it yet'}
+  else{main=s.days<0?`${Math.abs(s.days)} day${s.days===-1?'':'s'} overdue`:s.days===0?'Due today':`Due ${dShort(s.due)} · ${s.days} day${s.days===1?'':'s'}`;sub=s.days<0?`Was due ${dShort(s.due)}`:s.last?`Renewed ${dShort(s.last.date)}`:'';pct=s.days<=0?1:Math.max(0,Math.min(1,1-s.days/365))}}
+ else{if(!s.due){main='No record yet';sub=`Log the last ${x.k==='oil'?'oil change':'rotation or new tires'} to start · every ${mi(s.every)}`}
+  else{main=s.left<=0?`${mi(-s.left)} overdue`:`${mi(s.left)} to go`;sub=`Due at ${mi(s.due)}`+(s.last?` · last ${dShort(s.last.date)} at ${mi(s.last.miles)}`:'')+` · every ${mi(s.every)}`;pct=Math.max(0,Math.min(1,1-s.left/s.every))}}
+ const tag=s.state==='due'?'<span class="tag r">Due</span>':s.state==='soon'?'<span class="tag y">Soon</span>':s.state==='ok'?'<span class="tag">OK</span>':'<span class="tag n">Not set</span>';
+ return `<div class="svrow st-${s.state}"><span class="svic">${SV_IC[x.k]}</span><div><b>${esc(x.label)}</b><small>${esc(main)}</small>${sub?`<small>${esc(sub)}</small>`:''}${pct!=null?`<div class="bar"><i style="width:${Math.round(pct*100)}%"></i></div>`:''}</div>${tag}</div>`}
+async function loadSvc(){renderSvc();
+ try{M=await call('getService',token);renderSvc()}catch(e){if(/Unknown request/.test(e.message))status('Truck service needs the new server code. It goes live within 5 minutes of the update.',true);else fail(e)}}
+function renderSvc(){
+ const adm=isAdm();
+ $('#svNew').hidden=!adm&&!D.me.truck;
+ $('#svIntro').textContent=adm?'':D.me.truck?'':'No truck is assigned to you yet. Ask the office to assign one.';
+ if(!M){$('#svTrucks').innerHTML='<p class="muted">Loading…</p>';$('#svList').innerHTML='';return}
+ $('#svTrucks').innerHTML=M.trucks.map(t=>{const it=svItems(t),bad=it.some(x=>x.s.state==='due');
+  return `<div class="svcard${bad?' w':''}"><div class="svhead"><div><h4>${esc(t.truck)}</h4><small>${t.miles?`${mi(t.miles)}${t.milesOn?' · as of '+esc(dShort(t.milesOn)):''}`:'No mileage yet'}</small></div>${adm?`<button type="button" class="x" data-svsched="${esc(t.truck)}">Schedule</button>`:''}</div>
+  ${it.map(x=>svLine(t,x)).join('')}
+  <div class="svfoot"><button type="button" class="btn" data-svlog="${esc(t.truck)}">Log service</button></div></div>`}).join('')||'<div class="empty">No trucks yet.</div>';
+ $('#svTools').hidden=!adm;$('#svListTtl').textContent=adm?'Service history':'Your truck\'s service history';
+ if(adm){const f=$('#svTruckF'),cur=f.value;f.innerHTML='<option value="">All trucks</option>'+D.trucks.map(t=>`<option${t===cur?' selected':''}>${esc(t)}</option>`).join('');
+  const g=$('#svTypeF'),cg=g.value;g.innerHTML='<option value="">Everything</option>'+M.types.map(t=>`<option${t===cg?' selected':''}>${esc(t)}</option>`).join('')}
+ const ft=adm?$('#svTruckF').value:'',fy=adm?$('#svTypeF').value:'';
+ const list=M.list.filter(x=>(!ft||x.truck===ft)&&(!fy||x.type===fy));
+ $('#svList').innerHTML=list.length?list.map(x=>{const mine=x.by===D.me.name&&Date.now()-x.ts<864e5;
+  return `<li><div><b>${esc(x.type)}</b> <span class="muted">· ${esc(x.truck)}</span><small>${esc(dShort(x.date))}${x.miles?' · '+mi(x.miles):''}${x.regUntil?' · good until '+esc(dShort(x.regUntil)):''} · ${esc(x.by)}</small>${x.notes?`<small>${esc(x.notes)}</small>`:''}${x.receipts.length?`<div style="margin-top:4px">${x.receipts.map((r,i)=>`<a href="${esc(r.url)}" target="_blank" rel="noopener">🧾 Receipt${x.receipts.length>1?' '+(i+1):''}</a>`).join('')}</div>`:''}</div>
+  <div class="r">${adm&&x.cost?`<b>${money(x.cost)}</b>`:''}${adm||mine?`<div><button type="button" class="svdel" data-svdel="${esc(x.id)}">Delete</button></div>`:''}</div></li>`}).join(''):'<div class="empty">Nothing logged yet. Tap Log service after an oil change, tire rotation or registration renewal.</div>';
+}
+['#svTruckF','#svTypeF'].forEach(s=>$(s).addEventListener('change',renderSvc));
+$('#service-sec').addEventListener('click',async e=>{
+ const lg=e.target.closest('[data-svlog]');if(lg)return openSvc(lg.dataset.svlog);
+ const sc=e.target.closest('[data-svsched]');if(sc)return openSvSched(sc.dataset.svsched);
+ const d=e.target.closest('[data-svdel]');if(!d)return;
+ if(!d.dataset.arm){d.dataset.arm=1;d.textContent='Tap again to delete';return}
+ d.disabled=true;try{M=await call('deleteService',token,d.dataset.svdel);toast('Service entry deleted');renderSvc()}catch(err){d.disabled=false;fail(err)}});
+$('#svNew').addEventListener('click',()=>openSvc(isAdm()?'':D.me.truck));
+function openSvc(truck){
+ const adm=isAdm();SV={truck:adm?(truck||''):D.me.truck,type:SV.type||'Oil change',photos:[]};
+ $('#svTruckWrap').hidden=!adm;$('#svCostWrap').hidden=!adm;
+ $('#svTrucksPick').innerHTML=D.trucks.map(t=>`<button type="button" class="chip" data-svt="${esc(t)}" aria-pressed="${SV.truck===t}">${esc(t)}</button>`).join('');
+ $('#svTypes').innerHTML=((M&&M.types)||['Oil change','Tire rotation','New tires','Registration renewed','Other repair']).map(t=>`<button type="button" class="chip" data-svy="${esc(t)}" aria-pressed="${SV.type===t}">${esc(t)}</button>`).join('');
+ $('#svDate').value=new Date().toLocaleDateString('en-CA');$('#svDate').max=$('#svDate').value;
+ const m=M&&M.trucks.find(x=>x.truck===SV.truck);$('#svMiles').value=m&&m.miles?m.miles:'';
+ for(const s of ['#svReg','#svCost','#svNotes','#svPh'])$(s).value='';$('#svPhN').textContent='';$('#svErr').hidden=true;
+ svFormSync();$('#svdlg').showModal();document.activeElement.blur()}
+function svFormSync(){const reg=SV.type==='Registration renewed',needMi=['Oil change','Tire rotation','New tires'].includes(SV.type);
+ $('#svRegWrap').hidden=!reg;$('#svReg').required=reg;$('#svMiles').required=needMi;
+ $('#svMilesL').textContent=needMi?'Mileage when it was done':'Mileage (optional)';
+ for(const b of $('#svTypes').children)b.setAttribute('aria-pressed',b.dataset.svy===SV.type);
+ for(const b of $('#svTrucksPick').children)b.setAttribute('aria-pressed',b.dataset.svt===SV.truck);
+ // show what comes next once this is saved
+ const m=M&&M.trucks.find(x=>x.truck===SV.truck),n=Number($('#svMiles').value)||0;let h='';
+ if(m&&SV.type==='Oil change'&&n)h=`Next oil change will be due at <b>${mi(n+m.oil.every)}</b>.`;
+ else if(m&&(SV.type==='Tire rotation'||SV.type==='New tires')&&n)h=`Next tire rotation will be due at <b>${mi(n+m.tires.every)}</b>.`;
+ else if(reg&&$('#svReg').value)h=`You'll get a reminder 30 days before ${esc(dShort($('#svReg').value))}.`;
+ $('#svNext').innerHTML=h;$('#svNext').hidden=!h}
+$('#svdlg').addEventListener('click',e=>{const t=e.target.closest('[data-svt]'),y=e.target.closest('[data-svy]');
+ if(t){SV.truck=t.dataset.svt;const m=M&&M.trucks.find(x=>x.truck===SV.truck);$('#svMiles').value=m&&m.miles?m.miles:'';svFormSync()}
+ if(y){SV.type=y.dataset.svy;svFormSync()}});
+['#svMiles','#svReg'].forEach(s=>$(s).addEventListener('input',svFormSync));
+$('#svCancel').addEventListener('click',()=>$('#svdlg').close());
+$('#svPh').addEventListener('change',async e=>{$('#svPhN').textContent='Preparing…';const got=[];
+ for(const f of [...e.target.files].slice(0,4)){try{got.push(await shrink(f))}catch(err){$('#svErr').textContent=err.message;$('#svErr').hidden=false}}
+ SV.photos=got;$('#svPhN').textContent=got.length?`${got.length} photo${got.length>1?'s':''} ready`:''});
+$('#svform').addEventListener('submit',async e=>{e.preventDefault();const err=m=>{$('#svErr').textContent=m;$('#svErr').hidden=false};
+ if(isAdm()&&!SV.truck)return err('Pick a truck.');
+ const b=$('#svSave');b.disabled=true;b.textContent=SV.photos.length?'Uploading…':'Saving…';$('#svErr').hidden=true;
+ try{M=await call('addService',token,{truck:SV.truck,type:SV.type,date:$('#svDate').value,miles:$('#svMiles').value,cost:isAdm()?$('#svCost').value:'',regUntil:$('#svReg').value,notes:$('#svNotes').value},SV.photos.map(p=>({data:p.data,mime:p.mime})));
+  $('#svdlg').close();toast(`${SV.type} logged for ${SV.truck}`);if(ROUTES[location.hash.slice(1)]&&ROUTES[location.hash.slice(1)].sec==='service')renderSvc();else route()}
+ catch(x){if(/SIGNED_OUT/.test(x.message)){$('#svdlg').close();fail(x)}else err(/Unknown request/.test(x.message)?'This needs the new server code. Try again in a few minutes.':x.message)}
+ b.disabled=false;b.textContent='Save'});
+let svsTruck='';
+async function openSvSched(t){svsTruck=t;if(!M){try{M=await call('getService',token)}catch(e){return fail(e)}}
+ const m=M.trucks.find(x=>x.truck===t);if(!m)return;
+ $('#svsT').textContent=t+' service schedule';$('#svsSub').textContent=`Defaults: oil every ${mi(M.defaults.oil)}, tires every ${mi(M.defaults.tires)}.`;
+ $('#svsOil').value=m.oilEvery||'';$('#svsOil').placeholder=M.defaults.oil;$('#svsTires').value=m.tireEvery||'';$('#svsTires').placeholder=M.defaults.tires;$('#svsReg').value=m.regSet||m.reg.due||'';
+ $('#svsErr').hidden=true;$('#svsdlg').showModal();document.activeElement.blur()}
+$('#svsCancel').addEventListener('click',()=>$('#svsdlg').close());
+$('#svsform').addEventListener('submit',async e=>{e.preventDefault();const b=$('#svsSave');b.disabled=true;
+ try{M=await call('saveTruckSchedule',token,svsTruck,{oil:$('#svsOil').value,tires:$('#svsTires').value,regDue:$('#svsReg').value});$('#svsdlg').close();toast(`${svsTruck} schedule saved`);
+  const sec=(ROUTES[location.hash.slice(1)]||{}).sec;if(sec==='service')renderSvc();else if(sec==='dash')drawDash()}
+ catch(x){if(/SIGNED_OUT/.test(x.message)){$('#svsdlg').close();fail(x)}else{$('#svsErr').textContent=/Unknown request/.test(x.message)?'This needs the new server code. Try again in a few minutes.':x.message;$('#svsErr').hidden=false}}
+ b.disabled=false});
+// inspection form: what's coming up for the picked truck
+async function drawISvc(){const box=$('#iSvc');if(!IT){box.hidden=true;return}
+ if(!M){box.hidden=true;try{M=await call('getService',token)}catch(e){return}}
+ const m=M.trucks.find(x=>x.truck===IT);if(!m){box.hidden=true;return}
+ const bits=[];if(m.oil.due)bits.push(`Oil change due at <b>${mi(m.oil.due)}</b>`);if(m.tires.due)bits.push(`tires at <b>${mi(m.tires.due)}</b>`);if(m.reg.due)bits.push(`registration <b>${esc(dShort(m.reg.due))}</b>`);
+ box.innerHTML=bits.length?bits.join(' · ')+'. <a href="#trucks/service">Service</a>':'No service schedule yet. <a href="#trucks/service">Set it up in Service</a>';box.hidden=false}
 
 $('#hmore').addEventListener('click',()=>{S.hlim+=100;renderHistory()});
 let pend=null;
@@ -1907,7 +2219,7 @@ function chatApply(r,open){
  if(r.people){CH.people=r.people;avSync(r.people)}
  if(r.same){drawSide();drawHead();return}
  CH.ver=r.ver;CH.data=r;if(r.sched)CH.sched=r.sched;drawSchBar();
- if(open&&open===CH.open){
+ if(open&&open===CH.open){CH.call=r.call||null;drawCallBar();
   CH.info=r.open||{missing:true};CH.reads=r.reads||{};CH.h2typing=!!r.h2typing;
   const first=r.msgs[0];
   let older=CH.loadedFor===CH.open&&first?CH.msgs.filter(m=>m.ts<first.ts):[];
@@ -1918,7 +2230,7 @@ function chatApply(r,open){
  drawSide();if(open===CH.open)drawMain();badge();
 }
 function badge(){const d=CH.data;if(!d)return;let n=0;
- for(const c of d.channels)n+=c.muted?c.ment:c.unread;for(const m of d.dms)n+=m.unread;
+ for(const c of d.channels)n+=c.muted?c.ment:c.unread;for(const m of d.dms)n+=m.unread;for(const t of d.threads||[])if(t.in&&!t.closed)n+=t.muted?t.ment:t.unread;
  const b=$('#chatBadge');b.hidden=!n;b.textContent=n>99?'99+':String(n);
  try{if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}}
 
@@ -1926,7 +2238,7 @@ function badge(){const d=CH.data;if(!d)return;let n=0;
 function renderChat(){
  let id=CH.want||'';
  if(!id&&!narrow())id=ls.get('chatCh')||'general';
- if(id!==CH.open){CH.open=id;drawSchBar();CH.msgs=[];CH.more=false;CH.loadedFor='';CH.info=null;CH.reply=null;CH.edit=null;CH.sel=null;CH.stick=true;CH.last='';closeEmo();$('#dcPop').hidden=true;
+ if(id!==CH.open){CH.open=id;CH.call=null;drawSchBar();drawCallBar();CH.msgs=[];CH.more=false;CH.loadedFor='';CH.info=null;CH.reply=null;CH.edit=null;CH.sel=null;CH.stick=true;CH.last='';closeEmo();$('#dcPop').hidden=true;
   h2HistClose();if(id==='h2bro')h2Fresh();
   if(id&&id!=='h2bro'){const t=$('#dcText');t.value=ls.get('draft:'+id)||'';fitTa()}}
  if(id)ls.set('chatCh',id);
@@ -1941,17 +2253,36 @@ function drawSide(){
  chatNudge();$('#dcBotIt').classList.toggle('on',CH.open==='h2bro');
  if(!d){$('#dcChans').innerHTML=`<p class="muted" style="padding:6px 10px">${esc(CH.err||'Loading…')}</p>`;$('#dcDms').innerHTML='';return}
  const cnt=(n,red)=>n?`<span class="dc-n${red?' r':''}">${n>99?'99+':n}</span>`:'';
- $('#dcChans').innerHTML=d.channels.map(c=>`<a class="dc-it${c.id===CH.open?' on':''}${c.unread&&!c.muted&&c.id!==CH.open?' un':''}${c.muted?' mu':''}" href="#chat/${encodeURIComponent(c.id)}"><span class="dc-hash"${c.see&&c.see!=='everyone'?` title="${esc(privNote(c))}"`:''}>${c.see&&c.see!=='everyone'?'<small class="dc-pv">🔒</small>':'#'}</span><span class="dc-nm">${esc(c.name)}</span>${c.post==='admins'?'<span class="dc-lock" title="Only admins post here">📣</span>':''}${c.muted?'<span class="dc-lock" title="Muted">🔕</span>':''}${c.id===CH.open?'':c.ment?cnt(c.ment,1):c.muted?'':cnt(c.unread)}</a>`).join('');
+ $('#dcChans').innerHTML=d.channels.map(c=>`<a class="dc-it${c.id===CH.open?' on':''}${c.unread&&!c.muted&&c.id!==CH.open?' un':''}${c.muted?' mu':''}" href="#chat/${encodeURIComponent(c.id)}"><span class="dc-hash"${c.see&&c.see!=='everyone'?` title="${esc(privNote(c))}"`:''}>${c.see&&c.see!=='everyone'?'<small class="dc-pv">🔒</small>':'#'}</span><span class="dc-nm">${esc(c.name)}</span>${c.post==='admins'?'<span class="dc-lock" title="Only admins post here">📣</span>':''}${c.muted?'<span class="dc-lock" title="Muted">🔕</span>':''}${c.id===CH.open?'':c.ment?cnt(c.ment,1):c.muted?'':cnt(c.unread)}</a>`+thSide(c.id,cnt)).join('');
  const dms=[...d.dms].sort((a,b)=>b.last-a.last||a.name.localeCompare(b.name));
  $('#dcDms').innerHTML=dms.map(m=>`<a class="dc-it${m.id===CH.open?' on':''}${m.unread&&m.id!==CH.open?' un':''}" href="#chat/${encodeURIComponent(m.id)}">${av(m.name,on.has(m.name))}<span class="dc-nm">${esc(m.name)}</span>${m.id===CH.open?'':cnt(m.unread,1)}</a>`).join('')||'<p class="muted" style="padding:4px 10px">No one else on the team yet.</p>';
 }
+/* threads: side conversations inside a channel; private ones only show for the people in them */
+const thAll=()=>CH.data&&CH.data.threads||[];
+const thGet=id=>thAll().find(t=>t.id===id);
+const thCan=ch=>{const c=CH.data&&CH.data.channels.find(x=>x.id===ch);return !!(c&&c.canThr)};
+const thCanEdit=t=>!!t&&(isAdm()||isMe(t.by));
+const thUn=t=>t.in&&!t.closed&&t.id!==CH.open?(t.muted?t.ment:t.unread):0;
+function thSide(ch,cnt){return thAll().filter(t=>t.ch===ch&&!t.closed&&(t.in||t.id===CH.open)).sort((a,b)=>b.last-a.last).map(t=>
+ `<a class="dc-it dc-th${t.id===CH.open?' on':''}${thUn(t)?' un':''}${t.muted?' mu':''}" href="#chat/${encodeURIComponent(t.id)}"${t.priv?` title="Private thread: ${esc(t.members.join(', '))}"`:''}><span class="dc-nm">${t.priv?'🔒 ':''}${esc(t.name)}</span>${t.id===CH.open?'':t.ment?cnt(t.ment,1):t.muted?'':cnt(thUn(t))}</a>`).join('')}
+const chName=id=>{const c=CH.data&&CH.data.channels.find(x=>x.id===id);return c?c.name:'channel'};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 function chInfo(){const d=CH.data;if(CH.info&&CH.info.id===CH.open)return CH.info;if(!d)return null;
+ const t=thGet(CH.open);if(t)return {id:t.id,thread:true,name:t.name,ch:t.ch,parentName:chName(t.ch),start:t.start,by:t.by,priv:t.priv,members:t.members,closed:t.closed,canPost:!t.closed};
  const c=d.channels.find(x=>x.id===CH.open);if(c)return {id:c.id,name:c.name,desc:c.desc,post:c.post,see:c.see,members:c.members,canPost:c.post!=='admins'||isAdm()};
  const m=d.dms.find(x=>x.id===CH.open);if(m)return {id:m.id,dm:true,name:m.name,other:m.name,canPost:true};return CH.info}
 const botAv=()=>'<span class="av bot" aria-hidden="true">H₂</span>';
-function drawHead(){const o=chInfo();$('#h2New').hidden=$('#h2Hist').hidden=true;
+function drawHead(){const o=chInfo();$('#h2New').hidden=$('#h2Hist').hidden=true;$('#dcThr').hidden=true;$('#dcCall').hidden=true;
  if(CH.open==='h2bro'){const c=h2Cur();$('#dcHIcon').innerHTML=botAv();$('#dcTitle').textContent='H2Bro';$('#dcDesc').textContent=c?c.title:'New chat · answers from the TPI Knowledge Base';$('#dcBell').hidden=$('#dcGear').hidden=true;$('#h2New').hidden=!c;$('#h2Hist').hidden=false;return}
  if(!o||o.missing){$('#dcHIcon').innerHTML='';$('#dcTitle').textContent=o?'Not found':'';$('#dcDesc').textContent='';$('#dcBell').hidden=$('#dcGear').hidden=true;return}
+ if(o.thread){const t=thGet(o.id),muted=!!(t&&t.muted);
+  $('#dcHIcon').innerHTML=`<span class="dc-hash" title="${o.priv?'Private thread':'Thread'}">${o.priv?'<small class="dc-pv">🔒</small>':'🧵'}</span>`;
+  $('#dcTitle').textContent=o.name;
+  $('#dcDesc').innerHTML=`in <a href="#chat/${encodeURIComponent(o.ch)}">#${esc(o.parentName||chName(o.ch))}</a>${o.priv?' · 🔒 '+esc((o.members||[]).join(', ')):''}${o.closed?' · Closed':''}`;
+  const bell=$('#dcBell');bell.hidden=!t;bell.textContent=muted?'🔕':'🔔';bell.setAttribute('aria-pressed',muted);
+  bell.title=muted?'Muted: no phone alerts except @mentions. Tap to unmute.':'Mute phone alerts for this thread';bell.setAttribute('aria-label',bell.title);
+  const g=$('#dcGear');g.hidden=false;g.title='Thread settings';g.setAttribute('aria-label','Thread settings');return}
+ $('#dcGear').title='Channel settings';$('#dcGear').setAttribute('aria-label','Channel settings');
  const p=CH.people.find(x=>x.name===o.other);
  $('#dcHIcon').innerHTML=o.dm?av(o.name,!!(p&&p.online)):o.see&&o.see!=='everyone'?`<span class="dc-hash" title="${esc(privNote(o))}"><small class="dc-pv">🔒</small></span>`:'<span class="dc-hash">#</span>';
  $('#dcTitle').textContent=o.name;$('#dcDesc').textContent=o.dm?(p&&p.online?'Online':'Offline'):(o.desc||'');
@@ -1959,6 +2290,8 @@ function drawHead(){const o=chInfo();$('#h2New').hidden=$('#h2Hist').hidden=true
  const bell=$('#dcBell');bell.hidden=o.dm||!c;bell.textContent=muted?'🔕':'🔔';bell.setAttribute('aria-pressed',muted);
  bell.title=muted?'Muted: no phone alerts except @mentions. Tap to unmute.':'Mute phone alerts for this channel';bell.setAttribute('aria-label',bell.title);
  $('#dcGear').hidden=o.dm||!isAdm()||!c;
+ if(c){const ts=thAll().filter(t=>t.ch===c.id&&!t.closed),un=ts.some(thUn),n=$('#dcThrN');$('#dcThr').hidden=!ts.length&&!thCan(c.id)&&!thAll().some(t=>t.ch===c.id);n.textContent=ts.length||'';n.classList.toggle('un',un)}
+ $('#dcCall').hidden=!o.canPost&&!(CH.call);
 }
 function drawMain(){
  $('#dc').classList.toggle('open',!!CH.open);$('#dc').classList.toggle('bot',CH.open==='h2bro');
@@ -1970,6 +2303,7 @@ function drawMain(){
  if(!o||o.missing){box.innerHTML=`<div class="dc-start"><h3>Channel not found</h3><p>It may have been removed. <a href="#chat">Back to channels</a></p></div>`;drawCompose();return}
  const all=CH.loadedFor===CH.open?CH.msgs.concat(CH.pend.filter(p=>p.ch===CH.open)):[];
  let h=CH.loadedFor!==CH.open?'<div class="dc-start"><p>Loading…</p></div>':CH.more?'<div class="dc-more"><button type="button" class="btn" id="dcOlder">Load older messages</button></div>'
+  :o.thread?thStartHtml(o)
   :o.dm?`<div class="dc-start">${av(o.name)}<h3>${esc(o.name)}</h3><p>This is the start of your direct messages with <b>${esc(o.name)}</b>. Only the two of you can see them.</p></div>`
   :`<div class="dc-start"><div class="big">${o.see&&o.see!=='everyone'?'🔒':'#'}</div><h3>Welcome to #${esc(o.name)}!</h3><p>${esc(o.desc||'This is the start of the #'+o.name+' channel.')}${o.see&&o.see!=='everyone'?' 🔒 '+esc(privNote(o))+'.':o.post==='admins'?' Only admins can post here.':''}</p></div>`;
  let prev=null,pd='';
@@ -1979,13 +2313,19 @@ function drawMain(){
   if(at&&at.from!==n&&!(o.dm&&!isMe(at.from)))(seen[at.id]=seen[at.id]||[]).push(n)}
  for(const m of all){const day=new Date(m.ts).toDateString();
   if(day!==pd){h+=`<div class="dc-day"><span>${esc(dayLabel(m.ts))}</span></div>`;prev=null;pd=day}
-  h+=msgHtml(m,!!(prev&&prev.from===m.from&&m.ts-prev.ts<7*6e4&&!m.reply))+(seen[m.id]?seenHtml(seen[m.id],o):'');prev=m}
+  const chips=!o.thread&&!o.dm&&!m.pending?thChips(m.id):'';
+  h+=msgHtml(m,!!(prev&&prev.from===m.from&&m.ts-prev.ts<7*6e4&&!m.reply),false,chips)+(seen[m.id]?seenHtml(seen[m.id],o):'');prev=chips?null:m}
  if(CH.h2typing||CH.h2wait[CH.open])h+=`<div class="dc-typing">${botAv()}<span><b>H2Bro</b> is looking it up</span><span class="h2-dots" aria-hidden="true"><span></span><span></span><span></span></span></div>`;
  if(h===CH.last&&!CH.keep)return;
  const stick=CH.stick;CH.last=h;box.innerHTML=h;hydrate(box);
  if(CH.keep){box.scrollTop=box.scrollHeight-CH.keep;CH.keep=0}else if(stick)toBottom();
  drawCompose();
 }
+function thStartHtml(o){const by=o.by?`Started by <b>${esc(o.by)}</b> in `:'In ';
+ const who=o.priv?`<br><span class="dc-pvn">🔒 Private thread. Only ${esc((o.members||[]).join(', '))} can see it.</span>`:'';
+ return `<div class="dc-start"><div class="big">${o.priv?'🔒':'🧵'}</div><h3>${esc(o.name)}</h3><p>${by}<a href="#chat/${encodeURIComponent(o.ch)}">#${esc(o.parentName||chName(o.ch))}</a>.${o.closed?' This thread is closed.':''}${who}</p></div>`
+  +(o.startMsg?`<div class="dc-thstart">${msgHtml(o.startMsg,false,true)}</div>`:'')}
+function thChips(mid){return thAll().filter(t=>t.start===mid&&t.ch===CH.open).map(t=>`<a class="dc-thchip" href="#chat/${encodeURIComponent(t.id)}">${t.priv?'🔒':'🧵'} <b>${esc(t.name)}</b><span>${t.n?plural(t.n,'message'):'No messages yet'} ›</span>${t.closed?'<small>Closed</small>':t.n?`<small>${esc(stamp(t.last))}</small>`:''}${thUn(t)?`<span class="dc-n">${thUn(t)}</span>`:''}</a>`).join('')}
 function seenHtml(ns,o){const names=ns.sort();
  return `<div class="dc-seen" title="Seen by ${esc(names.join(', '))}">${names.slice(0,6).map(n=>av(n)).join('')}<span>${o.dm?'Seen':'Seen by '+esc(names.length>3?names.slice(0,3).join(', ')+' +'+(names.length-3):names.join(', '))}</span></div>`}
 const privNote=c=>c.see==='admins'?'Private channel. Only admins can see it':'Private channel for '+(c.members||[]).join(', ');
@@ -1999,7 +2339,7 @@ function fmtText(t){
  return h.replace(/\n/g,'<br>');
 }
 const bigEmoji=t=>/^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|️|‍|\s){1,20}$/u.test(t)&&[...t.replace(/\s/g,'')].filter(c=>/\p{Extended_Pictographic}/u.test(c)).length<=3;
-function msgHtml(m,cont){
+function msgHtml(m,cont,bare,extra){
  const key=m.pending?m.tmp:m.id,mine=isMe(m.from),p=CH.people.find(x=>x.name===m.from),bot=m.from===H2_BOT;
  const role=bot?'<span class="dc-role bot">BOT</span>':p&&p.role==='admin'?'<span class="dc-role">Admin</span>':'';
  let srcs='';if(bot&&m.text){const k=m.text.lastIndexOf('\n\n📚 ');if(k>=0){srcs=`<div class="h2-src">From: ${m.text.slice(k+4).split(' · ').map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`;m={...m,text:m.text.slice(0,k)}}}
@@ -2008,14 +2348,16 @@ function msgHtml(m,cont){
  const at=m.att||[],att=at.length?`<div class="dc-att n${Math.min(at.length,4)}">${at.map((a,i)=>attHtml(a,i,at.length===1)).join('')}</div>`:'';
  const rk=Object.keys(m.react||{});
  const reacts=rk.length?`<div class="dc-reacts">${rk.map(e=>{const ns=m.react[e];return `<button type="button" class="dc-r${ns.some(isMe)?' me':''}" data-react="${esc(e)}" title="${esc(ns.join(', '))}">${esc(e)}<b>${ns.length}</b></button>`}).join('')}</div>`:'';
- const tools=m.pending?'':`<div class="dc-tools">${topEmo(coarse()?5:6).map(e=>`<button type="button" data-react="${e}" aria-label="React ${e}">${e}</button>`).join('')}<button type="button" data-act="emoji" class="dc-more-e" title="More reactions" aria-label="More reactions">More</button><i class="dc-tsep" aria-hidden="true"></i><button type="button" data-act="reply" title="Reply" aria-label="Reply">↩</button>${mine&&m.text?'<button type="button" data-act="edit" title="Edit" aria-label="Edit">✎</button>':''}${mine||isAdm()?'<button type="button" data-act="del" title="Delete" aria-label="Delete">🗑</button>':''}</div>`;
+ const inCh=thCan(CH.open);
+ const tools=m.pending||bare?'':`<div class="dc-tools">${topEmo(coarse()?5:6).map(e=>`<button type="button" data-react="${e}" aria-label="React ${e}">${e}</button>`).join('')}<button type="button" data-act="emoji" class="dc-more-e" title="More reactions" aria-label="More reactions">More</button><i class="dc-tsep" aria-hidden="true"></i><button type="button" data-act="reply" title="Reply" aria-label="Reply">↩</button>${inCh?'<button type="button" data-act="thread" title="Start a thread" aria-label="Start a thread">🧵</button>':''}${mine&&m.text?'<button type="button" data-act="edit" title="Edit" aria-label="Edit">✎</button>':''}${mine||isAdm()?'<button type="button" data-act="del" title="Delete" aria-label="Delete">🗑</button>':''}</div>`;
  const pend=m.pending?`<div class="dc-pend${m.failed?' bad':''}">${m.failed?`Not sent: ${esc(m.failed)} <button type="button" data-act="retry">Retry</button><button type="button" data-act="drop">Remove</button>`:esc(m.progress||'Sending…')}</div>`:'';
  const head=cont?'':`<div class="dc-meta"><b style="color:color-mix(in srgb,${avc(m.from)} 78%,var(--ink))">${esc(m.from)}</b>${role}<time>${esc(stamp(m.ts))}</time></div>`;
- return `<div class="dc-m${cont?' cont':''}${!mine&&mentionsMe(m.text)?' ment':''}${m.pending?' pending':''}${CH.sel===key?' sel':''}" data-id="${esc(key)}">${rep}${cont?`<time class="dc-gut">${esc(tm(m.ts))}</time>`:bot?botAv():av(m.from)}<div class="dc-b">${head}${text}${att}${reacts}${pend}</div>${tools}</div>`;
+ return `<div class="dc-m${cont?' cont':''}${!mine&&mentionsMe(m.text)?' ment':''}${m.pending?' pending':''}${CH.sel===key?' sel':''}" data-id="${esc(key)}">${rep}${cont?`<time class="dc-gut">${esc(tm(m.ts))}</time>`:bot?botAv():av(m.from)}<div class="dc-b">${head}${text}${att}${reacts}${pend}${extra||''}</div>${tools}</div>`;
 }
 const ar=(a,one)=>one&&a.w&&a.h?` style="aspect-ratio:${a.w}/${a.h};width:min(${Math.round(340*a.w/a.h)}px,100%)"`:'';
 const gifOk=u=>/^https:\/\/([a-z0-9-]+\.)*(klipy\.com|giphy\.com)\//i.test(String(u||''));
 function attHtml(a,i,one){
+ if(a.kind==='call'){const live=CH.call&&CH.call.room===a.room;return `<div class="dc-call"><span>📹</span><div><b>Video call</b><small>${live?(CH.call.n>0?CH.call.n+' in the call now':'Waiting for people to join'):'Call ended'}</small></div>${live?'<button type="button" class="btn" data-act="joincall">Join</button>':''}</div>`}
  if(a.kind==='gif'&&!a.prev)return gifOk(a.url)?`<button type="button" class="dc-a gif" data-open="${i}"${ar(a,one)} aria-label="Open GIF"><img src="${esc(a.url)}" alt="${esc(a.name||'GIF')}" loading="lazy"><span class="gf-tag">GIF</span></button>`:'';
  if(a.prev||a.kind==='file'&&!a.f)return a.prev?`<div class="dc-a${a.kind==='video'?' vid':''}"${ar(a,one)}><img src="${esc(a.prev)}" alt="">${a.kind==='video'?'<span class="dc-play">▶</span>':''}</div>`:`<div class="dc-a file"><span>📎</span><div><b>${esc(a.name)}</b></div></div>`;
  if(a.kind==='image')return `<button type="button" class="dc-a" data-open="${i}"${ar(a,one)} aria-label="Open photo"><img data-src="${esc(a.f)}" data-pub="${a.pub&&!/gif/i.test(a.mime||'')?1:''}" alt="${esc(a.name||'Photo')}"></button>`;
@@ -2037,8 +2379,8 @@ function mediaURL(id){if(!CH.media[id])CH.media[id]=call('chatMedia',token,id).t
 function drawCompose(){
  const o=chInfo(),ro=!o||o.missing||!o.canPost;
  $('#dcBox').hidden=ro;$('#dcFiles').hidden=ro;
- $('#dcRO').hidden=!o||o.missing||!ro;$('#dcRO').textContent=o&&o.dm?'This person is no longer on the team.':o?'Only admins can post in #'+o.name+'.':'';
- if(o&&!o.missing)$('#dcText').placeholder='Message '+(o.dm?o.name:'#'+o.name);
+ $('#dcRO').hidden=!o||o.missing||!ro;$('#dcRO').textContent=o&&o.dm?'This person is no longer on the team.':o&&o.thread?'This thread is closed.'+(thCanEdit(o)?' Reopen it with ⚙ to keep talking.':''):o?'Only admins can post in #'+o.name+'.':'';
+ if(o&&!o.missing){const t=$('#dcText');t.dataset.ph=o.dm?o.name:o.thread?'🧵 '+o.name:'#'+o.name;fitPh()}
  const r=CH.reply,e=CH.edit;
  $('#dcBar').innerHTML=e?`<div class="dc-bar"><span>Editing message · <b>Esc</b> to cancel</span><button type="button" data-bar="x" aria-label="Cancel edit">✕</button></div>`
   :r?`<div class="dc-bar"><span>Replying to <b>${esc(r.from)}</b></span><button type="button" data-bar="x" aria-label="Cancel reply">✕</button></div>`:'';
@@ -2046,7 +2388,14 @@ function drawCompose(){
  updSend();
 }
 const updSend=()=>{const has=!!$('#dcText').value.trim()||!!CH.files.length;$('#dcSend').disabled=!has;if(!has||CH.edit)$('#dcSendMenu').hidden=true};
-function fitTa(){const t=$('#dcText');t.style.height='auto';t.style.height=Math.min(168,t.scrollHeight)+'px'}
+// "Message #channel" always shows in full on one line: on a narrow box (big phone text) the hint's letters shrink to fit
+let phCtx;function fitPh(){const t=$('#dcText'),n=t.dataset.ph;if(!n)return;const full='Message '+n;t.placeholder=full;
+ const cs=getComputedStyle(t),w=t.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2;if(!(w>0))return;
+ phCtx=phCtx||document.createElement('canvas').getContext('2d');const fs=parseFloat(cs.fontSize);phCtx.font=cs.fontStyle+' '+cs.fontWeight+' '+fs+'px '+cs.fontFamily;
+ const need=phCtx.measureText(full).width;const small=need>w;t.style.setProperty('--phs',small?Math.max(fs*0.55,fs*w/need).toFixed(2)+'px':'');t.style.setProperty('--phl',small?cs.lineHeight:'')}
+addEventListener('resize',()=>{if(chatOn())fitPh()});
+try{document.fonts.ready.then(()=>{if(chatOn())fitPh()})}catch(e){}
+function fitTa(){const t=$('#dcText');t.style.height='auto';t.style.height=Math.min(168,t.scrollHeight)+'px';t.classList.toggle('full',t.scrollHeight>170);fitPh()}
 function fitChat(){if(!chatOn())return;const dc=$('#dc'),vv=window.visualViewport,H=vv?vv.height:innerHeight;
  dc.style.height=Math.max(320,Math.floor(H-Math.max(0,dc.getBoundingClientRect().top)-(narrow()?0:20)))+'px';if(CH.stick)toBottom()}
 addEventListener('resize',fitChat);if(window.visualViewport)visualViewport.addEventListener('resize',()=>{fitChat();if(chatOn()&&narrow())scrollTo(0,0)});
@@ -2182,8 +2531,10 @@ $('#dcMsgs').addEventListener('click',e=>{
  const b=e.target.closest('button,a');
  if(b&&b.dataset.react){const em=b.dataset.react;if(!((m.react||{})[em]||[]).some(isMe))emoBurst(b,em);return react(id,em)}
  const act=b&&b.dataset.act;
+ if(act==='joincall'){callGo('join');return}
  if(act==='emoji'){openEmo(id);return}
  if(act==='reply')return startReply(m);
+ if(act==='thread'){CH.sel=null;const t=thAll().find(x=>x.start===m.id&&x.ch===CH.open&&!x.priv);if(t){location.hash='#chat/'+encodeURIComponent(t.id);return}return openThDlg({ch:CH.open,start:m})}
  if(act==='edit')return startEdit(m);
  if(act==='del'){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Delete?';return}return delMsg(id)}
  if(act==='retry')return sendPending(m);
@@ -2245,7 +2596,7 @@ function whenTxt(ts){const d=new Date(ts),t=new Date(),tm2=new Date();tm2.setDat
 function drawSchBar(){const el=$('#dcSchBar');if(!el)return;const n=(CH.sched||[]).filter(x=>x.ch===CH.open).length;
  el.innerHTML=n?`<button type="button" class="dc-schbar" id="schOpen">🕒 ${n} scheduled message${n>1?'s':''} here<span>View</span></button>`:'';
  if($('#schList').open)drawSchList()}
-const chLabel=id=>{const d=CH.data;if(String(id).startsWith('dm:')){const o=(d&&d.dms||[]).find(x=>x.id===id);return o?'DM to '+o.name:'Direct message'}const c=(d&&d.channels||[]).find(x=>x.id===id);return c?'#'+c.name:'#channel'};
+const chLabel=id=>{const d=CH.data;if(String(id).startsWith('dm:')){const o=(d&&d.dms||[]).find(x=>x.id===id);return o?'DM to '+o.name:'Direct message'}const t=thGet(id);if(t)return '🧵 '+t.name;const c=(d&&d.channels||[]).find(x=>x.id===id);return c?'#'+c.name:'#channel'};
 function drawSchList(){const l=(CH.sched||[]).slice().sort((a,b)=>(a.ch===CH.open?0:1)-(b.ch===CH.open?0:1)||a.at-b.at);
  $('#schItems').innerHTML=l.length?l.map(x=>{const f=x.files?` · ${x.kinds.includes('gif')?'GIF':x.files+' file'+(x.files>1?'s':'')}`:'';
   return `<div class="sch-it" data-sid="${esc(x.id)}"><b>🕒 Sends ${esc(whenTxt(x.at))}</b><small>${esc(chLabel(x.ch))}${f}</small>${x.text?`<p>${esc(x.text)}</p>`:'<p class="muted">(no text)</p>'}
@@ -2276,7 +2627,7 @@ function schShow(){const ok=schPick>Date.now()+45e3,w=$('#schWhen');
  w.textContent=schPick?(ok?'Sends '+whenTxt(schPick):'Pick a time later than now.'):'Pick a day and time.';w.classList.toggle('bad',!ok);$('#schGo').disabled=!ok;
  for(const b of document.querySelectorAll('#schQuick button'))b.classList.toggle('on',+b.dataset.at===schPick)}
 function openSched(){if(CH.edit)return;const o=chInfo();if(!o||!o.canPost)return;
- $('#schTo').textContent='To '+(o.dm?o.name:'#'+o.name)+'. It sends on its own, even if your phone is off.';
+ $('#schTo').textContent='To '+(o.dm?o.name:o.thread?'🧵 '+o.name:'#'+o.name)+'. It sends on its own, even if your phone is off.';
  const q=schQuick();$('#schQuick').innerHTML=q.map(([n,t])=>`<button type="button" data-at="${t}">${esc(n)}<small>${esc(whenTxt(t))}</small></button>`).join('');
  $('#schD').min=ymd(new Date());schSet(CH.schAt&&CH.schAt>Date.now()+60e3?CH.schAt:(q.find(x=>x[0]==='Tomorrow morning')||q[0])[1]);$('#schDlg').showModal()}
 function schFromInputs(){const dv=$('#schD').value,tv=$('#schT').value;if(!dv||!tv){schPick=0;return schShow()}
@@ -2298,6 +2649,40 @@ $('#dcSchBar').addEventListener('click',e=>{if(e.target.closest('#schOpen')){dra
 $('#schItems').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const it=b.closest('[data-sid]');
  if(b.dataset.s==='cancel'&&!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to delete';return}
  schAct(it.dataset.sid,b.dataset.s)});
+/* video calls (Daily): one live call per channel; the call runs in a full-screen frame inside the app */
+const CALL={ch:'',room:'',busy:false};
+function drawCallBar(){const el=$('#dcCallBar');if(!el)return;const c=CH.call;
+ if(!c||CH.open==='h2bro'){el.innerHTML='';$('#dcCall').title=$('#dcCall').ariaLabel='Start a video call';return}
+ const inIt=CALL.room===c.room&&!$('#callOv').hidden;
+ el.innerHTML=`<div class="dc-callbar"><i></i><span>Video call in progress<small>Started by ${esc(c.by)}${c.n>0?' · '+c.n+' in the call':''}</small></span>${inIt?'<button type="button" class="btn" data-cb="show">Open</button>':'<button type="button" class="btn" data-cb="join">Join</button>'}</div>`;
+ $('#dcCall').title=$('#dcCall').ariaLabel='Join the video call'}
+async function callGo(mode){if(CALL.busy)return;const ch=CH.open;if(!ch||ch==='h2bro')return;
+ if(CALL.room&&CALL.ch===ch){callShow();return}
+ if(CALL.room&&!confirmLeave())return;
+ CALL.busy=true;const b=$('#dcCall');b.disabled=true;toast(mode==='join'||CH.call?'Joining the call…':'Starting a video call…');
+ try{const r=await call(mode==='join'||CH.call?'callJoin':'callStart',token,ch);
+  if(r.off){if(isAdm()){$('#callKey').value='';$('#callDlg').showModal()}else toast("Video calls aren't turned on yet. Ask an admin.");return}
+  callOpen(ch,r);chatTick(true)}
+ catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);toast(e.message);chatTick(true)}
+ finally{CALL.busy=false;b.disabled=false}}
+function confirmLeave(){callLeave();return true}
+function callOpen(ch,r){CALL.ch=ch;CALL.room=r.room;CALL.by=r.by;
+ const o=chInfo();$('#callTtl').textContent='📹 '+(o?(o.dm?o.name:'#'+o.name):'Video call');
+ $('#callEnd').hidden=!(isAdm()||isMe(r.by));$('#callFrame').src=r.url;callShow()}
+function callShow(){const ov=$('#callOv');ov.hidden=false;ov.classList.remove('mini');$('#callPill').hidden=true;drawCallBar()}
+function callMin(){$('#callOv').classList.add('mini');$('#callPill').hidden=false;drawCallBar()}
+function callLeave(){$('#callFrame').src='about:blank';$('#callOv').hidden=true;$('#callOv').classList.remove('mini');$('#callPill').hidden=true;CALL.room='';CALL.ch='';drawCallBar();setTimeout(()=>chatTick(true),1500)}
+$('#dcCall').addEventListener('click',()=>callGo(CH.call?'join':'start'));
+$('#dcCallBar').addEventListener('click',e=>{const b=e.target.closest('[data-cb]');if(!b)return;if(b.dataset.cb==='show')callShow();else callGo('join')});
+$('#callMin').addEventListener('click',callMin);
+$('#callPill').addEventListener('click',()=>{if(CALL.ch&&CH.open!==CALL.ch)location.hash='#chat/'+encodeURIComponent(CALL.ch);callShow()});
+$('#callLeave').addEventListener('click',callLeave);
+$('#callEnd').addEventListener('click',async()=>{const b=$('#callEnd');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap to end for all';setTimeout(()=>{b.dataset.arm='';b.textContent='End call'},4000);return}
+ b.dataset.arm='';b.textContent='End call';const ch=CALL.ch;callLeave();try{await call('callEndNow',token,ch);toast('Call ended')}catch(e){toast(e.message)}chatTick(true)});
+$('#callKeySave').addEventListener('click',async()=>{const k=$('#callKey').value.trim(),b=$('#callKeySave');if(!k){toast('Paste the API key first');return}
+ b.disabled=true;b.textContent='Checking…';
+ try{await call('callSetup',token,{key:k});$('#callDlg').close();toast('Video calls are on');callGo('start')}
+ catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);toast(e.message)}finally{b.disabled=false;b.textContent='Save and test'}});
 /* GIF picker: KLIPY or GIPHY search through the server (the key stays on the server) */
 const GF={q:null,page:0,items:[],more:false,busy:false,seq:0,off:false,err:'',prov:'',h:[0,0],t:0};
 function openGif(){const g=$('#dcGif');if(!g.hidden){closeGif();return}
@@ -2360,7 +2745,7 @@ $('#dcSend').addEventListener('click',e=>{if(smHeld){smHeld=false;e.preventDefau
 $('#dcFile').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
 $('#dcFiles').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;CH.files.splice(+b.dataset.rm,1);drawCompose()});
 $('#dcBar').addEventListener('click',e=>{if(e.target.closest('[data-bar]'))cancelBar()});
-$('#dcBack').addEventListener('click',()=>{location.hash='#chat'});
+$('#dcBack').addEventListener('click',()=>{const o=chInfo();location.hash=o&&o.thread?'#chat/'+encodeURIComponent(o.ch):'#chat'});
 const ta=$('#dcText');
 ta.addEventListener('input',()=>{fitTa();updSend();if(!CH.edit)ls.set('draft:'+CH.open,ta.value||null);mentionPop()});
 ta.addEventListener('keydown',e=>{
@@ -2394,8 +2779,8 @@ dm.addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;const d=$('#dcDrop')
 dm.addEventListener('drop',e=>{e.preventDefault();dragN=0;const d=$('#dcDrop');if(d)d.remove();const o=chInfo();if(o&&o.canPost&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
 
 /* mute and channel settings */
-$('#dcBell').addEventListener('click',async()=>{const c=CH.data&&CH.data.channels.find(x=>x.id===CH.open);if(!c)return;c.muted=!c.muted;drawHead();drawSide();badge();
- toast(c.muted?`#${c.name} muted. You'll still get alerts when someone @mentions you.`:`#${c.name} unmuted`);
+$('#dcBell').addEventListener('click',async()=>{const c=CH.data&&(CH.data.channels.find(x=>x.id===CH.open)||thGet(CH.open));if(!c)return;c.muted=!c.muted;drawHead();drawSide();badge();
+ const nm=c.ch?'🧵 '+c.name:'#'+c.name;toast(c.muted?`${nm} muted. You'll still get alerts when someone @mentions you.`:`${nm} unmuted`);
  try{await call('chatMute',token,c.id,c.muted)}catch(e){toast(e.message)}chatTick(true)});
 let chEdit=null;
 function openChDlg(c){chEdit=c||null;$('#chTtl').textContent=c?'Edit #'+c.name:'New channel';$('#chName').value=c?c.name:'';$('#chDesc').value=c?c.desc:'';
@@ -2403,14 +2788,66 @@ function openChDlg(c){chEdit=c||null;$('#chTtl').textContent=c?'Edit #'+c.name:'
  for(const r of document.querySelectorAll('[name=chSee]'))r.checked=r.value===(c&&c.see||'everyone');
  const mem=(c&&c.members||[]).map(n=>n.toLowerCase());
  $('#chMem').innerHTML='<p class="muted" style="margin:4px 0 6px">Who\'s in this channel (you are always in it):</p>'+CH.people.map(p=>`<label><input type="checkbox" value="${esc(p.name)}"${isMe(p.name)?' checked disabled':mem.includes(p.name.toLowerCase())?' checked':''}> ${av(p.name)} ${esc(p.name)}${p.role==='admin'?' <small class="muted">admin</small>':''}</label>`).join('');
+ for(const r of document.querySelectorAll('[name=chThr]'))r.checked=r.value===(c&&c.thr||'off');
+ const tw=(c&&c.thrWho||[]).map(n=>n.toLowerCase());
+ $('#chThrWho').innerHTML='<p class="muted" style="margin:4px 0 6px">Who can start threads (admins always can; everyone who can see the channel can still read and reply):</p>'+CH.people.map(p=>{const a=p.role==='admin';return `<label><input type="checkbox" value="${esc(p.name)}"${a||tw.includes(p.name.toLowerCase())?' checked':''}${a?' disabled':''}> ${av(p.name)} ${esc(p.name)}${a?' <small class="muted">admin</small>':''}</label>`}).join('');
  drawChMem();
  $('#chErr').hidden=true;const d=$('#chDel');d.hidden=!c;d.textContent='Delete channel';d.dataset.arm='';$('#chdlg').showModal();$('#chName').focus()}
 $('#dcAddCh').addEventListener('click',()=>openChDlg(null));
-function drawChMem(){$('#chMem').hidden=(document.querySelector('[name=chSee]:checked')||{}).value!=='members'}
-for(const r of document.querySelectorAll('[name=chSee]'))r.addEventListener('change',drawChMem);
-$('#dcGear').addEventListener('click',()=>{const c=CH.data&&CH.data.channels.find(x=>x.id===CH.open);if(c)openChDlg(c)});
+function drawChMem(){$('#chMem').hidden=(document.querySelector('[name=chSee]:checked')||{}).value!=='members';$('#chThrWho').hidden=(document.querySelector('[name=chThr]:checked')||{}).value!=='members'}
+for(const r of document.querySelectorAll('[name=chSee],[name=chThr]'))r.addEventListener('change',drawChMem);
+$('#dcGear').addEventListener('click',()=>{const o=chInfo();if(o&&o.thread)return openThDlg({edit:o});const c=CH.data&&CH.data.channels.find(x=>x.id===CH.open);if(c)openChDlg(c)});
+/* thread dialogs */
+let thCtx=null;
+function thPeople(ch){const c=CH.data&&CH.data.channels.find(x=>x.id===ch);if(!c)return CH.people;
+ if(c.see==='admins')return CH.people.filter(p=>p.role==='admin');
+ if(c.see==='members'){const m=(c.members||[]).map(n=>n.toLowerCase());return CH.people.filter(p=>m.includes(p.name.toLowerCase()))}
+ return CH.people}
+function openThDlg(x){const ed=x.edit||null,ch=ed?ed.ch:x.ch,can=!ed||thCanEdit(ed),t=ed&&thGet(ed.id);thCtx={edit:ed,ch,start:x.start||null};
+ $('#thTtl').textContent=ed?(can?'Thread settings':ed.name):'New thread';
+ $('#thWhere').textContent=ed?'In #'+chName(ch)+(ed.by?' · started by '+ed.by:''):'In #'+chName(ch);
+ const s=x.start;$('#thFrom').innerHTML=s?`<div class="th-from"><b>${esc(s.from)}</b>: ${s.text?esc(s.text.slice(0,200)):'<i>Photo or file</i>'}</div>`:'';
+ const first=s&&s.text?s.text.replace(/\s+/g,' ').trim():'';
+ $('#thName').value=ed?ed.name:first.length>40?first.slice(0,40).replace(/\s+\S*$/,''):first;
+ $('#thPubL').textContent='Everyone in #'+chName(ch);
+ for(const r of document.querySelectorAll('[name=thSee]')){r.checked=r.value===(ed&&ed.priv?'priv':'pub');r.disabled=!can}
+ const mem=(ed&&ed.priv?ed.members||[]:[]).map(n=>n.toLowerCase()),owner=ed?ed.by:D.me.name;
+ $('#thMem').innerHTML='<p class="muted" style="margin:4px 0 6px">Who\'s in this thread:</p>'+thPeople(ch).map(p=>{const fixed=isMe(p.name)&&!ed||String(p.name).toLowerCase()===String(owner).toLowerCase();
+  return `<label><input type="checkbox" value="${esc(p.name)}"${fixed||mem.includes(p.name.toLowerCase())?' checked':''}${fixed||!can?' disabled':''}> ${av(p.name)} ${esc(p.name)}${p.role==='admin'?' <small class="muted">admin</small>':''}</label>`}).join('');
+ $('#thName').disabled=!can;drawThMem();
+ $('#thInfo').hidden=!ed||can;$('#thInfo').textContent=ed&&!can?(ed.priv?'Only '+(ed.members||[]).join(', ')+' can see this thread. ':'Everyone in #'+chName(ch)+' can see this thread. ')+'Only '+ed.by+' or an admin can change it.':'';
+ $('#thErr').hidden=true;$('#thSave').hidden=!can;$('#thSave').textContent=ed?'Save':'Start thread';$('#thCancel').textContent=can?'Cancel':'Done';
+ $('#thActs').hidden=!ed;const cl=$('#thClose'),lv=$('#thLeave'),dl=$('#thDel');
+ cl.hidden=!ed||!can;cl.textContent=ed&&ed.closed?'Reopen thread':'Close thread';
+ lv.hidden=!ed||!(t&&t.in);lv.dataset.arm='';lv.textContent='Leave thread';
+ dl.hidden=!ed||!can;dl.dataset.arm='';dl.textContent='Delete';
+ $('#thdlg').showModal();if(!ed&&!coarse())$('#thName').focus()}
+function drawThMem(){$('#thMem').hidden=(document.querySelector('[name=thSee]:checked')||{}).value!=='priv'}
+for(const r of document.querySelectorAll('[name=thSee]'))r.addEventListener('change',drawThMem);
+const thErr=e=>{if(/SIGNED_OUT/.test(e.message))return fail(e);$('#thErr').textContent=/Unknown request/.test(e.message)?'Threads need the newest server code. It goes live within 5 minutes of an update, so try again shortly.':e.message;$('#thErr').hidden=false};
+$('#thSave').addEventListener('click',async()=>{const b=$('#thSave');if(!thCtx)return;b.disabled=true;$('#thErr').hidden=true;const ed=thCtx.edit;
+ try{const priv=(document.querySelector('[name=thSee]:checked')||{}).value==='priv';
+  const r=await call('chatThreadSave',token,{id:ed?ed.id:'',ch:thCtx.ch,start:thCtx.start?thCtx.start.id:'',name:$('#thName').value,priv,members:[...document.querySelectorAll('#thMem input:checked')].map(x=>x.value)});
+  $('#thdlg').close();toast(r.existed?'That message already has a thread':ed?'Thread saved':priv?'Private thread started':'Thread started');CH.ver='';CH.info=null;
+  const h='#chat/'+encodeURIComponent(r.id);if(location.hash!==h)location.hash=h;else chatTick(true)}
+ catch(e){thErr(e)}b.disabled=false});
+async function thAct(act,btn){const ed=thCtx&&thCtx.edit;if(!ed)return;btn.disabled=true;
+ try{await call('chatThreadAct',token,ed.id,act);$('#thdlg').close();CH.ver='';CH.info=null;
+  toast({close:'Thread closed',reopen:'Thread reopened',leave:'You left the thread',delete:'Thread deleted'}[act]);
+  if(act==='delete'||act==='leave'&&ed.priv)location.hash='#chat/'+encodeURIComponent(ed.ch);else chatTick(true)}
+ catch(e){thErr(e)}btn.disabled=false}
+$('#thClose').addEventListener('click',e=>{const ed=thCtx&&thCtx.edit;if(ed)thAct(ed.closed?'reopen':'close',e.currentTarget)});
+$('#thLeave').addEventListener('click',e=>{const b=e.currentTarget,ed=thCtx&&thCtx.edit;if(ed&&ed.priv&&!b.dataset.arm){b.dataset.arm='1';b.textContent='Tap again to leave';return}thAct('leave',b)});
+$('#thDel').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Tap again to delete';return}thAct('delete',b)});
+function drawThList(){const ch=CH.open,ts=thAll().filter(t=>t.ch===ch);$('#thNew').hidden=!thCan(ch);$('#thLTtl').textContent='Threads in #'+chName(ch);
+ const row=t=>`<a class="th-row${t.closed?' shut':''}" href="#chat/${encodeURIComponent(t.id)}"><span class="ic">${t.priv?'🔒':'🧵'}</span><div><b>${esc(t.name)}</b><small>${t.n?plural(t.n,'message'):'No messages yet'}${t.n?' · '+esc(stamp(t.last)):''}${t.priv?' · '+esc(t.members.join(', ')):t.by?' · started by '+esc(t.by):''}</small></div>${thUn(t)?`<span class="dc-n">${thUn(t)}</span>`:''}</a>`;
+ const op=ts.filter(t=>!t.closed).sort((a,b)=>b.last-a.last),cl=ts.filter(t=>t.closed);
+ $('#thItems').innerHTML=(op.length?op.map(row).join(''):(thCan(ch)?'<p class="muted">No open threads yet. Start one here, or from any message with 🧵.</p>':'<p class="muted">No open threads. New threads are turned off here or limited to certain people.</p>'))+(cl.length?'<div class="th-sec">Closed</div>'+cl.map(row).join(''):'')}
+$('#dcThr').addEventListener('click',()=>{drawThList();$('#thList').showModal()});
+$('#thItems').addEventListener('click',e=>{if(e.target.closest('a'))$('#thList').close()});
+$('#thNew').addEventListener('click',()=>{const ch=CH.open;$('#thList').close();openThDlg({ch})});
 $('#chSave').addEventListener('click',async()=>{const b=$('#chSave');b.disabled=true;$('#chErr').hidden=true;
- try{const id=await call('chatSaveChannel',token,{id:chEdit?chEdit.id:'',name:$('#chName').value,desc:$('#chDesc').value,post:(document.querySelector('[name=chPost]:checked')||{}).value,see:(document.querySelector('[name=chSee]:checked')||{}).value,members:[...document.querySelectorAll('#chMem input:checked')].map(x=>x.value)});
+ try{const id=await call('chatSaveChannel',token,{id:chEdit?chEdit.id:'',name:$('#chName').value,desc:$('#chDesc').value,post:(document.querySelector('[name=chPost]:checked')||{}).value,see:(document.querySelector('[name=chSee]:checked')||{}).value,members:[...document.querySelectorAll('#chMem input:checked')].map(x=>x.value),thr:(document.querySelector('[name=chThr]:checked')||{}).value||'off',thrWho:[...document.querySelectorAll('#chThrWho input:checked:not(:disabled)')].map(x=>x.value)});
   $('#chdlg').close();toast(chEdit?'Channel saved':'Channel added');CH.ver='';CH.info=null;if(location.hash!=='#chat/'+encodeURIComponent(id))location.hash='#chat/'+encodeURIComponent(id);else chatTick(true)}
  catch(e){$('#chErr').textContent=e.message;$('#chErr').hidden=false}b.disabled=false});
 $('#chDel').addEventListener('click',async()=>{const b=$('#chDel');if(!chEdit)return;
