@@ -934,7 +934,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 </div></div>
 <div class="sgrp" data-adm hidden><h4>Tools</h4><div class="slist">
 <a class="srow" href="#settings/h2bro"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/><path d="M9.2 14.5a2.9 2.9 0 0 0 2.8 2.8"/></svg></span><span class="stx"><b>H2Bro</b><small>Connect Notion and Claude, sync the knowledge base, and set H2Bro&#39;s house style.</small></span><span class="sgo" aria-hidden="true">›</span></a>
-<button type="button" class="srow" id="meetSet"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7v10l-5.5-3.5"/></svg></span><span class="stx"><b>Video calls</b><small>The Google Meet link that 📹 opens in Messages.</small></span><span class="sgo" aria-hidden="true">›</span></button>
+<button type="button" class="srow" id="meetSet"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7v10l-5.5-3.5"/></svg></span><span class="stx"><b>Video calls</b><small>The Google Meet link that 📹 opens in one-on-one messages.</small></span><span class="sgo" aria-hidden="true">›</span></button>
 <a class="srow" href="#settings/prices"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.2V4h8.2l9.8 9.8-8.2 8.2z"/><circle cx="7.6" cy="8.6" r="1.5"/></svg></span><span class="stx"><b>Supplier prices</b><small>Keep product costs current from Heritage and SCP invoices in the office inbox.</small></span><span class="sgo" aria-hidden="true">›</span></a>
 <a class="srow" href="#settings/history"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span><span class="stx"><b>History</b><small>Every grab, use, return and delivery. Filter by action, tech or truck.</small></span><span class="sgo" aria-hidden="true">›</span></a>
 </div></div>
@@ -1244,9 +1244,9 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 </form></dialog>
 <dialog id="callDlg"><form method="dialog">
 <h3>Video calls with Google Meet</h3>
-<p class="muted">Save a Meet link once and 📹 opens it for everyone. It's free with your Google Workspace.</p>
+<p class="muted">Save a Meet link once. Then 📹 in any one-on-one message opens it for both of you. It's free with your Google Workspace.</p>
 <ol class="muted" style="padding-left:20px;margin:8px 0 12px"><li>Go to <a href="https://meet.google.com/" target="_blank" rel="noopener">meet.google.com</a> and sign in with the work account.</li><li>Tap <b>New meeting</b>, then <b>Create a meeting for later</b>.</li><li>Copy the link and paste it here.</li></ol>
-<label class="l" for="callKey">Team Meet link (all channels and DMs)</label><input id="callKey" type="text" inputmode="url" autocomplete="off" placeholder="https://meet.google.com/abc-defg-hij">
+<label class="l" for="callKey">Meet link for video calls</label><input id="callKey" type="text" inputmode="url" autocomplete="off" placeholder="https://meet.google.com/abc-defg-hij">
 <div id="callChWrap" hidden><label class="l" for="callChKey" id="callChLbl">Link just for this channel (optional)</label><input id="callChKey" type="text" inputmode="url" autocomplete="off" placeholder="Leave empty to use the team link"></div>
 <p class="muted" style="font-size:13px;margin:8px 0 0">Tip: in Meet's host controls, turn on Quick access so teammates join without waiting to be let in.</p>
 <div class="drow"><button class="btn" value="cancel" formnovalidate>Cancel</button><button type="button" class="btn p" id="callKeySave">Save</button></div>
@@ -2561,7 +2561,7 @@ function chatApply(r,open){
  if(r.people){CH.people=r.people;avSync(r.people)}
  if(r.same){drawSide();drawHead();return}
  CH.ver=r.ver;CH.data=r;if(r.sched)CH.sched=r.sched;drawSchBar();
- if(open&&open===CH.open){CH.call=r.call||null;CH.meet=r.meet||'';drawCallBar();
+ if(open&&open===CH.open){CH.call=r.call||null;CH.meet=r.meet||'';CH.meetBusy=r.meetBusy||'';drawCallBar();
   CH.info=r.open||{missing:true};CH.reads=r.reads||{};CH.h2typing=!!r.h2typing;
   const first=r.msgs[0];
   let older=CH.loadedFor===CH.open&&first?CH.msgs.filter(m=>m.ts<first.ts):[];
@@ -2580,7 +2580,7 @@ function badge(){const d=CH.data;if(!d)return;let n=0;
 function renderChat(){
  let id=CH.want||'';
  if(!id&&!narrow())id=ls.get('chatCh')||'general';
- if(id!==CH.open){CH.open=id;CH.call=null;CH.meet='';drawSchBar();drawCallBar();CH.msgs=[];CH.more=false;CH.loadedFor='';CH.info=null;CH.reply=null;CH.edit=null;CH.sel=null;CH.stick=true;CH.last='';closeEmo();$('#dcPop').hidden=true;
+ if(id!==CH.open){CH.open=id;CH.call=null;CH.meet='';CH.meetBusy='';drawSchBar();drawCallBar();CH.msgs=[];CH.more=false;CH.loadedFor='';CH.info=null;CH.reply=null;CH.edit=null;CH.sel=null;CH.stick=true;CH.last='';closeEmo();$('#dcPop').hidden=true;
   h2HistClose();if(id==='h2bro')h2Fresh();
   if(id&&id!=='h2bro'){const t=$('#dcText');t.value=ls.get('draft:'+id)||'';fitTa()}}
  if(id)ls.set('chatCh',id);
@@ -2633,7 +2633,7 @@ function drawHead(){const o=chInfo();$('#h2New').hidden=$('#h2Hist').hidden=true
  bell.title=muted?'Muted: no phone alerts except @mentions. Tap to unmute.':'Mute phone alerts for this channel';bell.setAttribute('aria-label',bell.title);
  $('#dcGear').hidden=o.dm||!isAdm()||!c;
  if(c){const ts=thAll().filter(t=>t.ch===c.id&&!t.closed),un=ts.some(thUn),n=$('#dcThrN');$('#dcThr').hidden=!ts.length&&!thCan(c.id)&&!thAll().some(t=>t.ch===c.id);n.textContent=ts.length||'';n.classList.toggle('un',un)}
- $('#dcCall').hidden=!o.canPost&&!(CH.call);
+ $('#dcCall').hidden=!o.dm||(!o.canPost&&!CH.call);
 }
 function drawMain(){
  $('#dc').classList.toggle('open',!!CH.open);$('#dc').classList.toggle('bot',CH.open==='h2bro');
@@ -3002,14 +3002,15 @@ function meetOpen(u){if(!/^https:\/\/meet\.google\.com\//.test(u||''))return fal
 async function callGo(){if(CALL.busy)return;const ch=CH.open;if(!ch||ch==='h2bro')return;
  const live=CH.call&&CH.call.url,pre=live||CH.meet||'';
  if(!pre){if(isAdm())meetDlg(ch);else toast("Video calls aren't set up yet. Ask an admin.");return}
+ if(!live&&CH.meetBusy){toast(CH.meetBusy+' are on a video call right now. Try again when they finish.');return}
  meetOpen(pre);   // open right away, inside the tap, so phones don't block it
  if(live)return;
  CALL.busy=true;const b=$('#dcCall');b.disabled=true;
- try{const r=await call('callStart',token,ch);if(r.off)toast("Video calls aren't set up yet. Ask an admin.");else if(r.started)toast('Call started. Everyone here got a Join card.');chatTick(true)}
+ try{const r=await call('callStart',token,ch);if(r.off)toast("Video calls aren't set up yet. Ask an admin.");else if(r.started)toast('Call started. They got a Join card and an alert.');chatTick(true)}
  catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);toast(e.message);chatTick(true)}
  finally{CALL.busy=false;b.disabled=false}}
 async function meetDlg(ch){const o=ch&&chInfo(),w=$('#callChWrap');$('#callKey').value='';$('#callChKey').value='';
- w.hidden=!(o&&!o.dm&&!o.thread);if(!w.hidden)$('#callChLbl').textContent='Link just for #'+o.name+' (optional)';
+ w.hidden=true;if(!w.hidden)$('#callChLbl').textContent='Link just for #'+o.name+' (optional)';
  $('#callDlg').dataset.ch=w.hidden?'':ch;$('#callDlg').showModal();
  try{const r=await call('callSetup',token,w.hidden?{}:{ch});$('#callKey').value=r.link||'';$('#callChKey').value=r.chLink||''}catch(e){}}
 $('#dcCall').addEventListener('click',callGo);
