@@ -446,6 +446,12 @@ dialog#instdlg{width:min(460px,94vw);max-height:92dvh}
 .dc-plus:hover{background:var(--ink)}
 .dc-box textarea#dcText{flex:1;border:0;background:transparent;resize:none;min-height:40px;max-height:168px;padding:8px 6px;font-size:16px;line-height:1.4;box-shadow:none;border-radius:0}
 .dc-box textarea#dcText:focus{box-shadow:none;border:0;outline:none}
+/* keep the "Message #channel" hint on one line (it wrapped and got cut off on phones with bigger text) */
+.dc-box textarea:placeholder-shown{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-box textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dcText::placeholder{font-size:var(--phs,inherit);line-height:var(--phl,inherit)}
+.dc-box textarea#dcText{overflow-y:hidden}
+.dc-box textarea#dcText.full{overflow-y:auto}
 .dc-send{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:linear-gradient(180deg,#e76f29,#bf5115);color:#fff;font-size:17px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(231,111,41,.35)}
 .dc-send:disabled{background:var(--line);box-shadow:none;color:var(--mute)}
 .dc-ro{margin-top:8px;padding:14px;border-radius:12px;background:var(--mist);color:var(--mute);text-align:center;font-size:14px}
@@ -1574,7 +1580,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instShow').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 47 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 48 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -2084,7 +2090,7 @@ function drawCompose(){
  const o=chInfo(),ro=!o||o.missing||!o.canPost;
  $('#dcBox').hidden=ro;$('#dcFiles').hidden=ro;
  $('#dcRO').hidden=!o||o.missing||!ro;$('#dcRO').textContent=o&&o.dm?'This person is no longer on the team.':o?'Only admins can post in #'+o.name+'.':'';
- if(o&&!o.missing)$('#dcText').placeholder='Message '+(o.dm?o.name:'#'+o.name);
+ if(o&&!o.missing){const t=$('#dcText');t.dataset.ph=o.dm?o.name:'#'+o.name;fitPh()}
  const r=CH.reply,e=CH.edit;
  $('#dcBar').innerHTML=e?`<div class="dc-bar"><span>Editing message · <b>Esc</b> to cancel</span><button type="button" data-bar="x" aria-label="Cancel edit">✕</button></div>`
   :r?`<div class="dc-bar"><span>Replying to <b>${esc(r.from)}</b></span><button type="button" data-bar="x" aria-label="Cancel reply">✕</button></div>`:'';
@@ -2092,7 +2098,14 @@ function drawCompose(){
  updSend();
 }
 const updSend=()=>{const has=!!$('#dcText').value.trim()||!!CH.files.length;$('#dcSend').disabled=!has;if(!has||CH.edit)$('#dcSendMenu').hidden=true};
-function fitTa(){const t=$('#dcText');t.style.height='auto';t.style.height=Math.min(168,t.scrollHeight)+'px'}
+// "Message #channel" always shows in full on one line: on a narrow box (big phone text) the hint's letters shrink to fit
+let phCtx;function fitPh(){const t=$('#dcText'),n=t.dataset.ph;if(!n)return;const full='Message '+n;t.placeholder=full;
+ const cs=getComputedStyle(t),w=t.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2;if(!(w>0))return;
+ phCtx=phCtx||document.createElement('canvas').getContext('2d');const fs=parseFloat(cs.fontSize);phCtx.font=cs.fontStyle+' '+cs.fontWeight+' '+fs+'px '+cs.fontFamily;
+ const need=phCtx.measureText(full).width;const small=need>w;t.style.setProperty('--phs',small?Math.max(fs*0.55,fs*w/need).toFixed(2)+'px':'');t.style.setProperty('--phl',small?cs.lineHeight:'')}
+addEventListener('resize',()=>{if(chatOn())fitPh()});
+try{document.fonts.ready.then(()=>{if(chatOn())fitPh()})}catch(e){}
+function fitTa(){const t=$('#dcText');t.style.height='auto';t.style.height=Math.min(168,t.scrollHeight)+'px';t.classList.toggle('full',t.scrollHeight>170);fitPh()}
 function fitChat(){if(!chatOn())return;const dc=$('#dc'),vv=window.visualViewport,H=vv?vv.height:innerHeight;
  dc.style.height=Math.max(320,Math.floor(H-Math.max(0,dc.getBoundingClientRect().top)-(narrow()?0:20)))+'px';if(CH.stick)toBottom()}
 addEventListener('resize',fitChat);if(window.visualViewport)visualViewport.addEventListener('resize',()=>{fitChat();if(chatOn()&&narrow())scrollTo(0,0)});
