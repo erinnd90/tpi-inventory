@@ -705,8 +705,8 @@ dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bac
 .dc-botp .dc-start .h2-ideas{margin-top:12px}
 .h2-m .dc-txt{white-space:normal}
 .h2-err{color:var(--warn)}
-.h2-cam{background:transparent;color:var(--ink);font-size:21px}
-.h2-cam:hover{background:color-mix(in srgb,var(--mute) 18%,transparent)}
+.h2-cam,.dc-cam{background:transparent;color:var(--ink);font-size:21px;border:0;padding:0}
+.h2-cam:hover,.dc-cam:hover{background:color-mix(in srgb,var(--mute) 18%,transparent)}
 .h2-comp .dc-files{padding:8px 2px 0}
 .h2-comp .dc-files+.h2-box{margin-top:8px}
 .h2-pics{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
@@ -799,6 +799,11 @@ a.srow:active,button.srow:active{background:light-dark(#dde9f5,#0d2f52)}
 .srow.sav{cursor:default;align-items:flex-start}
 .srow.sav .av{width:72px;height:72px;font-size:26px}
 .sbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+/* Photo pickers open the camera first on phones; the Gallery button picks saved photos instead. */
+.phpick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.phpick small{flex-basis:100%}.phpick .btn{cursor:pointer}
+.phthumbs .dc-fc{width:78px;height:78px}
+@media not (pointer:coarse){[data-gal],.dc-cam,.oncam{display:none!important}}
+@media(pointer:coarse){.offcam{display:none}}
 .sbtns .btn{border-radius:999px;padding:8px 16px;min-height:40px;font-weight:600}
 #account-sec h2{margin-bottom:4px}
 #account-sec #accInfo{margin:0 0 18px}
@@ -952,9 +957,9 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="ihint" id="iSvc" hidden></div>
 <div id="iChecks"></div>
 <label class="l" for="iNotes">Any other issues we need to know about?</label><textarea id="iNotes" style="min-height:80px"></textarea>
-<label class="l" for="pExt">Photos of exterior and truck bed (at least one)</label><input id="pExt" type="file" accept="image/*" multiple data-kind="exterior"><small class="muted" id="nExt"></small>
-<label class="l" for="pInt">Photos of interior, front and back seat (at least one)</label><input id="pInt" type="file" accept="image/*" multiple data-kind="interior"><small class="muted" id="nInt"></small>
-<label class="l" for="pIss">Photos of any problems: tires, windshield, dash lights (optional)</label><input id="pIss" type="file" accept="image/*" multiple data-kind="issue"><small class="muted" id="nIss"></small>
+<label class="l" for="pExt">Photos of exterior and truck bed (at least one)</label><div class="phpick"><label class="btn"><span class="oncam">📷 Take photo</span><span class="offcam">Choose photos</span><input id="pExt" type="file" accept="image/*" capture="environment" multiple hidden data-kind="exterior"></label><button type="button" class="btn" data-gal="#pExt">🖼️ Gallery</button><small class="muted" id="nExt"></small></div><div class="dc-files phthumbs" id="tExt" data-kind="exterior" hidden></div>
+<label class="l" for="pInt">Photos of interior, front and back seat (at least one)</label><div class="phpick"><label class="btn"><span class="oncam">📷 Take photo</span><span class="offcam">Choose photos</span><input id="pInt" type="file" accept="image/*" capture="environment" multiple hidden data-kind="interior"></label><button type="button" class="btn" data-gal="#pInt">🖼️ Gallery</button><small class="muted" id="nInt"></small></div><div class="dc-files phthumbs" id="tInt" data-kind="interior" hidden></div>
+<label class="l" for="pIss">Photos of any problems: tires, windshield, dash lights (optional)</label><div class="phpick"><label class="btn"><span class="oncam">📷 Take photo</span><span class="offcam">Choose photos</span><input id="pIss" type="file" accept="image/*" capture="environment" multiple hidden data-kind="issue"></label><button type="button" class="btn" data-gal="#pIss">🖼️ Gallery</button><small class="muted" id="nIss"></small></div><div class="dc-files phthumbs" id="tIss" data-kind="issue" hidden></div>
 <button class="go" id="iSave">Submit inspection</button>
 </form>
 <h3 style="margin-top:36px" id="iListTtl">Past inspections</h3>
@@ -1006,7 +1011,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <p class="muted" id="accInfo"></p>
 <div class="sgrp"><div class="slist">
 <div class="srow sav"><span id="accAv"></span><span class="stx"><b>Profile picture</b><small>Shows next to your messages in Messages.</small>
-<span class="sbtns"><label class="btn" id="avPick">Change photo<input type="file" id="avFile" accept="image/*" hidden></label><button class="btn" id="avDel" type="button" hidden>Remove photo</button></span></span></div>
+<span class="sbtns"><label class="btn" id="avPick">Change photo<input type="file" id="avFile" accept="image/*" capture="user" hidden></label><button class="btn" type="button" data-gal="#avFile">🖼️ Gallery</button><button class="btn" id="avDel" type="button" hidden>Remove photo</button></span></span></div>
 <button type="button" class="srow" id="pwShow"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4"/><path d="M10.5 12.5 20 3M16.5 6.5l3 3M14 9l2 2"/></svg></span><span class="stx"><b>Change password</b><small>Pick a new password for signing in. You&#39;ll need your current one.</small></span><span class="sgo" aria-hidden="true">›</span></button>
 </div></div>
 <dialog id="pwdlg" aria-labelledby="pwTitle"><form id="pwform">
@@ -1096,7 +1101,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="dc-msgs" id="dcMsgs" aria-live="polite"></div>
 <div class="dc-botp" id="dcBot">
 <div class="h2-list" id="h2List" aria-live="polite"></div>
-<div class="h2-comp"><div class="dc-files" id="h2Files"></div><form class="dc-box h2-box" id="h2Form"><label class="dc-plus h2-cam" title="Send H2Bro a photo" aria-label="Send H2Bro a photo">📷<input type="file" id="h2File" accept="image/*" multiple hidden></label><textarea id="h2In" rows="1" maxlength="2000" placeholder="Message H2Bro" aria-label="Your question for H2Bro" enterkeyhint="send"></textarea><button class="dc-send" id="h2Go" aria-label="Ask H2Bro" disabled>➤</button></form>
+<div class="h2-comp"><div class="dc-files" id="h2Files"></div><form class="dc-box h2-box" id="h2Form"><label class="dc-plus h2-cam" title="Send H2Bro a photo" aria-label="Send H2Bro a photo">📷<input type="file" id="h2File" accept="image/*" capture="environment" multiple hidden></label><button type="button" class="dc-plus h2-cam" data-gal="#h2File" title="Pick photos from the gallery" aria-label="Pick photos from the gallery">🖼️</button><textarea id="h2In" rows="1" maxlength="2000" placeholder="Message H2Bro" aria-label="Your question for H2Bro" enterkeyhint="send"></textarea><button class="dc-send" id="h2Go" aria-label="Ask H2Bro" disabled>➤</button></form>
 <div class="h2-voice"><label for="h2V">Voice</label><select id="h2V" aria-describedby="h2VB"><option value="">Loading…</option></select><small class="muted" id="h2VB"></small></div></div>
 <div class="h2-hist" id="h2HistP" hidden role="dialog" aria-label="Past H2Bro chats">
 <div class="h2-hist-top"><b>Your H2Bro chats</b><button type="button" class="dc-hb" id="h2HistX" aria-label="Close">✕</button></div>
@@ -1108,7 +1113,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="dc-comp" id="dcComp">
 <div id="dcSchBar"></div><div id="dcBar"></div>
 <div class="dc-files" id="dcFiles"></div>
-<div class="dc-box" id="dcBox"><label class="dc-plus" title="Add photos, videos or files" aria-label="Add photos, videos or files">+<input type="file" id="dcFile" multiple hidden></label><textarea id="dcText" rows="1" placeholder="Message" aria-label="Message" enterkeyhint="send"></textarea><button type="button" class="dc-gifb" id="dcGifB" aria-label="GIFs" aria-expanded="false" title="GIFs">GIF</button><button type="button" class="dc-emb" id="dcEmb" aria-label="Emoji" aria-expanded="false" title="Emoji">😊</button><button type="button" class="dc-send" id="dcSend" aria-label="Send" disabled>➤</button></div>
+<div class="dc-box" id="dcBox"><label class="dc-plus" title="Add photos, videos or files" aria-label="Add photos, videos or files">+<input type="file" id="dcFile" multiple hidden></label><label class="dc-plus dc-cam" title="Take a photo" aria-label="Take a photo">📷<input type="file" id="dcCam" accept="image/*" capture="environment" hidden></label><textarea id="dcText" rows="1" placeholder="Message" aria-label="Message" enterkeyhint="send"></textarea><button type="button" class="dc-gifb" id="dcGifB" aria-label="GIFs" aria-expanded="false" title="GIFs">GIF</button><button type="button" class="dc-emb" id="dcEmb" aria-label="Emoji" aria-expanded="false" title="Emoji">😊</button><button type="button" class="dc-send" id="dcSend" aria-label="Send" disabled>➤</button></div>
 <div class="dc-ro" id="dcRO" hidden></div>
 <div class="dc-pop" id="dcPop" hidden></div>
 <div class="dc-quick" id="dcQuick" hidden></div>
@@ -1154,7 +1159,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div id="svRegWrap" hidden><label class="l" for="svReg">New registration runs out on</label><input type="date" id="svReg"></div>
 <div id="svCostWrap"><label class="l" for="svCost">Cost ($, optional)</label><input type="number" id="svCost" inputmode="decimal" min="0" step="any"></div>
 <label class="l" for="svNotes">Notes (shop, oil type, which tires)</label><textarea id="svNotes" style="min-height:70px" maxlength="1000"></textarea>
-<label class="l" for="svPh">Receipt photo (optional)</label><input type="file" id="svPh" accept="image/*" multiple><small class="muted" id="svPhN"></small>
+<label class="l" for="svPh">Receipt photo (optional)</label><div class="phpick"><label class="btn"><span class="oncam">📷 Take photo</span><span class="offcam">Choose photos</span><input type="file" id="svPh" accept="image/*" capture="environment" multiple hidden></label><button type="button" class="btn" data-gal="#svPh">🖼️ Gallery</button><small class="muted" id="svPhN"></small></div><div class="dc-files phthumbs" id="svPhT" hidden></div>
 <div class="svhint" id="svNext" hidden></div>
 <p id="svErr" hidden></p>
 <div class="drow"><button type="button" class="btn" id="svCancel">Cancel</button><button class="btn p" id="svSave">Save</button></div>
@@ -1174,7 +1179,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <dialog id="pdlg"><form id="pform">
 <h3 id="pttl">Edit product</h3>
 <div class="pphoto"><button type="button" id="pPhBox" class="pph-box" aria-label="Product photo"><img id="pPhImg" alt="" hidden><span id="pPhNone">📷<small>No photo</small></span></button>
-<div class="pph-act"><label class="btn" id="pPhAdd">Add photo<input type="file" id="pPhFile" accept="image/*" hidden></label><button type="button" class="btn" id="pPhDel" hidden>Remove</button><small class="muted" id="pPhNote"></small></div></div>
+<div class="pph-act"><label class="btn" id="pPhAdd">Add photo<input type="file" id="pPhFile" accept="image/*" capture="environment" hidden></label><button type="button" class="btn" data-gal="#pPhFile">🖼️ Gallery</button><button type="button" class="btn" id="pPhDel" hidden>Remove</button><small class="muted" id="pPhNote"></small></div></div>
 <label class="l" for="pName">Name</label><input type="text" id="pName" required maxlength="150" autocomplete="off">
 <div class="row2"><div><label class="l" for="pType">Category</label><input type="text" id="pType" list="pTypes" maxlength="60" autocomplete="off" placeholder="Pick or type a new one"></div>
 <div><label class="l" for="pPart">Part #</label><input type="text" id="pPart" maxlength="60" autocomplete="off"></div></div>
@@ -2324,9 +2329,16 @@ async function shrink(file){
  if(file.size<=7e6)return {data:d,mime:file.type||'image/heic'};
  throw new Error('"'+(file.name||'photo')+'" is in a format this phone browser can\'t shrink. Take the photo with the camera button instead.');
 }
-for(const [id,n] of [['#pExt','#nExt'],['#pInt','#nInt'],['#pIss','#nIss']])$(id).addEventListener('change',async e=>{const inp=e.target,k=inp.dataset.kind;
- $(n).textContent='Preparing photos…';try{const got=[],bad=[];for(const f of [...inp.files].slice(0,6)){try{got.push(await shrink(f))}catch(err){bad.push(err.message)}}
- iPhotos[k]=got;$(n).textContent=got.length?`${got.length} photo${got.length>1?'s':''} ready`:'';if(bad.length)status(bad[0],true);else status('')}catch(err){iPhotos[k]=[];$(n).textContent='';fail(err)}});
+// The camera takes one photo per tap, so each pick adds to the photos already chosen (up to PH_MAX); ✕ on a thumbnail removes it.
+const PH_MAX=6,phCount=n=>n?`${n} photo${n>1?'s':''} ready`:'';
+function phThumbs(box,list){box.hidden=!list.length;box.innerHTML=list.map((d,i)=>`<div class="dc-fc">${/^data:image\/(jpeg|png|webp|gif)/.test(d.data)?`<img src="${d.data}" alt="Photo ${i+1}">`:'📷'}<button type="button" data-rm="${i}" aria-label="Remove photo ${i+1}">✕</button></div>`).join('')}
+const iKinds={exterior:['#nExt','#tExt'],interior:['#nInt','#tInt'],issue:['#nIss','#tIss']};
+const iDraw=k=>{const [n,t]=iKinds[k];$(n).textContent=phCount(iPhotos[k].length);phThumbs($(t),iPhotos[k])};
+for(const id of ['#pExt','#pInt','#pIss'])$(id).addEventListener('change',async e=>{const inp=e.target,k=inp.dataset.kind,n=iKinds[k][0],files=[...inp.files];inp.value='';if(!files.length)return;
+ const room=PH_MAX-iPhotos[k].length;if(room<=0)return status(`Up to ${PH_MAX} photos here. Tap ✕ on one to swap it.`,true);
+ $(n).textContent='Preparing photos…';try{const got=[],bad=[];for(const f of files.slice(0,room)){try{got.push(await shrink(f))}catch(err){bad.push(err.message)}}
+ iPhotos[k]=iPhotos[k].concat(got);iDraw(k);if(bad.length)status(bad[0],true);else if(files.length>room)status(`Only ${PH_MAX} photos fit here.`,true);else status('')}catch(err){iDraw(k);fail(err)}});
+for(const k in iKinds)$(iKinds[k][1]).addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;iPhotos[k].splice(+b.dataset.rm,1);iDraw(k)});
 $('#iform').addEventListener('submit',async e=>{e.preventDefault();if(!I)return;
  const miss=I.checks.filter(([k])=>!IA[k]).map(c=>c[1]);
  if(D.me.role==='admin'&&!IT)return status('Pick a truck.',true);
@@ -2335,7 +2347,7 @@ $('#iform').addEventListener('submit',async e=>{e.preventDefault();if(!I)return;
  const photos=[];for(const k in iPhotos)for(const d of iPhotos[k])photos.push({kind:k,data:d.data,mime:d.mime});
  const b=$('#iSave');b.disabled=true;b.textContent='Uploading…';status('');
  try{const r=await call('addInspection',token,{truck:IT,miles:$('#iMiles').value,checks:IA,notes:$('#iNotes').value},photos);M=null;
-  IA={};for(const k in iPhotos)iPhotos[k]=[];for(const s of ['#pExt','#pInt','#pIss'])$(s).value='';for(const s of ['#nExt','#nInt','#nIss'])$(s).textContent='';$('#iMiles').value='';$('#iNotes').value='';
+  IA={};for(const k in iPhotos)iPhotos[k]=[];for(const s of ['#pExt','#pInt','#pIss'])$(s).value='';for(const k in iKinds)iDraw(k);$('#iMiles').value='';$('#iNotes').value='';
   toast(r.flagged?'Inspection saved. Flagged for the office: '+r.problems.join(', '):'Inspection saved. Everything good.');
   S.iform=false;I=await call('getInspections',token);renderInsp();scrollTo(0,0);
  }catch(err){fail(err)}
@@ -2474,7 +2486,7 @@ function openSvc(truck){
  $('#svTypes').innerHTML=((M&&M.types)||['Oil change','Tire rotation','New tires','Registration renewed','Other repair']).map(t=>`<button type="button" class="chip" data-svy="${esc(t)}" aria-pressed="${SV.type===t}">${esc(t)}</button>`).join('');
  $('#svDate').value=new Date().toLocaleDateString('en-CA');$('#svDate').max=$('#svDate').value;
  const m=M&&M.trucks.find(x=>x.truck===SV.truck);$('#svMiles').value=m&&m.miles?m.miles:'';
- for(const s of ['#svReg','#svCost','#svNotes','#svPh'])$(s).value='';$('#svPhN').textContent='';$('#svErr').hidden=true;
+ for(const s of ['#svReg','#svCost','#svNotes','#svPh'])$(s).value='';svDraw();$('#svErr').hidden=true;
  svFormSync();$('#svdlg').showModal();document.activeElement.blur()}
 function svFormSync(){const reg=SV.type==='Registration renewed',needMi=['Oil change','Tire rotation','New tires'].includes(SV.type);
  $('#svRegWrap').hidden=!reg;$('#svReg').required=reg;$('#svMiles').required=needMi;
@@ -2492,9 +2504,13 @@ $('#svdlg').addEventListener('click',e=>{const t=e.target.closest('[data-svt]'),
  if(y){SV.type=y.dataset.svy;svFormSync()}});
 ['#svMiles','#svReg'].forEach(s=>$(s).addEventListener('input',svFormSync));
 $('#svCancel').addEventListener('click',()=>$('#svdlg').close());
-$('#svPh').addEventListener('change',async e=>{$('#svPhN').textContent='Preparing…';const got=[];
- for(const f of [...e.target.files].slice(0,4)){try{got.push(await shrink(f))}catch(err){$('#svErr').textContent=err.message;$('#svErr').hidden=false}}
- SV.photos=got;$('#svPhN').textContent=got.length?`${got.length} photo${got.length>1?'s':''} ready`:''});
+const svDraw=()=>{$('#svPhN').textContent=phCount(SV.photos.length);phThumbs($('#svPhT'),SV.photos)};
+$('#svPh').addEventListener('change',async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;const room=4-SV.photos.length;
+ if(room<=0){$('#svErr').textContent='Up to 4 receipt photos. Tap ✕ on one to swap it.';$('#svErr').hidden=false;return}
+ $('#svPhN').textContent='Preparing…';const got=[];
+ for(const f of files.slice(0,room)){try{got.push(await shrink(f))}catch(err){$('#svErr').textContent=err.message;$('#svErr').hidden=false}}
+ SV.photos=SV.photos.concat(got);svDraw()});
+$('#svPhT').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;SV.photos.splice(+b.dataset.rm,1);svDraw()});
 $('#svform').addEventListener('submit',async e=>{e.preventDefault();const err=m=>{$('#svErr').textContent=m;$('#svErr').hidden=false};
  if(isAdm()&&!SV.truck)return err('Pick a truck.');
  const b=$('#svSave');b.disabled=true;b.textContent=SV.photos.length?'Uploading…':'Saving…';$('#svErr').hidden=true;
@@ -3336,6 +3352,13 @@ async function loadOlder(){const first=CH.msgs[0];if(!first)return;const box=$('
 
 $('#dcSend').addEventListener('click',e=>{if(smHeld){smHeld=false;e.preventDefault();return}$('#dcSendMenu').hidden=true;chatSendNow()});
 $('#dcFile').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+$('#dcCam').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+// Gallery buttons: open the same photo picker without the camera-first setting, then put it back.
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gal]');if(!b)return;e.preventDefault();const inp=$(b.dataset.gal);if(!inp)return;
+ const cap=inp.getAttribute('capture');let done=false;const back=()=>{if(done)return;done=true;if(cap)inp.setAttribute('capture',cap)};
+ inp.removeAttribute('capture');inp.addEventListener('change',back,{once:true});inp.addEventListener('cancel',back,{once:true});
+ window.addEventListener('focus',()=>setTimeout(back,800),{once:true});
+ setTimeout(()=>document.addEventListener('pointerdown',back,{once:true,capture:true}),0);inp.click()});
 $('#dcFiles').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;CH.files.splice(+b.dataset.rm,1);drawCompose()});
 $('#dcBar').addEventListener('click',e=>{if(e.target.closest('[data-bar]'))cancelBar()});
 $('#dcBack').addEventListener('click',()=>{const o=chInfo();location.hash=o&&o.thread?'#chat/'+encodeURIComponent(o.ch):'#chat'});
