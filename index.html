@@ -390,6 +390,31 @@ dialog#instdlg{width:min(460px,94vw);max-height:92dvh}
 .dc-callbar .btn{background:#fff;color:#15803d;border:0;min-height:38px;padding:6px 16px;font-weight:800}
 .dc-callbar i{width:10px;height:10px;border-radius:50%;background:#fff;animation:callPulse 1.4s ease-in-out infinite;flex:none}
 @keyframes callPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+.dc-callbar.ring{background:linear-gradient(90deg,#2563eb,#1d4ed8);box-shadow:0 4px 14px rgba(29,78,216,.35)}
+.dc-callbar.ring .btn{color:#1d4ed8}
+.dc-callbar .btn.dc-cb-no,.call-ring .dc-cb-no{background:#dc2626!important;color:#fff!important}
+.call-ov{position:fixed;inset:0;z-index:60;background:#0b1220;color:#fff;overflow:hidden}
+.call-ov[hidden]{display:none}
+.call-ov.mini{inset:auto;width:1px;height:1px;opacity:0;pointer-events:none}
+#callRv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0b1220}
+.call-ov:not([data-st=live]) #callRv{opacity:0}
+#callLv{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 70px);width:28vw;max-width:150px;aspect-ratio:3/4;object-fit:cover;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.45);transform:scaleX(-1);background:#1f2937}
+#callLv.back{transform:none}
+.call-ov:not([data-st=live]) #callLv{inset:0;width:100%;height:100%;max-width:none;border-radius:0;aspect-ratio:auto;filter:brightness(.55)}
+.call-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:linear-gradient(rgba(0,0,0,.55),transparent);z-index:2}
+.call-top b{display:block;font-size:19px}.call-top small{opacity:.85;font-variant-numeric:tabular-nums}
+.call-st{position:absolute;left:0;right:0;top:42%;text-align:center;font-size:20px;font-weight:700;padding:0 24px;z-index:2;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.call-ov[data-st=ring] .call-st{animation:callPulse 1.6s ease-in-out infinite}
+.call-bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:18px;padding:16px 16px calc(env(safe-area-inset-bottom) + 22px);background:linear-gradient(transparent,rgba(0,0,0,.6));z-index:2}
+.call-ib{width:58px;height:58px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:24px;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px)}
+.call-top .call-ib{width:42px;height:42px;font-size:26px;flex:none}
+.call-ib.off{background:#fff;filter:grayscale(1)}
+.call-end{background:#dc2626;transform:rotate(135deg)}
+.call-pill{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 90px);z-index:59;border:0;border-radius:999px;padding:12px 18px;background:#16a34a;color:#fff;font:800 15px Raleway,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.call-pill[hidden]{display:none}
+.call-ring{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 12px);z-index:61;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:#1d4ed8;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:bubIn .3s cubic-bezier(.34,1.56,.64,1)}
+.call-ring[hidden]{display:none}.call-ring b{flex:1;min-width:0}.call-ring-i{font-size:24px}
+.call-ring .btn{min-height:40px;padding:6px 14px;border:0;font-weight:800}
 .dc-call{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;max-width:340px;margin-top:4px}
 .dc-call>span{font-size:26px}.dc-call div{flex:1}.dc-call small{display:block;color:var(--mute)}
 .dc-call .btn{min-height:36px;padding:6px 14px;background:#16a34a;color:#fff;border:0;font-weight:800}
@@ -945,7 +970,6 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 </div></div>
 <div class="sgrp" data-adm hidden><h4>Tools</h4><div class="slist">
 <a class="srow" href="#settings/h2bro"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/><path d="M9.2 14.5a2.9 2.9 0 0 0 2.8 2.8"/></svg></span><span class="stx"><b>H2Bro</b><small>Connect Notion and Claude, sync the knowledge base, and set H2Bro&#39;s house style.</small></span><span class="sgo" aria-hidden="true">›</span></a>
-<button type="button" class="srow" id="meetSet"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7v10l-5.5-3.5"/></svg></span><span class="stx"><b>Video calls</b><small>The Google Meet link that 📹 opens in one-on-one messages.</small></span><span class="sgo" aria-hidden="true">›</span></button>
 <a class="srow" href="#settings/prices"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.2V4h8.2l9.8 9.8-8.2 8.2z"/><circle cx="7.6" cy="8.6" r="1.5"/></svg></span><span class="stx"><b>Supplier prices</b><small>Keep product costs current from Heritage and SCP invoices in the office inbox.</small></span><span class="sgo" aria-hidden="true">›</span></a>
 <a class="srow" href="#settings/history"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span><span class="stx"><b>History</b><small>Every grab, use, return and delivery. Filter by action, tech or truck.</small></span><span class="sgo" aria-hidden="true">›</span></a>
 </div></div>
@@ -1274,15 +1298,15 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div id="schItems"></div>
 <div class="drow"><button class="btn" value="cancel">Close</button></div>
 </form></dialog>
-<dialog id="callDlg"><form method="dialog">
-<h3>Video calls with Google Meet</h3>
-<p class="muted">Save a Meet link once. Then 📹 in any one-on-one message opens it for both of you. It's free with your Google Workspace.</p>
-<ol class="muted" style="padding-left:20px;margin:8px 0 12px"><li>Go to <a href="https://meet.google.com/" target="_blank" rel="noopener">meet.google.com</a> and sign in with the work account.</li><li>Tap <b>New meeting</b>, then <b>Create a meeting for later</b>.</li><li>Copy the link and paste it here.</li></ol>
-<label class="l" for="callKey">Meet link for video calls</label><input id="callKey" type="text" inputmode="url" autocomplete="off" placeholder="https://meet.google.com/abc-defg-hij">
-<div id="callChWrap" hidden><label class="l" for="callChKey" id="callChLbl">Link just for this channel (optional)</label><input id="callChKey" type="text" inputmode="url" autocomplete="off" placeholder="Leave empty to use the team link"></div>
-<p class="muted" style="font-size:13px;margin:8px 0 0">Tip: in Meet's host controls, turn on Quick access so teammates join without waiting to be let in.</p>
-<div class="drow"><button class="btn" value="cancel" formnovalidate>Cancel</button><button type="button" class="btn p" id="callKeySave">Save</button></div>
-</form></dialog>
+<div class="call-ov" id="callOv" hidden role="dialog" aria-label="Video call">
+<video id="callRv" autoplay playsinline></video>
+<div class="call-top"><button type="button" class="call-ib" id="callMin" aria-label="Back to messages">‹</button><div><b id="callWho"></b><small id="callTime"></small></div></div>
+<div class="call-st" id="callSt" hidden></div>
+<video id="callLv" autoplay playsinline muted></video>
+<div class="call-bar"><button type="button" class="call-ib" id="callMic" aria-label="Mute">🎤</button><button type="button" class="call-ib" id="callCam" aria-label="Turn camera off">📷</button><button type="button" class="call-ib" id="callFlip" aria-label="Switch camera">🔄</button><button type="button" class="call-ib call-end" id="callHang" aria-label="Hang up">📞</button></div>
+</div>
+<button type="button" class="call-pill" id="callPill" hidden>📹 Back to call</button>
+<div class="call-ring" id="callRing" hidden role="alertdialog" aria-labelledby="callRingWho"><span class="call-ring-i">📹</span><b id="callRingWho"></b><button type="button" class="btn dc-cb-no" data-rg="no">Decline</button><button type="button" class="btn p" data-rg="yes">Answer</button></div>
 <div class="askbar" id="askbar" hidden><span>🔔 Allow notifications on this phone so you get team messages and alerts.</span><span style="display:flex;gap:8px;flex:none"><button type="button" class="btn p" id="askYes">Allow</button><button type="button" class="btn" id="askNo" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">Not now</button></span></div>
 <div class="toast" id="toast"><span id="tmsg"></span><button id="tundo" hidden>Undo</button></div>
 
@@ -2008,7 +2032,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instShow').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 56 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 57 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -2537,9 +2561,9 @@ function chatApply(r,open){
  CH.err='';
  if(r.people){CH.people=r.people;avSync(r.people)}
  if(r.same){drawSide();drawHead();return}
- CH.ver=r.ver;CH.data=r;if(r.sched)CH.sched=r.sched;drawSchBar();
+ CH.ver=r.ver;CH.data=r;drawRing(r.ring);if(r.sched)CH.sched=r.sched;drawSchBar();
  if(r.must){CH.mustMine=r.must.mine||[];if(open&&open===CH.open)CH.mr=r.must.open||{}}
- if(open&&open===CH.open){CH.call=r.call||null;CH.meet=r.meet||'';CH.meetBusy=r.meetBusy||'';drawCallBar();
+ if(open&&open===CH.open){CH.call=r.call||null;drawCallBar();
   CH.info=r.open||{missing:true};CH.reads=r.reads||{};CH.h2typing=!!r.h2typing;
   const first=r.msgs[0];
   let older=CH.loadedFor===CH.open&&first?CH.msgs.filter(m=>m.ts<first.ts):[];
@@ -2558,7 +2582,7 @@ function badge(){const d=CH.data;if(!d)return;let n=0;
 function renderChat(){
  let id=CH.want||'';
  if(!id&&!narrow())id=ls.get('chatCh')||'general';
- if(id!==CH.open){CH.open=id;CH.call=null;CH.meet='';CH.meetBusy='';drawSchBar();drawCallBar();CH.msgs=[];CH.more=false;CH.loadedFor='';CH.info=null;CH.reply=null;CH.edit=null;CH.sel=null;CH.stick=true;CH.last='';closeEmo();$('#dcPop').hidden=true;
+ if(id!==CH.open){CH.open=id;CH.call=null;drawSchBar();drawCallBar();CH.msgs=[];CH.more=false;CH.loadedFor='';CH.info=null;CH.reply=null;CH.edit=null;CH.sel=null;CH.stick=true;CH.last='';closeEmo();$('#dcPop').hidden=true;
   h2HistClose();if(id==='h2bro')h2Fresh();
   if(id&&id!=='h2bro'){const t=$('#dcText');t.value=ls.get('draft:'+id)||'';fitTa()}}
  if(id)ls.set('chatCh',id);
@@ -2680,7 +2704,7 @@ const kbTag=u=>!u?'':isAdm()&&typeof u==='string'&&/^https:\/\/[\w.-]*notion\.(s
 const ar=(a,one)=>one&&a.w&&a.h?` style="aspect-ratio:${a.w}/${a.h};width:min(${Math.round(340*a.w/a.h)}px,100%)"`:'';
 const gifOk=u=>/^https:\/\/([a-z0-9-]+\.)*(klipy\.com|giphy\.com)\//i.test(String(u||''));
 function attHtml(a,i,one){
- if(a.kind==='call'){const live=CH.call&&CH.call.room===a.room;return `<div class="dc-call"><span>📹</span><div><b>${a.url?'Google Meet call':'Video call'}</b><small>${live?'Going on now':'Call ended'}</small></div>${live?'<button type="button" class="btn" data-act="joincall">Join</button>':''}</div>`}
+ if(a.kind==='call'){const live=CH.call&&a.sid&&CH.call.sid===a.sid,inc=live&&isMe(CH.call.to)&&!CH.call.ans;const st=a.end==='done'?'Call · '+fmtDur(a.dur||0):a.end==='declined'?'Declined':a.end==='missed'?'Missed call':live?(CH.call.ans?'On a call now':'Ringing…'):a.sid?'Call ended':'Call ended';return `<div class="dc-call${a.end==='missed'||a.end==='declined'?' miss':''}"><span>📹</span><div><b>Video call</b><small>${st}</small></div>${inc?'<button type="button" class="btn" data-act="joincall">Answer</button>':''}</div>`}
  if(a.kind==='gif'&&!a.prev)return gifOk(a.url)?`<button type="button" class="dc-a gif" data-open="${i}"${ar(a,one)} aria-label="Open GIF"><img src="${esc(a.url)}" alt="${esc(a.name||'GIF')}" loading="lazy"><span class="gf-tag">GIF</span></button>`:'';
  if(a.prev||a.kind==='file'&&!a.f)return a.prev?`<div class="dc-a${a.kind==='video'?' vid':''}"${ar(a,one)}><img src="${esc(a.prev)}" alt="">${a.kind==='video'?'<span class="dc-play">▶</span>':''}</div>`:`<div class="dc-a file"><span>📎</span><div><b>${esc(a.name)}</b></div></div>`;
  if(a.kind==='image')return `<button type="button" class="dc-a" data-open="${i}"${ar(a,one)} aria-label="Open photo"><img data-src="${esc(a.f)}" data-pub="${a.pub&&!/gif/i.test(a.mime||'')?1:''}" alt="${esc(a.name||'Photo')}"></button>`;
@@ -2902,7 +2926,7 @@ $('#dcMsgs').addEventListener('click',e=>{
  const b=e.target.closest('button,a');
  if(b&&b.dataset.react){const em=b.dataset.react;if(!((m.react||{})[em]||[]).some(isMe))emoBurst(b,em);return react(id,em)}
  const act=b&&b.dataset.act;
- if(act==='joincall'){callGo('join');return}
+ if(act==='joincall'){if(CH.call)callAnswer(CH.open,CH.call.sid);return}
  if(act==='gotit'){b.disabled=true;return mustAck(id)}
  if(act==='mustwho'){if(isAdm())openMustWho(id);return}
  if(act==='emoji'){openEmo(id);return}
@@ -3024,40 +3048,103 @@ $('#dcSchBar').addEventListener('click',e=>{if(e.target.closest('#schOpen')){dra
 $('#schItems').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const it=b.closest('[data-sid]');
  if(b.dataset.s==='cancel'&&!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to delete';return}
  schAct(it.dataset.sid,b.dataset.s)});
-/* video calls (Google Meet): an admin saves a Meet link; 📹 opens it and posts a Join card for the channel */
-const CALL={busy:false};
+/* video calls, phone to phone (WebRTC) in one-on-one messages. The server only passes the
+   connection details between the two phones; video and sound go straight between them. */
+const RTC={ch:'',sid:'',pc:null,ls:null,role:'',state:'',poll:0,ringT:0,t0:0,clock:0,front:true,mic:true,cam:true,busy:false};
+const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}];
+const callOther=ch=>{const p=String(ch||'').replace(/^dm:/,'').split('|').find(n=>!isMe(n))||'';const x=(CH.people||[]).find(q=>q.name.toLowerCase()===p);return x?x.name:p.replace(/^./,c=>c.toUpperCase())};
+const fmtDur=s=>s<60?s+' sec':Math.round(s/60)+' min';
 function drawCallBar(){const el=$('#dcCallBar');if(!el)return;const c=CH.call,b=$('#dcCall');
- if(!c||CH.open==='h2bro'){el.innerHTML='';b.title=b.ariaLabel='Start a video call';return}
- const end=isAdm()||isMe(c.by);
- el.innerHTML=`<div class="dc-callbar"><i></i><span>Meet call going on<small>Started by ${esc(c.by)}</small></span>${end?'<button type="button" class="btn" data-cb="end" style="background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.7)">End</button>':''}<button type="button" class="btn" data-cb="join">Join</button></div>`;
- b.title=b.ariaLabel='Join the video call'}
-function meetOpen(u){if(!/^https:\/\/meet\.google\.com\//.test(u||''))return false;const w=window.open(u,'_blank','noopener');if(!w)location.href=u;return true}
-async function callGo(){if(CALL.busy)return;const ch=CH.open;if(!ch||ch==='h2bro')return;
- const live=CH.call&&CH.call.url,pre=live||CH.meet||'';
- if(!pre){if(isAdm())meetDlg(ch);else toast("Video calls aren't set up yet. Ask an admin.");return}
- if(!live&&CH.meetBusy){toast(CH.meetBusy+' are on a video call right now. Try again when they finish.');return}
- meetOpen(pre);   // open right away, inside the tap, so phones don't block it
- if(live)return;
- CALL.busy=true;const b=$('#dcCall');b.disabled=true;
- try{const r=await call('callStart',token,ch);if(r.off)toast("Video calls aren't set up yet. Ask an admin.");else if(r.started)toast('Call started. They got a Join card and an alert.');chatTick(true)}
- catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);toast(e.message);chatTick(true)}
- finally{CALL.busy=false;b.disabled=false}}
-async function meetDlg(ch){const o=ch&&chInfo(),w=$('#callChWrap');$('#callKey').value='';$('#callChKey').value='';
- w.hidden=true;if(!w.hidden)$('#callChLbl').textContent='Link just for #'+o.name+' (optional)';
- $('#callDlg').dataset.ch=w.hidden?'':ch;$('#callDlg').showModal();
- try{const r=await call('callSetup',token,w.hidden?{}:{ch});$('#callKey').value=r.link||'';$('#callChKey').value=r.chLink||''}catch(e){}}
+ if(!c||CH.open==='h2bro'){el.innerHTML='';b.title=b.ariaLabel='Video call';return}
+ const mine=RTC.sid===c.sid;
+ if(mine)el.innerHTML=`<div class="dc-callbar"><i></i><span>${RTC.state==='live'?'On a video call':'Video call'}<small>with ${esc(callOther(RTC.ch))}</small></span><button type="button" class="btn" data-cb="show">Open</button></div>`;
+ else if(isMe(c.to)&&!c.ans)el.innerHTML=`<div class="dc-callbar ring"><i></i><span>${esc(c.by)} is calling<small>Video call</small></span><button type="button" class="btn dc-cb-no" data-cb="decline">Decline</button><button type="button" class="btn" data-cb="join">Answer</button></div>`;
+ else el.innerHTML=`<div class="dc-callbar"><i></i><span>Video call going on<small>Started by ${esc(c.by)}</small></span>${isMe(c.by)&&!c.ans?'<button type="button" class="btn dc-cb-no" data-cb="cancel">Cancel</button>':''}</div>`;
+ b.title=b.ariaLabel='Video call'}
+// incoming call while you're somewhere else in the app
+function drawRing(r){const el=$('#callRing');if(!el)return;
+ const show=r&&r.sid!==RTC.sid&&!(CH.open===r.ch&&inChat());
+ if(!show){el.hidden=true;el.dataset.sid='';return}
+ if(el.dataset.sid!==r.sid){el.dataset.sid=r.sid;el.dataset.ch=r.ch;$('#callRingWho').textContent=r.by+' is calling';try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+ el.hidden=false}
+async function media(){const v={facingMode:RTC.front?'user':'environment',width:{ideal:640},height:{ideal:480}};
+ return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:v})}
+function callUI(st,txt){RTC.state=st;const ov=$('#callOv');ov.hidden=false;ov.dataset.st=st;$('#callSt').textContent=txt||'';$('#callSt').hidden=!txt;
+ $('#callWho').textContent=callOther(RTC.ch);drawCallBar()}
+function iceDone(pc){return new Promise(res=>{if(pc.iceGatheringState==='complete')return res();const t=setTimeout(res,2500);
+ pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);res()}})})}
+function newPc(){const pc=new RTCPeerConnection({iceServers:ICE});
+ RTC.ls.getTracks().forEach(t=>pc.addTrack(t,RTC.ls));
+ pc.ontrack=e=>{const v=$('#callRv');if(v.srcObject!==e.streams[0]){v.srcObject=e.streams[0];v.play().catch(()=>{})}};
+ pc.onconnectionstatechange=()=>{const s=pc.connectionState;
+  if(s==='connected'){if(RTC.state!=='live'){RTC.t0=Date.now();clearInterval(RTC.clock);RTC.clock=setInterval(callClock,1000)}callUI('live','');callClock()}
+  else if(s==='disconnected')callUI(RTC.state==='live'?'live':RTC.state,'Reconnecting…');
+  else if(s==='failed'){callUI('fail',"Couldn't connect. This can happen on cell data. Try Wi-Fi.");setTimeout(()=>callHang(),4000)}};
+ RTC.pc=pc;return pc}
+function callClock(){if(RTC.state!=='live')return;const s=Math.floor((Date.now()-RTC.t0)/1000);$('#callTime').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+async function callGo(){const ch=CH.open;if(!ch||!/^dm:/.test(ch))return;
+ if(RTC.sid){if(RTC.ch===ch){callShow();return}toast('Hang up your other call first');return}
+ if(CH.call&&isMe(CH.call.to)&&!CH.call.ans)return callAnswer(ch,CH.call.sid);
+ if(RTC.busy)return;RTC.busy=true;const b=$('#dcCall');b.disabled=true;
+ try{if(!navigator.mediaDevices||!window.RTCPeerConnection)throw new Error("This browser can't do video calls. Open tpiOS in Chrome or Safari.");
+  RTC.ls=await media().catch(()=>{throw new Error('Allow the camera and microphone to make video calls.')});
+  RTC.ch=ch;RTC.role='caller';$('#callLv').srcObject=RTC.ls;callUI('ring','Starting…');
+  const r=await call('callStart',token,ch);RTC.sid=r.sid;
+  if(!r.started&&isMe(r.to)&&!r.ans){RTC.sid='';callStop();return callAnswer(ch,r.sid)}
+  if(!r.started){RTC.sid='';callStop();toast('A call is already going on here');return}
+  callUI('ring','Calling '+callOther(ch)+'…');
+  const pc=newPc();await pc.setLocalDescription(await pc.createOffer());await iceDone(pc);
+  await call('rtcSend',token,ch,RTC.sid,'offer',JSON.stringify(pc.localDescription));
+  RTC.ringT=setTimeout(()=>{if(RTC.role==='caller'&&RTC.state==='ring'){toast(callOther(ch)+" didn't answer");callHang()}},60000);
+  callPoll(1200);chatTick(true)}
+ catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);callStop();toast(e.message)}
+ finally{RTC.busy=false;b.disabled=false}}
+async function callAnswer(ch,sid){if(RTC.busy)return;if(RTC.sid&&RTC.sid!==sid){toast('Hang up your other call first');return}
+ RTC.busy=true;$('#callRing').hidden=true;
+ try{if(!navigator.mediaDevices||!window.RTCPeerConnection)throw new Error("This browser can't do video calls. Open tpiOS in Chrome or Safari.");
+  if(CH.open!==ch)location.hash='#chat/'+encodeURIComponent(ch);
+  RTC.ls=await media().catch(()=>{throw new Error('Allow the camera and microphone to answer video calls.')});
+  RTC.ch=ch;RTC.sid=sid;RTC.role='callee';$('#callLv').srcObject=RTC.ls;callUI('conn','Connecting…');
+  await call('callJoin',token,ch,sid);
+  let p=null;for(let i=0;i<15&&!(p&&p.offer);i++){p=await call('rtcPoll',token,ch,sid);if(p.bye)throw new Error('That call has ended.');if(!p.offer)await new Promise(r=>setTimeout(r,1000))}
+  if(!p.offer)throw new Error("Couldn't reach the other phone. Try again.");
+  const pc=newPc();await pc.setRemoteDescription(JSON.parse(p.offer));await pc.setLocalDescription(await pc.createAnswer());await iceDone(pc);
+  await call('rtcSend',token,ch,sid,'answer',JSON.stringify(pc.localDescription));
+  callPoll(2500);chatTick(true)}
+ catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);const s=RTC.sid;callStop();toast(e.message);if(s)call('callEndNow',token,ch,s).catch(()=>{})}
+ finally{RTC.busy=false}}
+// watch for the answer (caller) and for the other person hanging up
+function callPoll(ms){clearTimeout(RTC.poll);const sid=RTC.sid,ch=RTC.ch;
+ RTC.poll=setTimeout(async()=>{if(RTC.sid!==sid)return;let p=null;
+  try{p=await call('rtcPoll',token,ch,sid)}catch(e){}
+  if(RTC.sid!==sid)return;
+  if(p&&p.bye){const was=RTC.state;callStop();toast(was==='ring'?(p.bye==='declined'?callOther(ch)+' declined':'Call ended'):'Call ended');chatTick(true);return}
+  if(p&&p.answer&&RTC.role==='caller'&&RTC.pc&&!RTC.pc.currentRemoteDescription){clearTimeout(RTC.ringT);callUI('conn','Connecting…');try{await RTC.pc.setRemoteDescription(JSON.parse(p.answer))}catch(e){}}
+  callPoll(RTC.pc&&RTC.pc.currentRemoteDescription?3000:1200)},ms)}
+function callStop(){clearTimeout(RTC.poll);clearTimeout(RTC.ringT);clearInterval(RTC.clock);
+ try{RTC.pc&&RTC.pc.close()}catch(e){}try{RTC.ls&&RTC.ls.getTracks().forEach(t=>t.stop())}catch(e){}
+ $('#callRv').srcObject=null;$('#callLv').srcObject=null;$('#callOv').hidden=true;$('#callOv').classList.remove('mini');$('#callPill').hidden=true;$('#callTime').textContent='';
+ Object.assign(RTC,{ch:'',sid:'',pc:null,ls:null,role:'',state:'',mic:true,cam:true,front:true});
+ $('#callMic').classList.remove('off');$('#callCam').classList.remove('off');drawCallBar()}
+async function callHang(why){const ch=RTC.ch,sid=RTC.sid;callStop();if(sid)try{await call('callEndNow',token,ch,sid,why||'')}catch(e){}chatTick(true)}
+function callShow(){$('#callOv').hidden=false;$('#callOv').classList.remove('mini');$('#callPill').hidden=true}
+function callMin(){$('#callOv').classList.add('mini');$('#callPill').hidden=false}
 $('#dcCall').addEventListener('click',callGo);
-$('#dcCallBar').addEventListener('click',async e=>{const b=e.target.closest('[data-cb]');if(!b)return;
- if(b.dataset.cb==='join'){meetOpen(CH.call&&CH.call.url);return}
- if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap to end';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='End'}},4000);return}
- const ch=CH.open;try{await call('callEndNow',token,ch);CH.call=null;drawCallBar();toast('Call ended')}catch(er){toast(er.message)}chatTick(true)});
-$('#callKeySave').addEventListener('click',async()=>{const k=$('#callKey').value.trim(),c=$('#callChKey').value.trim(),ch=$('#callDlg').dataset.ch,b=$('#callKeySave');
- b.disabled=true;b.textContent='Saving…';
- try{if(k)await call('callSetup',token,{link:k});else await call('callSetup',token,{remove:true});
-  if(ch){if(c)await call('callSetup',token,{link:c,ch});else await call('callSetup',token,{remove:true,ch})}
-  $('#callDlg').close();toast(k||c?'Meet link saved':'Meet link removed');chatTick(true)}
- catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);toast(e.message)}finally{b.disabled=false;b.textContent='Save'}});
-$('#meetSet')?.addEventListener('click',()=>meetDlg(''));
+$('#dcCallBar').addEventListener('click',e=>{const b=e.target.closest('[data-cb]');if(!b||!CH.call)return;const a=b.dataset.cb,c=CH.call;
+ if(a==='show')callShow();else if(a==='join')callAnswer(CH.open,c.sid);
+ else{CH.call=null;drawCallBar();call('callEndNow',token,CH.open,c.sid,a==='decline'?'declined':'').catch(er=>toast(er.message)).finally(()=>chatTick(true))}});
+$('#callRing').addEventListener('click',e=>{const b=e.target.closest('[data-rg]');if(!b)return;const el=$('#callRing'),ch=el.dataset.ch,sid=el.dataset.sid;el.hidden=true;
+ if(b.dataset.rg==='yes')callAnswer(ch,sid);else call('callEndNow',token,ch,sid,'declined').catch(()=>{}).finally(()=>chatTick(true))});
+$('#callHang').addEventListener('click',()=>callHang());
+$('#callMin').addEventListener('click',callMin);
+$('#callPill').addEventListener('click',()=>{if(RTC.ch&&CH.open!==RTC.ch)location.hash='#chat/'+encodeURIComponent(RTC.ch);callShow()});
+$('#callMic').addEventListener('click',()=>{if(!RTC.ls)return;RTC.mic=!RTC.mic;RTC.ls.getAudioTracks().forEach(t=>t.enabled=RTC.mic);$('#callMic').classList.toggle('off',!RTC.mic);$('#callMic').ariaLabel=RTC.mic?'Mute':'Unmute'});
+$('#callCam').addEventListener('click',()=>{if(!RTC.ls)return;RTC.cam=!RTC.cam;RTC.ls.getVideoTracks().forEach(t=>t.enabled=RTC.cam);$('#callCam').classList.toggle('off',!RTC.cam);$('#callCam').ariaLabel=RTC.cam?'Turn camera off':'Turn camera on'});
+$('#callFlip').addEventListener('click',async()=>{if(!RTC.ls)return;RTC.front=!RTC.front;
+ try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:RTC.front?'user':'environment'}});const nt=s.getVideoTracks()[0];nt.enabled=RTC.cam;
+  const old=RTC.ls.getVideoTracks()[0];const snd=RTC.pc&&RTC.pc.getSenders().find(x=>x.track&&x.track.kind==='video');if(snd)await snd.replaceTrack(nt);
+  if(old){RTC.ls.removeTrack(old);old.stop()}RTC.ls.addTrack(nt);$('#callLv').srcObject=RTC.ls;$('#callLv').classList.toggle('back',!RTC.front)}
+ catch(e){RTC.front=!RTC.front;toast("Couldn't switch camera")}});
 /* GIF picker: KLIPY or GIPHY search through the server (the key stays on the server) */
 const GF={q:null,page:0,items:[],more:false,busy:false,seq:0,off:false,err:'',prov:'',h:[0,0],t:0};
 function openGif(){const g=$('#dcGif');if(!g.hidden){closeGif();return}
