@@ -529,8 +529,40 @@ dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bac
 #lbx .lb-in{position:absolute;inset:60px 0 0;display:grid;place-items:center;padding:0 8px 8px}
 #lbx img,#lbx video{max-width:100%;max-height:100%;object-fit:contain}
 #lbx iframe{width:min(1100px,100%);height:100%;border:0;background:#000}
-#chdlg .rad{display:flex;flex-direction:column;gap:6px}
-#chdlg .rad label{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+#chdlg .rad,#thdlg .rad{display:flex;flex-direction:column;gap:6px}
+#chdlg .rad label,#thdlg .rad label{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+/* threads */
+.dc-it.dc-th{min-height:36px;padding:4px 10px 4px 34px;font-size:14.5px}
+.dc-it.dc-th::after{content:"";position:absolute;left:18px;top:-2px;width:10px;height:calc(50% + 2px);border-left:2px solid var(--line);border-bottom:2px solid var(--line);border-bottom-left-radius:7px}
+.dc-it.dc-th.un::before{left:-8px}
+.dc-thb{position:relative;font-size:19px}
+.dc-thb i{position:absolute;right:1px;top:2px;font:700 11px/1 Raleway,system-ui,sans-serif;font-style:normal;background:var(--mist);color:var(--ink);border-radius:999px;padding:2px 5px;min-width:17px}
+.dc-thb i.un{background:var(--o);color:#fff}
+.dc-thb i:empty{display:none}
+.dc-thchip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:fit-content;max-width:100%;margin:6px 0 2px;padding:7px 12px;border:1.5px solid var(--line);border-radius:10px;background:light-dark(#f4f8fc,rgba(255,255,255,.04));color:var(--ink);text-decoration:none;font-size:14px;position:relative}
+.dc-thchip::before{content:"";position:absolute;left:-26px;top:-8px;width:20px;height:24px;border-left:2px solid var(--line);border-bottom:2px solid var(--line);border-bottom-left-radius:8px}
+.dc-thchip:hover{border-color:var(--g);background:var(--mist)}
+.dc-thchip b{font-weight:700}
+.dc-thchip span{color:var(--gd);font-weight:600}
+.dc-thchip small{color:var(--mute)}
+.dc-thchip .dc-n{margin-left:2px}
+.dc-thstart{margin:0 0 4px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.dc-thstart .dc-m{margin-top:4px}
+.dc-start .dc-pvn{display:inline-block;margin-top:8px;padding:6px 10px;border-radius:8px;background:light-dark(#fff3ea,#3a210f);color:var(--ot);font-weight:600}
+.th-from{border-left:3px solid var(--line);padding:4px 10px;margin:0 0 8px;color:var(--mute);font-size:14px;max-height:4.5em;overflow:hidden;overflow-wrap:anywhere}
+.th-from b{color:var(--ink)}
+.th-row{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--card);color:var(--ink);text-decoration:none}
+.th-row:hover{border-color:var(--g)}
+.th-row .ic{font-size:20px;flex:none}
+.th-row div{flex:1;min-width:0}
+.th-row b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.th-row small{color:var(--mute)}
+.th-row.shut{opacity:.7}
+.th-sec{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:14px 2px 8px}
+.dc-desc a,.dc-start p a{color:var(--gd);font-weight:600;text-decoration:none}
+.dc-desc a:hover,.dc-start p a:hover{text-decoration:underline}
+#thActs{flex-basis:100%}#thActs[hidden]{display:none!important}
+.th-info{margin:4px 0 0;color:var(--mute);font-size:14px}
 .dc-seen{display:flex;justify-content:flex-end;align-items:center;gap:3px;padding:2px 16px 0;font-size:11.5px;color:var(--mute)}
 .dc-seen .av{width:18px;height:18px;font-size:8px}
 .dc-seen span{margin-left:5px}
@@ -879,7 +911,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="dc-me" id="dcMe"></div>
 </aside>
 <div class="dc-main" id="dcMain">
-<div class="dc-head"><button type="button" class="dc-back" id="dcBack" aria-label="Back to channels">‹</button><span id="dcHIcon"></span><b id="dcTitle"></b><span class="dc-desc" id="dcDesc"></span><button type="button" class="dc-hb" id="dcBell" hidden></button><button type="button" class="btn dc-newc" id="h2Hist" hidden aria-haspopup="dialog">🕘 <span>Chats</span></button><button type="button" class="btn dc-newc" id="h2New" hidden>＋ <span>New chat</span></button><button type="button" class="dc-hb" id="dcGear" title="Channel settings" aria-label="Channel settings" hidden>⚙</button></div>
+<div class="dc-head"><button type="button" class="dc-back" id="dcBack" aria-label="Back to channels">‹</button><span id="dcHIcon"></span><b id="dcTitle"></b><span class="dc-desc" id="dcDesc"></span><button type="button" class="dc-hb dc-thb" id="dcThr" title="Threads in this channel" aria-label="Threads in this channel" aria-haspopup="dialog" hidden>🧵<i id="dcThrN"></i></button><button type="button" class="dc-hb" id="dcBell" hidden></button><button type="button" class="btn dc-newc" id="h2Hist" hidden aria-haspopup="dialog">🕘 <span>Chats</span></button><button type="button" class="btn dc-newc" id="h2New" hidden>＋ <span>New chat</span></button><button type="button" class="dc-hb" id="dcGear" title="Channel settings" aria-label="Channel settings" hidden>⚙</button></div>
 <div class="dc-msgs" id="dcMsgs" aria-live="polite"></div>
 <div class="dc-botp" id="dcBot">
 <div class="h2-list" id="h2List" aria-live="polite"></div>
@@ -986,6 +1018,27 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="rad"><label><input type="radio" name="chPost" value="everyone" checked> Everyone</label><label><input type="radio" name="chPost" value="admins"> Only admins (everyone can read)</label></div>
 <p id="chErr" hidden style="color:var(--warn);font-weight:600;margin:12px 0 0"></p>
 <div class="drow"><button type="button" class="btn" id="chDel" hidden style="margin-right:auto;color:var(--warn)">Delete channel</button><button class="btn" value="cancel" formnovalidate>Cancel</button><button type="button" class="btn p" id="chSave">Save</button></div>
+</form></dialog>
+
+<dialog id="thdlg"><form method="dialog">
+<h3 id="thTtl">New thread</h3>
+<p class="muted" id="thWhere" style="margin:-4px 0 10px"></p>
+<div id="thFrom"></div>
+<label class="l" for="thName">Thread name</label><input id="thName" type="text" maxlength="80" placeholder="e.g. Smith pool, green to clean" autocomplete="off">
+<label class="l">Who can see it</label>
+<div class="rad" style="margin-bottom:4px"><label><input type="radio" name="thSee" value="pub" checked> <span id="thPubL">Everyone in the channel</span></label><label><input type="radio" name="thSee" value="priv"> 🔒 Private: only people I add</label></div>
+<div id="thMem" class="chmem" hidden></div>
+<p class="th-info" id="thInfo" hidden></p>
+<p id="thErr" hidden style="color:var(--warn);font-weight:600;margin:12px 0 0"></p>
+<div class="drow"><span id="thActs" style="display:flex;gap:8px;flex-wrap:wrap;margin-right:auto"><button type="button" class="btn" id="thClose">Close thread</button><button type="button" class="btn" id="thLeave">Leave thread</button><button type="button" class="btn" id="thDel" style="color:var(--warn)">Delete</button></span><button class="btn" value="cancel" formnovalidate id="thCancel">Cancel</button><button type="button" class="btn p" id="thSave">Start thread</button></div>
+</form></dialog>
+
+<dialog id="thList"><form method="dialog">
+<h3 id="thLTtl">Threads</h3>
+<p class="muted" style="margin:-4px 0 12px">Side conversations in this channel. 🔒 threads are only seen by the people in them.</p>
+<button type="button" class="btn p" id="thNew" style="margin-bottom:6px">＋ New thread</button>
+<div id="thItems"></div>
+<div class="drow"><button class="btn" value="cancel">Close</button></div>
 </form></dialog>
 
 <dialog id="schDlg"><form method="dialog">
@@ -1970,7 +2023,7 @@ function chatApply(r,open){
  drawSide();if(open===CH.open)drawMain();badge();
 }
 function badge(){const d=CH.data;if(!d)return;let n=0;
- for(const c of d.channels)n+=c.muted?c.ment:c.unread;for(const m of d.dms)n+=m.unread;
+ for(const c of d.channels)n+=c.muted?c.ment:c.unread;for(const m of d.dms)n+=m.unread;for(const t of d.threads||[])if(t.in&&!t.closed)n+=t.muted?t.ment:t.unread;
  const b=$('#chatBadge');b.hidden=!n;b.textContent=n>99?'99+':String(n);
  try{if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}}
 
@@ -1993,17 +2046,35 @@ function drawSide(){
  chatNudge();$('#dcBotIt').classList.toggle('on',CH.open==='h2bro');
  if(!d){$('#dcChans').innerHTML=`<p class="muted" style="padding:6px 10px">${esc(CH.err||'Loading…')}</p>`;$('#dcDms').innerHTML='';return}
  const cnt=(n,red)=>n?`<span class="dc-n${red?' r':''}">${n>99?'99+':n}</span>`:'';
- $('#dcChans').innerHTML=d.channels.map(c=>`<a class="dc-it${c.id===CH.open?' on':''}${c.unread&&!c.muted&&c.id!==CH.open?' un':''}${c.muted?' mu':''}" href="#chat/${encodeURIComponent(c.id)}"><span class="dc-hash"${c.see&&c.see!=='everyone'?` title="${esc(privNote(c))}"`:''}>${c.see&&c.see!=='everyone'?'<small class="dc-pv">🔒</small>':'#'}</span><span class="dc-nm">${esc(c.name)}</span>${c.post==='admins'?'<span class="dc-lock" title="Only admins post here">📣</span>':''}${c.muted?'<span class="dc-lock" title="Muted">🔕</span>':''}${c.id===CH.open?'':c.ment?cnt(c.ment,1):c.muted?'':cnt(c.unread)}</a>`).join('');
+ $('#dcChans').innerHTML=d.channels.map(c=>`<a class="dc-it${c.id===CH.open?' on':''}${c.unread&&!c.muted&&c.id!==CH.open?' un':''}${c.muted?' mu':''}" href="#chat/${encodeURIComponent(c.id)}"><span class="dc-hash"${c.see&&c.see!=='everyone'?` title="${esc(privNote(c))}"`:''}>${c.see&&c.see!=='everyone'?'<small class="dc-pv">🔒</small>':'#'}</span><span class="dc-nm">${esc(c.name)}</span>${c.post==='admins'?'<span class="dc-lock" title="Only admins post here">📣</span>':''}${c.muted?'<span class="dc-lock" title="Muted">🔕</span>':''}${c.id===CH.open?'':c.ment?cnt(c.ment,1):c.muted?'':cnt(c.unread)}</a>`+thSide(c.id,cnt)).join('');
  const dms=[...d.dms].sort((a,b)=>b.last-a.last||a.name.localeCompare(b.name));
  $('#dcDms').innerHTML=dms.map(m=>`<a class="dc-it${m.id===CH.open?' on':''}${m.unread&&m.id!==CH.open?' un':''}" href="#chat/${encodeURIComponent(m.id)}">${av(m.name,on.has(m.name))}<span class="dc-nm">${esc(m.name)}</span>${m.id===CH.open?'':cnt(m.unread,1)}</a>`).join('')||'<p class="muted" style="padding:4px 10px">No one else on the team yet.</p>';
 }
+/* threads: side conversations inside a channel; private ones only show for the people in them */
+const thAll=()=>CH.data&&CH.data.threads||[];
+const thGet=id=>thAll().find(t=>t.id===id);
+const thCanEdit=t=>!!t&&(isAdm()||isMe(t.by));
+const thUn=t=>t.in&&!t.closed&&t.id!==CH.open?(t.muted?t.ment:t.unread):0;
+function thSide(ch,cnt){return thAll().filter(t=>t.ch===ch&&!t.closed&&(t.in||t.id===CH.open)).sort((a,b)=>b.last-a.last).map(t=>
+ `<a class="dc-it dc-th${t.id===CH.open?' on':''}${thUn(t)?' un':''}${t.muted?' mu':''}" href="#chat/${encodeURIComponent(t.id)}"${t.priv?` title="Private thread: ${esc(t.members.join(', '))}"`:''}><span class="dc-nm">${t.priv?'🔒 ':''}${esc(t.name)}</span>${t.id===CH.open?'':t.ment?cnt(t.ment,1):t.muted?'':cnt(thUn(t))}</a>`).join('')}
+const chName=id=>{const c=CH.data&&CH.data.channels.find(x=>x.id===id);return c?c.name:'channel'};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 function chInfo(){const d=CH.data;if(CH.info&&CH.info.id===CH.open)return CH.info;if(!d)return null;
+ const t=thGet(CH.open);if(t)return {id:t.id,thread:true,name:t.name,ch:t.ch,parentName:chName(t.ch),start:t.start,by:t.by,priv:t.priv,members:t.members,closed:t.closed,canPost:!t.closed};
  const c=d.channels.find(x=>x.id===CH.open);if(c)return {id:c.id,name:c.name,desc:c.desc,post:c.post,see:c.see,members:c.members,canPost:c.post!=='admins'||isAdm()};
  const m=d.dms.find(x=>x.id===CH.open);if(m)return {id:m.id,dm:true,name:m.name,other:m.name,canPost:true};return CH.info}
 const botAv=()=>'<span class="av bot" aria-hidden="true">H₂</span>';
-function drawHead(){const o=chInfo();$('#h2New').hidden=$('#h2Hist').hidden=true;
+function drawHead(){const o=chInfo();$('#h2New').hidden=$('#h2Hist').hidden=true;$('#dcThr').hidden=true;
  if(CH.open==='h2bro'){const c=h2Cur();$('#dcHIcon').innerHTML=botAv();$('#dcTitle').textContent='H2Bro';$('#dcDesc').textContent=c?c.title:'New chat · answers from the TPI Knowledge Base';$('#dcBell').hidden=$('#dcGear').hidden=true;$('#h2New').hidden=!c;$('#h2Hist').hidden=false;return}
  if(!o||o.missing){$('#dcHIcon').innerHTML='';$('#dcTitle').textContent=o?'Not found':'';$('#dcDesc').textContent='';$('#dcBell').hidden=$('#dcGear').hidden=true;return}
+ if(o.thread){const t=thGet(o.id),muted=!!(t&&t.muted);
+  $('#dcHIcon').innerHTML=`<span class="dc-hash" title="${o.priv?'Private thread':'Thread'}">${o.priv?'<small class="dc-pv">🔒</small>':'🧵'}</span>`;
+  $('#dcTitle').textContent=o.name;
+  $('#dcDesc').innerHTML=`in <a href="#chat/${encodeURIComponent(o.ch)}">#${esc(o.parentName||chName(o.ch))}</a>${o.priv?' · 🔒 '+esc((o.members||[]).join(', ')):''}${o.closed?' · Closed':''}`;
+  const bell=$('#dcBell');bell.hidden=!t;bell.textContent=muted?'🔕':'🔔';bell.setAttribute('aria-pressed',muted);
+  bell.title=muted?'Muted: no phone alerts except @mentions. Tap to unmute.':'Mute phone alerts for this thread';bell.setAttribute('aria-label',bell.title);
+  const g=$('#dcGear');g.hidden=false;g.title='Thread settings';g.setAttribute('aria-label','Thread settings');return}
+ $('#dcGear').title='Channel settings';$('#dcGear').setAttribute('aria-label','Channel settings');
  const p=CH.people.find(x=>x.name===o.other);
  $('#dcHIcon').innerHTML=o.dm?av(o.name,!!(p&&p.online)):o.see&&o.see!=='everyone'?`<span class="dc-hash" title="${esc(privNote(o))}"><small class="dc-pv">🔒</small></span>`:'<span class="dc-hash">#</span>';
  $('#dcTitle').textContent=o.name;$('#dcDesc').textContent=o.dm?(p&&p.online?'Online':'Offline'):(o.desc||'');
@@ -2011,6 +2082,7 @@ function drawHead(){const o=chInfo();$('#h2New').hidden=$('#h2Hist').hidden=true
  const bell=$('#dcBell');bell.hidden=o.dm||!c;bell.textContent=muted?'🔕':'🔔';bell.setAttribute('aria-pressed',muted);
  bell.title=muted?'Muted: no phone alerts except @mentions. Tap to unmute.':'Mute phone alerts for this channel';bell.setAttribute('aria-label',bell.title);
  $('#dcGear').hidden=o.dm||!isAdm()||!c;
+ if(c){const ts=thAll().filter(t=>t.ch===c.id&&!t.closed),un=ts.some(thUn),n=$('#dcThrN');$('#dcThr').hidden=false;n.textContent=ts.length||'';n.classList.toggle('un',un)}
 }
 function drawMain(){
  $('#dc').classList.toggle('open',!!CH.open);$('#dc').classList.toggle('bot',CH.open==='h2bro');
@@ -2022,6 +2094,7 @@ function drawMain(){
  if(!o||o.missing){box.innerHTML=`<div class="dc-start"><h3>Channel not found</h3><p>It may have been removed. <a href="#chat">Back to channels</a></p></div>`;drawCompose();return}
  const all=CH.loadedFor===CH.open?CH.msgs.concat(CH.pend.filter(p=>p.ch===CH.open)):[];
  let h=CH.loadedFor!==CH.open?'<div class="dc-start"><p>Loading…</p></div>':CH.more?'<div class="dc-more"><button type="button" class="btn" id="dcOlder">Load older messages</button></div>'
+  :o.thread?thStartHtml(o)
   :o.dm?`<div class="dc-start">${av(o.name)}<h3>${esc(o.name)}</h3><p>This is the start of your direct messages with <b>${esc(o.name)}</b>. Only the two of you can see them.</p></div>`
   :`<div class="dc-start"><div class="big">${o.see&&o.see!=='everyone'?'🔒':'#'}</div><h3>Welcome to #${esc(o.name)}!</h3><p>${esc(o.desc||'This is the start of the #'+o.name+' channel.')}${o.see&&o.see!=='everyone'?' 🔒 '+esc(privNote(o))+'.':o.post==='admins'?' Only admins can post here.':''}</p></div>`;
  let prev=null,pd='';
@@ -2031,13 +2104,19 @@ function drawMain(){
   if(at&&at.from!==n&&!(o.dm&&!isMe(at.from)))(seen[at.id]=seen[at.id]||[]).push(n)}
  for(const m of all){const day=new Date(m.ts).toDateString();
   if(day!==pd){h+=`<div class="dc-day"><span>${esc(dayLabel(m.ts))}</span></div>`;prev=null;pd=day}
-  h+=msgHtml(m,!!(prev&&prev.from===m.from&&m.ts-prev.ts<7*6e4&&!m.reply))+(seen[m.id]?seenHtml(seen[m.id],o):'');prev=m}
+  const chips=!o.thread&&!o.dm&&!m.pending?thChips(m.id):'';
+  h+=msgHtml(m,!!(prev&&prev.from===m.from&&m.ts-prev.ts<7*6e4&&!m.reply),false,chips)+(seen[m.id]?seenHtml(seen[m.id],o):'');prev=chips?null:m}
  if(CH.h2typing||CH.h2wait[CH.open])h+=`<div class="dc-typing">${botAv()}<span><b>H2Bro</b> is looking it up</span><span class="h2-dots" aria-hidden="true"><span></span><span></span><span></span></span></div>`;
  if(h===CH.last&&!CH.keep)return;
  const stick=CH.stick;CH.last=h;box.innerHTML=h;hydrate(box);
  if(CH.keep){box.scrollTop=box.scrollHeight-CH.keep;CH.keep=0}else if(stick)toBottom();
  drawCompose();
 }
+function thStartHtml(o){const by=o.by?`Started by <b>${esc(o.by)}</b> in `:'In ';
+ const who=o.priv?`<br><span class="dc-pvn">🔒 Private thread. Only ${esc((o.members||[]).join(', '))} can see it.</span>`:'';
+ return `<div class="dc-start"><div class="big">${o.priv?'🔒':'🧵'}</div><h3>${esc(o.name)}</h3><p>${by}<a href="#chat/${encodeURIComponent(o.ch)}">#${esc(o.parentName||chName(o.ch))}</a>.${o.closed?' This thread is closed.':''}${who}</p></div>`
+  +(o.startMsg?`<div class="dc-thstart">${msgHtml(o.startMsg,false,true)}</div>`:'')}
+function thChips(mid){return thAll().filter(t=>t.start===mid&&t.ch===CH.open).map(t=>`<a class="dc-thchip" href="#chat/${encodeURIComponent(t.id)}">${t.priv?'🔒':'🧵'} <b>${esc(t.name)}</b><span>${t.n?plural(t.n,'message'):'No messages yet'} ›</span>${t.closed?'<small>Closed</small>':t.n?`<small>${esc(stamp(t.last))}</small>`:''}${thUn(t)?`<span class="dc-n">${thUn(t)}</span>`:''}</a>`).join('')}
 function seenHtml(ns,o){const names=ns.sort();
  return `<div class="dc-seen" title="Seen by ${esc(names.join(', '))}">${names.slice(0,6).map(n=>av(n)).join('')}<span>${o.dm?'Seen':'Seen by '+esc(names.length>3?names.slice(0,3).join(', ')+' +'+(names.length-3):names.join(', '))}</span></div>`}
 const privNote=c=>c.see==='admins'?'Private channel. Only admins can see it':'Private channel for '+(c.members||[]).join(', ');
@@ -2051,7 +2130,7 @@ function fmtText(t){
  return h.replace(/\n/g,'<br>');
 }
 const bigEmoji=t=>/^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|️|‍|\s){1,20}$/u.test(t)&&[...t.replace(/\s/g,'')].filter(c=>/\p{Extended_Pictographic}/u.test(c)).length<=3;
-function msgHtml(m,cont){
+function msgHtml(m,cont,bare,extra){
  const key=m.pending?m.tmp:m.id,mine=isMe(m.from),p=CH.people.find(x=>x.name===m.from),bot=m.from===H2_BOT;
  const role=bot?'<span class="dc-role bot">BOT</span>':p&&p.role==='admin'?'<span class="dc-role">Admin</span>':'';
  let srcs='';if(bot&&m.text){const k=m.text.lastIndexOf('\n\n📚 ');if(k>=0){srcs=`<div class="h2-src">From: ${m.text.slice(k+4).split(' · ').map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`;m={...m,text:m.text.slice(0,k)}}}
@@ -2060,10 +2139,11 @@ function msgHtml(m,cont){
  const at=m.att||[],att=at.length?`<div class="dc-att n${Math.min(at.length,4)}">${at.map((a,i)=>attHtml(a,i,at.length===1)).join('')}</div>`:'';
  const rk=Object.keys(m.react||{});
  const reacts=rk.length?`<div class="dc-reacts">${rk.map(e=>{const ns=m.react[e];return `<button type="button" class="dc-r${ns.some(isMe)?' me':''}" data-react="${esc(e)}" title="${esc(ns.join(', '))}">${esc(e)}<b>${ns.length}</b></button>`}).join('')}</div>`:'';
- const tools=m.pending?'':`<div class="dc-tools">${topEmo(coarse()?5:6).map(e=>`<button type="button" data-react="${e}" aria-label="React ${e}">${e}</button>`).join('')}<button type="button" data-act="emoji" class="dc-more-e" title="More reactions" aria-label="More reactions">More</button><i class="dc-tsep" aria-hidden="true"></i><button type="button" data-act="reply" title="Reply" aria-label="Reply">↩</button>${mine&&m.text?'<button type="button" data-act="edit" title="Edit" aria-label="Edit">✎</button>':''}${mine||isAdm()?'<button type="button" data-act="del" title="Delete" aria-label="Delete">🗑</button>':''}</div>`;
+ const inCh=CH.data&&CH.data.channels.some(c=>c.id===CH.open);
+ const tools=m.pending||bare?'':`<div class="dc-tools">${topEmo(coarse()?5:6).map(e=>`<button type="button" data-react="${e}" aria-label="React ${e}">${e}</button>`).join('')}<button type="button" data-act="emoji" class="dc-more-e" title="More reactions" aria-label="More reactions">More</button><i class="dc-tsep" aria-hidden="true"></i><button type="button" data-act="reply" title="Reply" aria-label="Reply">↩</button>${inCh?'<button type="button" data-act="thread" title="Start a thread" aria-label="Start a thread">🧵</button>':''}${mine&&m.text?'<button type="button" data-act="edit" title="Edit" aria-label="Edit">✎</button>':''}${mine||isAdm()?'<button type="button" data-act="del" title="Delete" aria-label="Delete">🗑</button>':''}</div>`;
  const pend=m.pending?`<div class="dc-pend${m.failed?' bad':''}">${m.failed?`Not sent: ${esc(m.failed)} <button type="button" data-act="retry">Retry</button><button type="button" data-act="drop">Remove</button>`:esc(m.progress||'Sending…')}</div>`:'';
  const head=cont?'':`<div class="dc-meta"><b style="color:color-mix(in srgb,${avc(m.from)} 78%,var(--ink))">${esc(m.from)}</b>${role}<time>${esc(stamp(m.ts))}</time></div>`;
- return `<div class="dc-m${cont?' cont':''}${!mine&&mentionsMe(m.text)?' ment':''}${m.pending?' pending':''}${CH.sel===key?' sel':''}" data-id="${esc(key)}">${rep}${cont?`<time class="dc-gut">${esc(tm(m.ts))}</time>`:bot?botAv():av(m.from)}<div class="dc-b">${head}${text}${att}${reacts}${pend}</div>${tools}</div>`;
+ return `<div class="dc-m${cont?' cont':''}${!mine&&mentionsMe(m.text)?' ment':''}${m.pending?' pending':''}${CH.sel===key?' sel':''}" data-id="${esc(key)}">${rep}${cont?`<time class="dc-gut">${esc(tm(m.ts))}</time>`:bot?botAv():av(m.from)}<div class="dc-b">${head}${text}${att}${reacts}${pend}${extra||''}</div>${tools}</div>`;
 }
 const ar=(a,one)=>one&&a.w&&a.h?` style="aspect-ratio:${a.w}/${a.h};width:min(${Math.round(340*a.w/a.h)}px,100%)"`:'';
 const gifOk=u=>/^https:\/\/([a-z0-9-]+\.)*(klipy\.com|giphy\.com)\//i.test(String(u||''));
@@ -2089,8 +2169,8 @@ function mediaURL(id){if(!CH.media[id])CH.media[id]=call('chatMedia',token,id).t
 function drawCompose(){
  const o=chInfo(),ro=!o||o.missing||!o.canPost;
  $('#dcBox').hidden=ro;$('#dcFiles').hidden=ro;
- $('#dcRO').hidden=!o||o.missing||!ro;$('#dcRO').textContent=o&&o.dm?'This person is no longer on the team.':o?'Only admins can post in #'+o.name+'.':'';
- if(o&&!o.missing){const t=$('#dcText');t.dataset.ph=o.dm?o.name:'#'+o.name;fitPh()}
+ $('#dcRO').hidden=!o||o.missing||!ro;$('#dcRO').textContent=o&&o.dm?'This person is no longer on the team.':o&&o.thread?'This thread is closed.'+(thCanEdit(o)?' Reopen it with ⚙ to keep talking.':''):o?'Only admins can post in #'+o.name+'.':'';
+ if(o&&!o.missing){const t=$('#dcText');t.dataset.ph=o.dm?o.name:o.thread?'🧵 '+o.name:'#'+o.name;fitPh()}
  const r=CH.reply,e=CH.edit;
  $('#dcBar').innerHTML=e?`<div class="dc-bar"><span>Editing message · <b>Esc</b> to cancel</span><button type="button" data-bar="x" aria-label="Cancel edit">✕</button></div>`
   :r?`<div class="dc-bar"><span>Replying to <b>${esc(r.from)}</b></span><button type="button" data-bar="x" aria-label="Cancel reply">✕</button></div>`:'';
@@ -2243,6 +2323,7 @@ $('#dcMsgs').addEventListener('click',e=>{
  const act=b&&b.dataset.act;
  if(act==='emoji'){openEmo(id);return}
  if(act==='reply')return startReply(m);
+ if(act==='thread'){CH.sel=null;const t=thAll().find(x=>x.start===m.id&&x.ch===CH.open&&!x.priv);if(t){location.hash='#chat/'+encodeURIComponent(t.id);return}return openThDlg({ch:CH.open,start:m})}
  if(act==='edit')return startEdit(m);
  if(act==='del'){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Delete?';return}return delMsg(id)}
  if(act==='retry')return sendPending(m);
@@ -2304,7 +2385,7 @@ function whenTxt(ts){const d=new Date(ts),t=new Date(),tm2=new Date();tm2.setDat
 function drawSchBar(){const el=$('#dcSchBar');if(!el)return;const n=(CH.sched||[]).filter(x=>x.ch===CH.open).length;
  el.innerHTML=n?`<button type="button" class="dc-schbar" id="schOpen">🕒 ${n} scheduled message${n>1?'s':''} here<span>View</span></button>`:'';
  if($('#schList').open)drawSchList()}
-const chLabel=id=>{const d=CH.data;if(String(id).startsWith('dm:')){const o=(d&&d.dms||[]).find(x=>x.id===id);return o?'DM to '+o.name:'Direct message'}const c=(d&&d.channels||[]).find(x=>x.id===id);return c?'#'+c.name:'#channel'};
+const chLabel=id=>{const d=CH.data;if(String(id).startsWith('dm:')){const o=(d&&d.dms||[]).find(x=>x.id===id);return o?'DM to '+o.name:'Direct message'}const t=thGet(id);if(t)return '🧵 '+t.name;const c=(d&&d.channels||[]).find(x=>x.id===id);return c?'#'+c.name:'#channel'};
 function drawSchList(){const l=(CH.sched||[]).slice().sort((a,b)=>(a.ch===CH.open?0:1)-(b.ch===CH.open?0:1)||a.at-b.at);
  $('#schItems').innerHTML=l.length?l.map(x=>{const f=x.files?` · ${x.kinds.includes('gif')?'GIF':x.files+' file'+(x.files>1?'s':'')}`:'';
   return `<div class="sch-it" data-sid="${esc(x.id)}"><b>🕒 Sends ${esc(whenTxt(x.at))}</b><small>${esc(chLabel(x.ch))}${f}</small>${x.text?`<p>${esc(x.text)}</p>`:'<p class="muted">(no text)</p>'}
@@ -2335,7 +2416,7 @@ function schShow(){const ok=schPick>Date.now()+45e3,w=$('#schWhen');
  w.textContent=schPick?(ok?'Sends '+whenTxt(schPick):'Pick a time later than now.'):'Pick a day and time.';w.classList.toggle('bad',!ok);$('#schGo').disabled=!ok;
  for(const b of document.querySelectorAll('#schQuick button'))b.classList.toggle('on',+b.dataset.at===schPick)}
 function openSched(){if(CH.edit)return;const o=chInfo();if(!o||!o.canPost)return;
- $('#schTo').textContent='To '+(o.dm?o.name:'#'+o.name)+'. It sends on its own, even if your phone is off.';
+ $('#schTo').textContent='To '+(o.dm?o.name:o.thread?'🧵 '+o.name:'#'+o.name)+'. It sends on its own, even if your phone is off.';
  const q=schQuick();$('#schQuick').innerHTML=q.map(([n,t])=>`<button type="button" data-at="${t}">${esc(n)}<small>${esc(whenTxt(t))}</small></button>`).join('');
  $('#schD').min=ymd(new Date());schSet(CH.schAt&&CH.schAt>Date.now()+60e3?CH.schAt:(q.find(x=>x[0]==='Tomorrow morning')||q[0])[1]);$('#schDlg').showModal()}
 function schFromInputs(){const dv=$('#schD').value,tv=$('#schT').value;if(!dv||!tv){schPick=0;return schShow()}
@@ -2419,7 +2500,7 @@ $('#dcSend').addEventListener('click',e=>{if(smHeld){smHeld=false;e.preventDefau
 $('#dcFile').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
 $('#dcFiles').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;CH.files.splice(+b.dataset.rm,1);drawCompose()});
 $('#dcBar').addEventListener('click',e=>{if(e.target.closest('[data-bar]'))cancelBar()});
-$('#dcBack').addEventListener('click',()=>{location.hash='#chat'});
+$('#dcBack').addEventListener('click',()=>{const o=chInfo();location.hash=o&&o.thread?'#chat/'+encodeURIComponent(o.ch):'#chat'});
 const ta=$('#dcText');
 ta.addEventListener('input',()=>{fitTa();updSend();if(!CH.edit)ls.set('draft:'+CH.open,ta.value||null);mentionPop()});
 ta.addEventListener('keydown',e=>{
@@ -2453,8 +2534,8 @@ dm.addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;const d=$('#dcDrop')
 dm.addEventListener('drop',e=>{e.preventDefault();dragN=0;const d=$('#dcDrop');if(d)d.remove();const o=chInfo();if(o&&o.canPost&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
 
 /* mute and channel settings */
-$('#dcBell').addEventListener('click',async()=>{const c=CH.data&&CH.data.channels.find(x=>x.id===CH.open);if(!c)return;c.muted=!c.muted;drawHead();drawSide();badge();
- toast(c.muted?`#${c.name} muted. You'll still get alerts when someone @mentions you.`:`#${c.name} unmuted`);
+$('#dcBell').addEventListener('click',async()=>{const c=CH.data&&(CH.data.channels.find(x=>x.id===CH.open)||thGet(CH.open));if(!c)return;c.muted=!c.muted;drawHead();drawSide();badge();
+ const nm=c.ch?'🧵 '+c.name:'#'+c.name;toast(c.muted?`${nm} muted. You'll still get alerts when someone @mentions you.`:`${nm} unmuted`);
  try{await call('chatMute',token,c.id,c.muted)}catch(e){toast(e.message)}chatTick(true)});
 let chEdit=null;
 function openChDlg(c){chEdit=c||null;$('#chTtl').textContent=c?'Edit #'+c.name:'New channel';$('#chName').value=c?c.name:'';$('#chDesc').value=c?c.desc:'';
@@ -2467,7 +2548,56 @@ function openChDlg(c){chEdit=c||null;$('#chTtl').textContent=c?'Edit #'+c.name:'
 $('#dcAddCh').addEventListener('click',()=>openChDlg(null));
 function drawChMem(){$('#chMem').hidden=(document.querySelector('[name=chSee]:checked')||{}).value!=='members'}
 for(const r of document.querySelectorAll('[name=chSee]'))r.addEventListener('change',drawChMem);
-$('#dcGear').addEventListener('click',()=>{const c=CH.data&&CH.data.channels.find(x=>x.id===CH.open);if(c)openChDlg(c)});
+$('#dcGear').addEventListener('click',()=>{const o=chInfo();if(o&&o.thread)return openThDlg({edit:o});const c=CH.data&&CH.data.channels.find(x=>x.id===CH.open);if(c)openChDlg(c)});
+/* thread dialogs */
+let thCtx=null;
+function thPeople(ch){const c=CH.data&&CH.data.channels.find(x=>x.id===ch);if(!c)return CH.people;
+ if(c.see==='admins')return CH.people.filter(p=>p.role==='admin');
+ if(c.see==='members'){const m=(c.members||[]).map(n=>n.toLowerCase());return CH.people.filter(p=>m.includes(p.name.toLowerCase()))}
+ return CH.people}
+function openThDlg(x){const ed=x.edit||null,ch=ed?ed.ch:x.ch,can=!ed||thCanEdit(ed),t=ed&&thGet(ed.id);thCtx={edit:ed,ch,start:x.start||null};
+ $('#thTtl').textContent=ed?(can?'Thread settings':ed.name):'New thread';
+ $('#thWhere').textContent=ed?'In #'+chName(ch)+(ed.by?' · started by '+ed.by:''):'In #'+chName(ch);
+ const s=x.start;$('#thFrom').innerHTML=s?`<div class="th-from"><b>${esc(s.from)}</b>: ${s.text?esc(s.text.slice(0,200)):'<i>Photo or file</i>'}</div>`:'';
+ const first=s&&s.text?s.text.replace(/\s+/g,' ').trim():'';
+ $('#thName').value=ed?ed.name:first.length>40?first.slice(0,40).replace(/\s+\S*$/,''):first;
+ $('#thPubL').textContent='Everyone in #'+chName(ch);
+ for(const r of document.querySelectorAll('[name=thSee]')){r.checked=r.value===(ed&&ed.priv?'priv':'pub');r.disabled=!can}
+ const mem=(ed&&ed.priv?ed.members||[]:[]).map(n=>n.toLowerCase()),owner=ed?ed.by:D.me.name;
+ $('#thMem').innerHTML='<p class="muted" style="margin:4px 0 6px">Who\'s in this thread:</p>'+thPeople(ch).map(p=>{const fixed=isMe(p.name)&&!ed||String(p.name).toLowerCase()===String(owner).toLowerCase();
+  return `<label><input type="checkbox" value="${esc(p.name)}"${fixed||mem.includes(p.name.toLowerCase())?' checked':''}${fixed||!can?' disabled':''}> ${av(p.name)} ${esc(p.name)}${p.role==='admin'?' <small class="muted">admin</small>':''}</label>`}).join('');
+ $('#thName').disabled=!can;drawThMem();
+ $('#thInfo').hidden=!ed||can;$('#thInfo').textContent=ed&&!can?(ed.priv?'Only '+(ed.members||[]).join(', ')+' can see this thread. ':'Everyone in #'+chName(ch)+' can see this thread. ')+'Only '+ed.by+' or an admin can change it.':'';
+ $('#thErr').hidden=true;$('#thSave').hidden=!can;$('#thSave').textContent=ed?'Save':'Start thread';$('#thCancel').textContent=can?'Cancel':'Done';
+ $('#thActs').hidden=!ed;const cl=$('#thClose'),lv=$('#thLeave'),dl=$('#thDel');
+ cl.hidden=!ed||!can;cl.textContent=ed&&ed.closed?'Reopen thread':'Close thread';
+ lv.hidden=!ed||!(t&&t.in);lv.dataset.arm='';lv.textContent='Leave thread';
+ dl.hidden=!ed||!can;dl.dataset.arm='';dl.textContent='Delete';
+ $('#thdlg').showModal();if(!ed&&!coarse())$('#thName').focus()}
+function drawThMem(){$('#thMem').hidden=(document.querySelector('[name=thSee]:checked')||{}).value!=='priv'}
+for(const r of document.querySelectorAll('[name=thSee]'))r.addEventListener('change',drawThMem);
+const thErr=e=>{if(/SIGNED_OUT/.test(e.message))return fail(e);$('#thErr').textContent=/Unknown request/.test(e.message)?'Threads need the newest server code. It goes live within 5 minutes of an update, so try again shortly.':e.message;$('#thErr').hidden=false};
+$('#thSave').addEventListener('click',async()=>{const b=$('#thSave');if(!thCtx)return;b.disabled=true;$('#thErr').hidden=true;const ed=thCtx.edit;
+ try{const priv=(document.querySelector('[name=thSee]:checked')||{}).value==='priv';
+  const r=await call('chatThreadSave',token,{id:ed?ed.id:'',ch:thCtx.ch,start:thCtx.start?thCtx.start.id:'',name:$('#thName').value,priv,members:[...document.querySelectorAll('#thMem input:checked')].map(x=>x.value)});
+  $('#thdlg').close();toast(r.existed?'That message already has a thread':ed?'Thread saved':priv?'Private thread started':'Thread started');CH.ver='';CH.info=null;
+  const h='#chat/'+encodeURIComponent(r.id);if(location.hash!==h)location.hash=h;else chatTick(true)}
+ catch(e){thErr(e)}b.disabled=false});
+async function thAct(act,btn){const ed=thCtx&&thCtx.edit;if(!ed)return;btn.disabled=true;
+ try{await call('chatThreadAct',token,ed.id,act);$('#thdlg').close();CH.ver='';CH.info=null;
+  toast({close:'Thread closed',reopen:'Thread reopened',leave:'You left the thread',delete:'Thread deleted'}[act]);
+  if(act==='delete'||act==='leave'&&ed.priv)location.hash='#chat/'+encodeURIComponent(ed.ch);else chatTick(true)}
+ catch(e){thErr(e)}btn.disabled=false}
+$('#thClose').addEventListener('click',e=>{const ed=thCtx&&thCtx.edit;if(ed)thAct(ed.closed?'reopen':'close',e.currentTarget)});
+$('#thLeave').addEventListener('click',e=>{const b=e.currentTarget,ed=thCtx&&thCtx.edit;if(ed&&ed.priv&&!b.dataset.arm){b.dataset.arm='1';b.textContent='Tap again to leave';return}thAct('leave',b)});
+$('#thDel').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Tap again to delete';return}thAct('delete',b)});
+function drawThList(){const ch=CH.open,ts=thAll().filter(t=>t.ch===ch);$('#thLTtl').textContent='Threads in #'+chName(ch);
+ const row=t=>`<a class="th-row${t.closed?' shut':''}" href="#chat/${encodeURIComponent(t.id)}"><span class="ic">${t.priv?'🔒':'🧵'}</span><div><b>${esc(t.name)}</b><small>${t.n?plural(t.n,'message'):'No messages yet'}${t.n?' · '+esc(stamp(t.last)):''}${t.priv?' · '+esc(t.members.join(', ')):t.by?' · started by '+esc(t.by):''}</small></div>${thUn(t)?`<span class="dc-n">${thUn(t)}</span>`:''}</a>`;
+ const op=ts.filter(t=>!t.closed).sort((a,b)=>b.last-a.last),cl=ts.filter(t=>t.closed);
+ $('#thItems').innerHTML=(op.length?op.map(row).join(''):'<p class="muted">No open threads yet. Start one here, or from any message with 🧵.</p>')+(cl.length?'<div class="th-sec">Closed</div>'+cl.map(row).join(''):'')}
+$('#dcThr').addEventListener('click',()=>{drawThList();$('#thList').showModal()});
+$('#thItems').addEventListener('click',e=>{if(e.target.closest('a'))$('#thList').close()});
+$('#thNew').addEventListener('click',()=>{const ch=CH.open;$('#thList').close();openThDlg({ch})});
 $('#chSave').addEventListener('click',async()=>{const b=$('#chSave');b.disabled=true;$('#chErr').hidden=true;
  try{const id=await call('chatSaveChannel',token,{id:chEdit?chEdit.id:'',name:$('#chName').value,desc:$('#chDesc').value,post:(document.querySelector('[name=chPost]:checked')||{}).value,see:(document.querySelector('[name=chSee]:checked')||{}).value,members:[...document.querySelectorAll('#chMem input:checked')].map(x=>x.value)});
   $('#chdlg').close();toast(chEdit?'Channel saved':'Channel added');CH.ver='';CH.info=null;if(location.hash!=='#chat/'+encodeURIComponent(id))location.hash='#chat/'+encodeURIComponent(id);else chatTick(true)}
