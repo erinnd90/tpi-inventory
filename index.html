@@ -989,6 +989,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 </div></div>
 <div class="sgrp" data-adm hidden><h4>Tools</h4><div class="slist">
 <a class="srow" href="#settings/h2bro"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/><path d="M9.2 14.5a2.9 2.9 0 0 0 2.8 2.8"/></svg></span><span class="stx"><b>H2Bro</b><small>Connect Notion and Claude, sync the knowledge base, and set H2Bro&#39;s house style.</small></span><span class="sgo" aria-hidden="true">›</span></a>
+<button type="button" class="srow" id="turnSet"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7v10l-5.5-3.5"/></svg></span><span class="stx"><b>Call relay</b><small>Lets video calls connect on cell data.</small></span><span class="sgo" aria-hidden="true">›</span></button>
 <a class="srow" href="#settings/prices"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.2V4h8.2l9.8 9.8-8.2 8.2z"/><circle cx="7.6" cy="8.6" r="1.5"/></svg></span><span class="stx"><b>Supplier prices</b><small>Keep product costs current from Heritage and SCP invoices in the office inbox.</small></span><span class="sgo" aria-hidden="true">›</span></a>
 <a class="srow" href="#settings/history"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span><span class="stx"><b>History</b><small>Every grab, use, return and delivery. Filter by action, tech or truck.</small></span><span class="sgo" aria-hidden="true">›</span></a>
 </div></div>
@@ -1322,6 +1323,15 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <p class="muted" style="margin:-4px 0 12px">They send on their own at the time shown. Only you can see this list.</p>
 <div id="schItems"></div>
 <div class="drow"><button class="btn" value="cancel">Close</button></div>
+</form></dialog>
+<dialog id="turnDlg"><form method="dialog">
+<h3>Call relay</h3>
+<p class="muted">Phones on cell data can't always reach each other directly. The relay passes the call through when they can't. Metered's Open Relay is free for 20 GB a month, which is about 20 hours of calls.</p>
+<ol class="muted" style="padding-left:20px;margin:8px 0 12px"><li>Sign up free at <a href="https://www.metered.ca/tools/openrelay/" target="_blank" rel="noopener">metered.ca/tools/openrelay</a>.</li><li>In the dashboard, copy your <b>app name</b> (the part before <b>.metered.live</b>) and your <b>API key</b>.</li></ol>
+<p class="muted" id="turnNow" hidden></p>
+<label class="l" for="turnApp">App name</label><input id="turnApp" type="text" autocomplete="off" autocapitalize="none" placeholder="yourapp">
+<label class="l" for="turnKey">API key</label><input id="turnKey" type="password" autocomplete="off" placeholder="Paste the API key">
+<div class="drow"><button type="button" class="btn" id="turnOff" hidden>Turn off</button><button class="btn" value="cancel" formnovalidate>Cancel</button><button type="button" class="btn p" id="turnSave">Save and test</button></div>
 </form></dialog>
 <div class="call-ov" id="callOv" hidden role="dialog" aria-label="Video call">
 <video id="callRv" autoplay playsinline></video>
@@ -2057,7 +2067,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instShow').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 58 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 59 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -3163,7 +3173,7 @@ $('#schItems').addEventListener('click',e=>{const b=e.target.closest('[data-s]')
  schAct(it.dataset.sid,b.dataset.s)});
 /* video calls, phone to phone (WebRTC) in one-on-one messages. The server only passes the
    connection details between the two phones; video and sound go straight between them. */
-const RTC={ch:'',sid:'',pc:null,ls:null,role:'',state:'',poll:0,ringT:0,t0:0,clock:0,front:true,mic:true,cam:true,busy:false};
+const RTC={ice:null,ch:'',sid:'',pc:null,ls:null,role:'',state:'',poll:0,ringT:0,t0:0,clock:0,front:true,mic:true,cam:true,busy:false};
 const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}];
 const callOther=ch=>{const p=String(ch||'').replace(/^dm:/,'').split('|').find(n=>!isMe(n))||'';const x=(CH.people||[]).find(q=>q.name.toLowerCase()===p);return x?x.name:p.replace(/^./,c=>c.toUpperCase())};
 const fmtDur=s=>s<60?s+' sec':Math.round(s/60)+' min';
@@ -3184,15 +3194,16 @@ async function media(){const v={facingMode:RTC.front?'user':'environment',width:
  return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:v})}
 function callUI(st,txt){RTC.state=st;const ov=$('#callOv');ov.hidden=false;ov.dataset.st=st;$('#callSt').textContent=txt||'';$('#callSt').hidden=!txt;
  $('#callWho').textContent=callOther(RTC.ch);drawCallBar()}
-function iceDone(pc){return new Promise(res=>{if(pc.iceGatheringState==='complete')return res();const t=setTimeout(res,2500);
+function iceDone(pc){return new Promise(res=>{if(pc.iceGatheringState==='complete')return res();const t=setTimeout(res,relayOn()?4000:2500);
  pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);res()}})})}
-function newPc(){const pc=new RTCPeerConnection({iceServers:ICE});
+const relayOn=()=>(RTC.ice||[]).some(x=>[].concat(x.urls||x.url||[]).some(u=>/^turns?:/.test(u)));
+function newPc(){const pc=new RTCPeerConnection({iceServers:RTC.ice&&RTC.ice.length?RTC.ice:ICE});
  RTC.ls.getTracks().forEach(t=>pc.addTrack(t,RTC.ls));
  pc.ontrack=e=>{const v=$('#callRv');if(v.srcObject!==e.streams[0]){v.srcObject=e.streams[0];v.play().catch(()=>{})}};
  pc.onconnectionstatechange=()=>{const s=pc.connectionState;
   if(s==='connected'){if(RTC.state!=='live'){RTC.t0=Date.now();clearInterval(RTC.clock);RTC.clock=setInterval(callClock,1000)}callUI('live','');callClock()}
   else if(s==='disconnected')callUI(RTC.state==='live'?'live':RTC.state,'Reconnecting…');
-  else if(s==='failed'){callUI('fail',"Couldn't connect. This can happen on cell data. Try Wi-Fi.");setTimeout(()=>callHang(),4000)}};
+  else if(s==='failed'){callUI('fail',relayOn()?"Couldn't connect. Check the signal and try again.":isAdm()?"Couldn't connect. Turn on the call relay in Settings > Call relay so calls work on cell data.":"Couldn't connect. Ask an admin to turn on the call relay.");setTimeout(()=>callHang(),4000)}};
  RTC.pc=pc;return pc}
 function callClock(){if(RTC.state!=='live')return;const s=Math.floor((Date.now()-RTC.t0)/1000);$('#callTime').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 async function callGo(){const ch=CH.open;if(!ch||!/^dm:/.test(ch))return;
@@ -3202,7 +3213,7 @@ async function callGo(){const ch=CH.open;if(!ch||!/^dm:/.test(ch))return;
  try{if(!navigator.mediaDevices||!window.RTCPeerConnection)throw new Error("This browser can't do video calls. Open tpiOS in Chrome or Safari.");
   RTC.ls=await media().catch(()=>{throw new Error('Allow the camera and microphone to make video calls.')});
   RTC.ch=ch;RTC.role='caller';$('#callLv').srcObject=RTC.ls;callUI('ring','Starting…');
-  const r=await call('callStart',token,ch);RTC.sid=r.sid;
+  const r=await call('callStart',token,ch);RTC.sid=r.sid;RTC.ice=r.ice||null;
   if(!r.started&&isMe(r.to)&&!r.ans){RTC.sid='';callStop();return callAnswer(ch,r.sid)}
   if(!r.started){RTC.sid='';callStop();toast('A call is already going on here');return}
   callUI('ring','Calling '+callOther(ch)+'…');
@@ -3218,7 +3229,7 @@ async function callAnswer(ch,sid){if(RTC.busy)return;if(RTC.sid&&RTC.sid!==sid){
   if(CH.open!==ch)location.hash='#chat/'+encodeURIComponent(ch);
   RTC.ls=await media().catch(()=>{throw new Error('Allow the camera and microphone to answer video calls.')});
   RTC.ch=ch;RTC.sid=sid;RTC.role='callee';$('#callLv').srcObject=RTC.ls;callUI('conn','Connecting…');
-  await call('callJoin',token,ch,sid);
+  const jr=await call('callJoin',token,ch,sid);RTC.ice=jr.ice||null;
   let p=null;for(let i=0;i<15&&!(p&&p.offer);i++){p=await call('rtcPoll',token,ch,sid);if(p.bye)throw new Error('That call has ended.');if(!p.offer)await new Promise(r=>setTimeout(r,1000))}
   if(!p.offer)throw new Error("Couldn't reach the other phone. Try again.");
   const pc=newPc();await pc.setRemoteDescription(JSON.parse(p.offer));await pc.setLocalDescription(await pc.createAnswer());await iceDone(pc);
@@ -3237,12 +3248,19 @@ function callPoll(ms){clearTimeout(RTC.poll);const sid=RTC.sid,ch=RTC.ch;
 function callStop(){clearTimeout(RTC.poll);clearTimeout(RTC.ringT);clearInterval(RTC.clock);
  try{RTC.pc&&RTC.pc.close()}catch(e){}try{RTC.ls&&RTC.ls.getTracks().forEach(t=>t.stop())}catch(e){}
  $('#callRv').srcObject=null;$('#callLv').srcObject=null;$('#callOv').hidden=true;$('#callOv').classList.remove('mini');$('#callPill').hidden=true;$('#callTime').textContent='';
- Object.assign(RTC,{ch:'',sid:'',pc:null,ls:null,role:'',state:'',mic:true,cam:true,front:true});
+ Object.assign(RTC,{ice:null,ch:'',sid:'',pc:null,ls:null,role:'',state:'',mic:true,cam:true,front:true});
  $('#callMic').classList.remove('off');$('#callCam').classList.remove('off');drawCallBar()}
 async function callHang(why){const ch=RTC.ch,sid=RTC.sid;callStop();if(sid)try{await call('callEndNow',token,ch,sid,why||'')}catch(e){}chatTick(true)}
 function callShow(){$('#callOv').hidden=false;$('#callOv').classList.remove('mini');$('#callPill').hidden=true}
 function callMin(){$('#callOv').classList.add('mini');$('#callPill').hidden=false}
 $('#dcCall').addEventListener('click',callGo);
+$('#turnSet')?.addEventListener('click',async()=>{$('#turnApp').value='';$('#turnKey').value='';$('#turnNow').hidden=true;$('#turnOff').hidden=true;$('#turnDlg').showModal();
+ try{const r=await call('callSetup',token,{});$('#turnApp').value=r.app||'';$('#turnOff').hidden=!r.on;$('#turnNow').hidden=!r.on;$('#turnNow').textContent=r.on?'✅ The relay is on. Paste a new key only if you want to change it.':''}catch(e){}});
+$('#turnSave').addEventListener('click',async()=>{const b=$('#turnSave');b.disabled=true;b.textContent='Testing…';
+ try{await call('callSetup',token,{app:$('#turnApp').value.trim(),key:$('#turnKey').value.trim()});$('#turnDlg').close();toast('Call relay is on')}
+ catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);toast(e.message)}finally{b.disabled=false;b.textContent='Save and test'}});
+$('#turnOff').addEventListener('click',async()=>{try{await call('callSetup',token,{remove:true});$('#turnDlg').close();toast('Call relay turned off')}catch(e){toast(e.message)}});
+
 $('#dcCallBar').addEventListener('click',e=>{const b=e.target.closest('[data-cb]');if(!b||!CH.call)return;const a=b.dataset.cb,c=CH.call;
  if(a==='show')callShow();else if(a==='join')callAnswer(CH.open,c.sid);
  else{CH.call=null;drawCallBar();call('callEndNow',token,CH.open,c.sid,a==='decline'?'declined':'').catch(er=>toast(er.message)).finally(()=>chatTick(true))}});
