@@ -349,9 +349,6 @@ dialog#instdlg{width:min(460px,94vw);max-height:92dvh}
 .call-pill{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 90px);z-index:59;border:0;border-radius:999px;padding:12px 18px;background:#16a34a;color:#fff;font:800 15px Raleway,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:bubIn .3s cubic-bezier(.34,1.56,.64,1)}
 .call-pill[hidden]{display:none}
 .av>img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
-.acc-av{display:flex;gap:16px;align-items:center;margin:16px 0 20px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);max-width:520px}
-.acc-av .av{width:84px;height:84px;font-size:30px}
-.acc-av p{margin:2px 0 0}
 #avPick{cursor:pointer}
 .dc-me{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);background:light-dark(#d8e2ee,#04142a)}
 .dc-me b{display:block;line-height:1.2}.dc-me small{color:var(--mute);font-size:12px}
@@ -469,6 +466,12 @@ dialog#instdlg{width:min(460px,94vw);max-height:92dvh}
 .dc-plus:hover{background:var(--ink)}
 .dc-box textarea#dcText{flex:1;border:0;background:transparent;resize:none;min-height:40px;max-height:168px;padding:8px 6px;font-size:16px;line-height:1.4;box-shadow:none;border-radius:0}
 .dc-box textarea#dcText:focus{box-shadow:none;border:0;outline:none}
+/* keep the "Message #channel" hint on one line (it wrapped and got cut off on phones with bigger text) */
+.dc-box textarea:placeholder-shown{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-box textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dcText::placeholder{font-size:var(--phs,inherit);line-height:var(--phl,inherit)}
+.dc-box textarea#dcText{overflow-y:hidden}
+.dc-box textarea#dcText.full{overflow-y:auto}
 .dc-send{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:linear-gradient(180deg,#e76f29,#bf5115);color:#fff;font-size:17px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(231,111,41,.35)}
 .dc-send:disabled{background:var(--line);box-shadow:none;color:var(--mute)}
 .dc-ro{margin-top:8px;padding:14px;border-radius:12px;background:var(--mist);color:var(--mute);text-align:center;font-size:14px}
@@ -634,8 +637,36 @@ dialog#lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bac
 #boot.slow img{animation:bootPulse 1.6s ease-in-out infinite}
 @keyframes bootPulse{50%{opacity:.7;transform:scale(.97)}}
 @media (prefers-reduced-motion:reduce){#boot,#boot img{transition:none;animation:none!important}}
-.accBtns{display:flex;flex-direction:column;gap:12px;max-width:380px;margin-top:20px}
-.accBtns .btn{width:100%;min-height:52px;border-radius:999px;padding:12px 20px;font-weight:600;text-align:center}
+/* Settings: a described list (Settings home and My account), each page has a back link */
+.shome{max-width:640px}
+.sgrp{margin:0 0 22px}
+.sgrp>h4{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:0 6px 8px}
+.slist{border:1.5px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;box-shadow:var(--sh);background-image:linear-gradient(180deg,light-dark(rgba(255,255,255,0),rgba(255,255,255,.04)),rgba(255,255,255,0) 60%)}
+.srow{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:14px 16px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:inherit;text-decoration:none;text-align:left;cursor:pointer;transition:background-color .12s ease}
+.srow:first-child{border-top:0}
+a.srow:hover,button.srow:hover{background:var(--mist)}
+a.srow:active,button.srow:active{background:light-dark(#dde9f5,#0d2f52)}
+.srow[hidden]{display:none}
+.sic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#2c84dc,#015eb8);box-shadow:0 2px 6px rgba(1,94,184,.3)}
+.sic.r{background:linear-gradient(180deg,#f2843f,#bf5115);box-shadow:0 2px 6px rgba(231,111,41,.3)}
+.sic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.stx{flex:1;min-width:0;display:block}
+.stx b{display:block;font-size:16.5px;font-weight:600;line-height:1.25}
+.stx small{display:block;color:var(--mute);font-size:13.5px;line-height:1.4;margin-top:3px}
+.sgo{flex:none;color:var(--mute);font-size:26px;line-height:1;margin-left:2px}
+.srow.me .av{width:58px;height:58px;font-size:22px}
+.srow.me .stx b{font-size:19px}
+.srow.warn .stx b{color:var(--ot)}
+.srow.sav{cursor:default;align-items:flex-start}
+.srow.sav .av{width:72px;height:72px;font-size:26px}
+.sbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sbtns .btn{border-radius:999px;padding:8px 16px;min-height:40px;font-weight:600}
+#account-sec h2{margin-bottom:4px}
+#account-sec #accInfo{margin:0 0 18px}
+.subnav .sback{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px 6px 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);font-weight:600;color:var(--ot);box-shadow:0 1px 2px var(--shc)}
+.subnav .sback span{font-size:22px;line-height:1;margin-top:-2px}
+.subnav .sback:hover{background:var(--mist)}
+.subnav .scrumb{align-self:center;font-weight:600;color:var(--mute);margin-left:6px}
 </style>
 </head>
 <body>
@@ -756,21 +787,43 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <ul id="iList" style="padding:0;margin:0"></ul>
 </section>
 
+<section id="setHome-sec" class="sec">
+<div class="shome">
+<div class="sgrp"><div class="slist">
+<a class="srow me" href="#settings/account"><span id="shAv"></span><span class="stx"><b id="shName">My account</b><small id="shInfo"></small><small>Your profile picture and password</small></span><span class="sgo" aria-hidden="true">›</span></a>
+</div></div>
+<div class="sgrp" data-adm hidden><h4>Team and trucks</h4><div class="slist">
+<a class="srow" href="#settings/trucks"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6h11.5v10H2.5zM14 9.5h4l3.5 3.5v3H14"/><circle cx="6.5" cy="17.5" r="1.9"/><circle cx="17.5" cy="17.5" r="1.9"/></svg></span><span class="stx"><b>Trucks</b><small>Add or remove trucks and choose which tech drives each one.</small></span><span class="sgo" aria-hidden="true">›</span></a>
+<a class="srow" href="#settings/techs"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18.2 14.6c1.9.7 3.3 2.5 3.3 5.4"/></svg></span><span class="stx"><b>Techs &amp; accounts</b><small>Add people, reset passwords, pick who is an admin, or turn off access for someone who left.</small></span><span class="sgo" aria-hidden="true">›</span></a>
+</div></div>
+<div class="sgrp" data-adm hidden><h4>Tools</h4><div class="slist">
+<a class="srow" href="#settings/h2bro"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/><path d="M9.2 14.5a2.9 2.9 0 0 0 2.8 2.8"/></svg></span><span class="stx"><b>H2Bro</b><small>Connect Notion and Claude, sync the knowledge base, and set H2Bro&#39;s house style.</small></span><span class="sgo" aria-hidden="true">›</span></a>
+<a class="srow" href="#settings/prices"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.2V4h8.2l9.8 9.8-8.2 8.2z"/><circle cx="7.6" cy="8.6" r="1.5"/></svg></span><span class="stx"><b>Supplier prices</b><small>Keep product costs current from Heritage and SCP invoices in the office inbox.</small></span><span class="sgo" aria-hidden="true">›</span></a>
+<a class="srow" href="#settings/history"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span><span class="stx"><b>History</b><small>Every grab, use, return and delivery. Filter by action, tech or truck.</small></span><span class="sgo" aria-hidden="true">›</span></a>
+</div></div>
+<div class="sgrp"><h4>This device</h4><div class="slist">
+<button type="button" class="srow" id="instShow"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M10.5 18.2h3"/></svg></span><span class="stx"><b>Put tpiOS on your home screen</b><small>Step-by-step for iPhone and Android, so it opens like an app and can send alerts.</small></span><span class="sgo" aria-hidden="true">›</span></button>
+<button type="button" class="srow warn" id="signout"><span class="sic r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4.5a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5H14M10 8l-4 4 4 4M6 12h10"/></svg></span><span class="stx"><b>Sign out</b><small>Sign out of tpiOS on this device. Alerts stop on this device until you sign back in.</small></span></button>
+</div></div>
+<p class="muted" id="ver" style="margin:4px 4px 0"></p>
+</div>
+</section>
 <section id="account-sec" class="sec">
+<div class="shome">
 <h2 style="font-size:26px" id="accName">Account</h2>
 <p class="muted" id="accInfo"></p>
-<div class="acc-av"><span id="accAv"></span><div><b>Profile picture</b><p class="muted">Shows next to your messages in Messages.</p>
-<div class="accBtns" style="margin-top:8px"><label class="btn" id="avPick">Change photo<input type="file" id="avFile" accept="image/*" hidden></label><button class="btn" id="avDel" type="button" hidden>Remove photo</button></div></div></div>
-<div class="accBtns"><button class="btn" id="pwShow" type="button">Change password</button>
+<div class="sgrp"><div class="slist">
+<div class="srow sav"><span id="accAv"></span><span class="stx"><b>Profile picture</b><small>Shows next to your messages in Messages.</small>
+<span class="sbtns"><label class="btn" id="avPick">Change photo<input type="file" id="avFile" accept="image/*" hidden></label><button class="btn" id="avDel" type="button" hidden>Remove photo</button></span></span></div>
+<button type="button" class="srow" id="pwShow"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4"/><path d="M10.5 12.5 20 3M16.5 6.5l3 3M14 9l2 2"/></svg></span><span class="stx"><b>Change password</b><small>Pick a new password for signing in. You&#39;ll need your current one.</small></span><span class="sgo" aria-hidden="true">›</span></button>
+</div></div>
 <dialog id="pwdlg" aria-labelledby="pwTitle"><form id="pwform">
 <h3 id="pwTitle">Change password</h3>
 <label class="l" for="opw">Current password</label><input id="opw" type="password" autocomplete="current-password" required>
 <label class="l" for="npw">New password</label><input id="npw" type="password" autocomplete="new-password" minlength="4" required>
 <div class="drow"><button type="button" class="btn" id="pwCancel">Cancel</button><button class="btn p">Change password</button></div>
 </form></dialog>
-<p id="instWrap" style="margin:0"><button class="btn" id="instShow" type="button">Put tpiOS on your home screen</button></p>
-<button class="btn" id="signout">Sign out</button></div>
-<p class="muted" id="ver" style="margin-top:24px"></p>
+</div>
 </section>
 <section id="setTrucks-sec" class="sec">
 <div style="max-width:520px;margin-bottom:28px">
@@ -1030,28 +1083,32 @@ const bagsTxt=(id,u)=>isBag(id)?` (${fmt(u*10)} bags)`:'';
 const galNote=(id,q)=>QUARTER.test(((P[id]&&P[id].name)||'').trim())?` · ${fmt(q*4)} gal`:'';
 const pname=id=>(P[id]&&P[id].name)||'Removed item';
 
-const SECS=['dash','log','chat','setH2','setPrices','trucks','stock','history','inspect','account','setTrucks','setTechs'];
+const SECS=['setHome','dash','log','chat','setH2','setPrices','trucks','stock','history','inspect','account','setTrucks','setTechs'];
 // hash route -> section; "admin" routes are hidden from techs
 const ROUTES={'log':{top:'fleet',sec:'log'},'chat':{top:'chat',sec:'chat'},'settings/h2bro':{top:'settings',sec:'setH2',admin:1},'settings/prices':{top:'settings',sec:'setPrices',admin:1},'trucks':{top:'fleet',sec:'dash',admin:1},'trucks/inventory':{top:'fleet',sec:'trucks'},'trucks/inspections':{top:'fleet',sec:'inspect'},
- 'stock':{top:'fleet',sec:'stock',admin:1},'settings':{top:'settings',sec:'account'},'settings/trucks':{top:'settings',sec:'setTrucks',admin:1},'settings/techs':{top:'settings',sec:'setTechs',admin:1},'settings/history':{top:'settings',sec:'history',admin:1}};
+ 'stock':{top:'fleet',sec:'stock',admin:1},'settings':{top:'settings',sec:'setHome'},'settings/account':{top:'settings',sec:'account'},'settings/trucks':{top:'settings',sec:'setTrucks',admin:1},'settings/techs':{top:'settings',sec:'setTechs',admin:1},'settings/history':{top:'settings',sec:'history',admin:1}};
 const isAdm=()=>D&&D.me.role==='admin';
 const canSee=v=>D&&ROUTES[v]&&(isAdm()||!ROUTES[v].admin);
 // Fleet & Supply holds everything inventory: logging, trucks, inspections and shop stock
 const SUBS=()=>({fleet:isAdm()?[['log','Log items'],['trucks','Trucks'],['trucks/inventory','Truck inventory'],['trucks/inspections','Inspections'],['stock','Shop stock']]:[['log','Log items'],['trucks/inventory','My truck'],['trucks/inspections','Inspection']],
- settings:isAdm()?[['settings','My account'],['settings/trucks','Trucks'],['settings/techs','Techs & accounts'],['settings/h2bro','H2Bro'],['settings/prices','Supplier prices'],['settings/history','History']]:[]});
+ settings:[]});
+// Settings is a described list (Settings home); each page below it gets a "‹ Settings" back link instead of chips
+const SET_TTL={'settings/account':'My account','settings/trucks':'Trucks','settings/techs':'Techs & accounts','settings/h2bro':'H2Bro','settings/prices':'Supplier prices','settings/history':'History'};
 function show(v){const r=ROUTES[v]||{};document.body.classList.toggle('chatting',r.sec==='chat'&&v!=='login');
  for(const n of ['login',...SECS])document.getElementById(n+'-sec').classList.toggle('on',v==='login'?n==='login':n===r.sec);
  for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.dataset.top===r.top);
- const subs=(D&&SUBS()[r.top])||[],sn=$('#subnav');sn.hidden=subs.length<2;
+ const subs=(D&&SUBS()[r.top])||[],sn=$('#subnav');
+ if(D&&SET_TTL[v]){sn.hidden=false;sn.innerHTML=`<a class="sback" href="#settings"><span aria-hidden="true">‹</span> Settings</a><span class="scrumb">${esc(SET_TTL[v])}</span>`;return}
+ sn.hidden=subs.length<2;
  sn.innerHTML=subs.map(([h,l])=>`<a class="chip" href="#${h}"${h===v?' aria-current="page"':''}>${esc(l)}</a>`).join('');}
 function route(){if(!D){show('login');return}let v=location.hash.slice(1);
  if(v==='h2bro'){v='chat/h2bro';history.replaceState(null,'','#chat/h2bro')}   // old Ask H2Bro tab now lives in Messages
  if(v.startsWith('chat/')){try{CH.want=decodeURIComponent(v.slice(5))}catch(e){CH.want=''}v='chat'}else if(v==='chat')CH.want='';
  if(v==='trucks'&&!isAdm())v='trucks/inventory';
- const legacy={dash:'trucks',inspect:'trucks/inspections',history:'settings/history',account:'settings'};if(legacy[v])v=legacy[v];
+ const legacy={dash:'trucks',inspect:'trucks/inspections',history:'settings/history',account:'settings/account'};if(legacy[v])v=legacy[v];
  if(!canSee(v))v='chat';show(v);render(ROUTES[v].sec)}
 addEventListener('hashchange',route);
-function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat();else if(sec==='setH2')renderH2Setup();else if(sec==='setPrices')renderPrices()}
+function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setHome')renderSetHome();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat();else if(sec==='setH2')renderH2Setup();else if(sec==='setPrices')renderPrices()}
 
 /* H2Bro private chat (inside Messages). Each chat is saved on this device; past chats live in the Chats panel. */
 const H2_BOT='H2Bro',h2On=()=>chatOn()&&CH.open==='h2bro';
@@ -1551,12 +1608,17 @@ function renderHistory(){
 ['#hact','#htech','#htruck'].forEach(s=>$(s).addEventListener('change',()=>{S.hlim=60;renderHistory()}));
 /* account: admin assigns trucks */
 function renderAccount(){try{drawAccAv()}catch(e){}
- $('#instWrap').hidden=standalone;
+ $('#instShow').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 47 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 49 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
+}
+function renderSetHome(){renderAccount();
+ $('#shAv').innerHTML=av(D.me.name);$('#shName').textContent=D.me.name;
+ $('#shInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
+ for(const g of document.querySelectorAll('#setHome-sec [data-adm]'))g.hidden=!isAdm();
 }
 function renderPeople(){
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
@@ -2060,7 +2122,7 @@ function drawCompose(){
  const o=chInfo(),ro=!o||o.missing||!o.canPost;
  $('#dcBox').hidden=ro;$('#dcFiles').hidden=ro;
  $('#dcRO').hidden=!o||o.missing||!ro;$('#dcRO').textContent=o&&o.dm?'This person is no longer on the team.':o?'Only admins can post in #'+o.name+'.':'';
- if(o&&!o.missing)$('#dcText').placeholder='Message '+(o.dm?o.name:'#'+o.name);
+ if(o&&!o.missing){const t=$('#dcText');t.dataset.ph=o.dm?o.name:'#'+o.name;fitPh()}
  const r=CH.reply,e=CH.edit;
  $('#dcBar').innerHTML=e?`<div class="dc-bar"><span>Editing message · <b>Esc</b> to cancel</span><button type="button" data-bar="x" aria-label="Cancel edit">✕</button></div>`
   :r?`<div class="dc-bar"><span>Replying to <b>${esc(r.from)}</b></span><button type="button" data-bar="x" aria-label="Cancel reply">✕</button></div>`:'';
@@ -2068,7 +2130,14 @@ function drawCompose(){
  updSend();
 }
 const updSend=()=>{const has=!!$('#dcText').value.trim()||!!CH.files.length;$('#dcSend').disabled=!has;if(!has||CH.edit)$('#dcSendMenu').hidden=true};
-function fitTa(){const t=$('#dcText');t.style.height='auto';t.style.height=Math.min(168,t.scrollHeight)+'px'}
+// "Message #channel" always shows in full on one line: on a narrow box (big phone text) the hint's letters shrink to fit
+let phCtx;function fitPh(){const t=$('#dcText'),n=t.dataset.ph;if(!n)return;const full='Message '+n;t.placeholder=full;
+ const cs=getComputedStyle(t),w=t.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2;if(!(w>0))return;
+ phCtx=phCtx||document.createElement('canvas').getContext('2d');const fs=parseFloat(cs.fontSize);phCtx.font=cs.fontStyle+' '+cs.fontWeight+' '+fs+'px '+cs.fontFamily;
+ const need=phCtx.measureText(full).width;const small=need>w;t.style.setProperty('--phs',small?Math.max(fs*0.55,fs*w/need).toFixed(2)+'px':'');t.style.setProperty('--phl',small?cs.lineHeight:'')}
+addEventListener('resize',()=>{if(chatOn())fitPh()});
+try{document.fonts.ready.then(()=>{if(chatOn())fitPh()})}catch(e){}
+function fitTa(){const t=$('#dcText');t.style.height='auto';t.style.height=Math.min(168,t.scrollHeight)+'px';t.classList.toggle('full',t.scrollHeight>170);fitPh()}
 function fitChat(){if(!chatOn())return;const dc=$('#dc'),vv=window.visualViewport,H=vv?vv.height:innerHeight;
  dc.style.height=Math.max(320,Math.floor(H-Math.max(0,dc.getBoundingClientRect().top)-(narrow()?0:20)))+'px';if(CH.stick)toBottom()}
 addEventListener('resize',fitChat);if(window.visualViewport)visualViewport.addEventListener('resize',()=>{fitChat();if(chatOn()&&narrow())scrollTo(0,0)});
