@@ -798,6 +798,11 @@ a.srow:active,button.srow:active{background:light-dark(#dde9f5,#0d2f52)}
 .svfoot{margin-top:auto;display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line);background:var(--mist)}
 .svfoot .btn{flex:1}
 .svlist{list-style:none;padding:0;margin:0}
+.chtools #chMonth{flex:0 1 200px}.chtools #chDl{margin-left:auto}
+@media(max-width:600px){.chtools #chMonth{flex:1 1 0;order:1}.chtools #chDl{order:2}.chtools #chView{order:3;flex-basis:100%}.chtools #chView .chip{flex:1 1 auto;padding-inline:10px}}
+.chum{margin-top:6px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+.chum summary{cursor:pointer;font-weight:600}.chum ul{margin:10px 0 6px;padding-left:20px}
+#chdlg .hist li .n{text-align:right;white-space:nowrap}
 .svlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:10px}
 .svlist li small{display:block;color:var(--mute);font-size:13px}
 .svlist li .r{text-align:right}
@@ -932,6 +937,13 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="tools" id="svTools"><select id="svTruckF" aria-label="Truck"><option value="">All trucks</option></select><select id="svTypeF" aria-label="Type"><option value="">Everything</option></select></div>
 <ul class="svlist" id="svList"></ul>
 <p class="muted" style="max-width:720px">Mileage comes from weekly inspections and service entries. Alerts go out when something is 500 miles or 30 days away, again when it&#39;s due, then once a week until it&#39;s logged.</p>
+</section>
+
+<section id="chem-sec" class="sec">
+<div class="tools chtools"><select id="chMonth" aria-label="Month"></select><div class="seg" id="chView" style="margin:0"><button type="button" class="chip" data-chv="people">Techs &amp; trucks</button><button type="button" class="chip" data-chv="pools">Customers</button><button type="button" class="chip" data-chv="waste">Waste check</button></div><button type="button" class="btn" id="chDl">Download</button></div>
+<p class="status on" id="chNote" hidden></p>
+<div class="tiles" id="chTiles"></div>
+<div id="chBody"></div>
 </section>
 
 <section id="setHome-sec" class="sec">
@@ -1076,6 +1088,12 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 </div>
 </section>
 </main>
+
+<dialog id="chdlg" style="width:min(640px,96vw)"><form method="dialog">
+<h3 id="chdTtl" style="margin-bottom:2px"></h3><p class="muted" id="chdSub" style="margin-top:0"></p>
+<div id="chdBody" style="max-height:62vh;overflow:auto"></div>
+<div class="drow"><button class="btn" value="cancel">Close</button></div>
+</form></dialog>
 
 <dialog id="cdlg"><form method="dialog">
 <h3 id="cttl">Count truck</h3>
@@ -1333,14 +1351,14 @@ const bagsTxt=(id,u)=>isBag(id)?` (${fmt(u*10)} bags)`:'';
 const galNote=(id,q)=>QUARTER.test(((P[id]&&P[id].name)||'').trim())?` · ${fmt(q*4)} gal`:'';
 const pname=id=>(P[id]&&P[id].name)||'Removed item';
 
-const SECS=['setHome','dash','log','chat','setH2','setPrices','trucks','stock','history','inspect','service','account','setTrucks','setTechs'];
+const SECS=['setHome','dash','log','chat','setH2','setPrices','trucks','stock','history','inspect','service','chem','account','setTrucks','setTechs'];
 // hash route -> section; "admin" routes are hidden from techs
-const ROUTES={'log':{top:'fleet',sec:'log'},'chat':{top:'chat',sec:'chat'},'settings/h2bro':{top:'settings',sec:'setH2',admin:1},'settings/prices':{top:'settings',sec:'setPrices',admin:1},'trucks':{top:'fleet',sec:'dash',admin:1},'trucks/inventory':{top:'fleet',sec:'trucks'},'trucks/inspections':{top:'fleet',sec:'inspect'},'trucks/service':{top:'fleet',sec:'service'},
+const ROUTES={'log':{top:'fleet',sec:'log'},'chat':{top:'chat',sec:'chat'},'settings/h2bro':{top:'settings',sec:'setH2',admin:1},'settings/prices':{top:'settings',sec:'setPrices',admin:1},'trucks':{top:'fleet',sec:'dash',admin:1},'trucks/inventory':{top:'fleet',sec:'trucks'},'trucks/inspections':{top:'fleet',sec:'inspect'},'trucks/service':{top:'fleet',sec:'service'},'chemicals':{top:'fleet',sec:'chem',admin:1},
  'stock':{top:'fleet',sec:'stock',admin:1},'stock/reorder':{top:'fleet',sec:'stock',admin:1},'settings':{top:'settings',sec:'setHome'},'settings/account':{top:'settings',sec:'account'},'settings/trucks':{top:'settings',sec:'setTrucks',admin:1},'settings/techs':{top:'settings',sec:'setTechs',admin:1},'settings/history':{top:'settings',sec:'history',admin:1}};
 const isAdm=()=>D&&D.me.role==='admin';
 const canSee=v=>D&&ROUTES[v]&&(isAdm()||!ROUTES[v].admin);
 // Fleet & Supply holds everything inventory: logging, trucks, inspections and shop stock
-const SUBS=()=>({fleet:isAdm()?[['log','Log items'],['trucks','Trucks'],['trucks/inventory','Truck inventory'],['trucks/inspections','Inspections'],['trucks/service','Service'],['stock','Shop stock']]:[['log','Log items'],['trucks/inventory','My truck'],['trucks/inspections','Inspection'],['trucks/service','Service']],
+const SUBS=()=>({fleet:isAdm()?[['log','Log items'],['trucks','Trucks'],['trucks/inventory','Truck inventory'],['trucks/inspections','Inspections'],['trucks/service','Service'],['stock','Shop stock'],['chemicals','Chemical use']]:[['log','Log items'],['trucks/inventory','My truck'],['trucks/inspections','Inspection'],['trucks/service','Service']],
  settings:[]});
 // Settings is a described list (Settings home); each page below it gets a "‹ Settings" back link instead of chips
 const SET_TTL={'settings/account':'My account','settings/trucks':'Trucks','settings/techs':'Techs & accounts','settings/h2bro':'H2Bro','settings/prices':'Supplier prices','settings/history':'History'};
@@ -1358,7 +1376,7 @@ function route(){if(!D){show('login');return}let v=location.hash.slice(1);
  const legacy={dash:'trucks',inspect:'trucks/inspections',history:'settings/history',account:'settings/account'};if(legacy[v])v=legacy[v];
  if(!canSee(v))v='chat';show(v);render(ROUTES[v].sec);if(v==='stock/reorder')roOpen()}
 addEventListener('hashchange',route);
-function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setHome')renderSetHome();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='service')loadSvc();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat();else if(sec==='setH2')renderH2Setup();else if(sec==='setPrices')renderPrices()}
+function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setHome')renderSetHome();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='service')loadSvc();else if(sec==='chem')loadChem();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat();else if(sec==='setH2')renderH2Setup();else if(sec==='setPrices')renderPrices()}
 
 /* H2Bro private chat (inside Messages). Each chat is saved on this device; past chats live in the Chats panel. */
 const H2_BOT='H2Bro',h2On=()=>chatOn()&&CH.open==='h2bro';
@@ -2326,6 +2344,88 @@ $('#service-sec').addEventListener('click',async e=>{
  if(!d.dataset.arm){d.dataset.arm=1;d.textContent='Tap again to delete';return}
  d.disabled=true;try{M=await call('deleteService',token,d.dataset.svdel);toast('Service entry deleted');renderSvc()}catch(err){d.disabled=false;fail(err)}});
 $('#svNew').addEventListener('click',()=>openSvc(isAdm()?'':D.me.truck));
+/* Chemical use (admin): what each tech, truck and pool cost in chemicals for a month, from Skimmer reports,
+   plus a waste check per truck (loaded from the shop vs used on jobs vs what truck counts came up short). */
+let CHM=null,CHMo='',CHBusy=false,CHFlag=false;
+let CHV=ls.get('chview')||'people';
+const chMoName=mo=>{const [y,m]=String(mo).split('-').map(Number);return y?new Date(y,m-1,1).toLocaleDateString(undefined,{month:'long',year:'numeric'}):''};
+const chMoShort=mo=>{const [y,m]=String(mo).split('-').map(Number);return y?new Date(y,m-1,1).toLocaleDateString(undefined,{month:'short'}):''};
+const cents=n=>'$'+(Math.round((+n||0)*100)/100).toFixed(2);
+const chPC=p=>(CHM.products[p]&&CHM.products[p].c)||0,chPN=p=>(CHM.products[p]&&CHM.products[p].n)||'Removed item';
+async function loadChem(){if(CHBusy)return;CHBusy=true;renderChem();
+ try{CHM=await call('chemReport',token,CHMo||'');CHMo=CHM.month}
+ catch(e){if(/Unknown request/.test(e.message)){CHM=null;CHBusy=false;$('#chBody').innerHTML='<div class="empty">Chemical use needs the new server code. It goes live within 5 minutes of the update.</div>';return}fail(e)}
+ CHBusy=false;renderChem()}
+function chAgg(by){const g={};for(const v of CHM.visits){const k=by==='truck'?(v.truck||'No truck'):(v.tech||'Unknown');const o=g[k]=g[k]||{k,cost:0,stops:0};o.cost+=v.cost;o.stops++}
+ return Object.values(g).sort((a,b)=>b.cost-a.cost)}
+function chPools(){const g={};for(const v of CHM.visits){const o=g[v.key]=g[v.key]||{k:v.key,loc:v.loc,c:'',cost:0,n:0};o.cost+=v.cost;o.n++;if(!o.c&&v.c)o.c=v.c}
+ return Object.values(g).map(o=>{const u=CHM.usual[o.k];o.usual=u?u.c:null;o.flag=!!(u&&o.cost>=CHM.flag*u.c&&o.cost-u.c>=5);return o}).sort((a,b)=>b.cost-a.cost)}
+function chChange(now,was){if(was==null)return '<span class="muted">New</span>';if(!was)return now>0?'<span class="neg">up from $0</span>':'<span class="muted">same</span>';
+ const p=Math.round((now/was-1)*100);return p>=50?`<span class="neg">+${p}%</span>`:p>0?`+${p}%`:p<0?`${p}%`:'<span class="muted">same</span>'}
+function renderChem(){
+ if(!CHM){$('#chMonth').innerHTML='';$('#chTiles').innerHTML='';$('#chNote').hidden=true;$('#chBody').innerHTML='<p class="muted">Loading…</p>';return}
+ $('#chMonth').innerHTML=CHM.months.map(m=>`<option value="${esc(m)}"${m===CHM.month?' selected':''}>${esc(chMoName(m))}</option>`).join('');
+ $('#chMonth').disabled=CHBusy;
+ for(const b of document.querySelectorAll('#chView .chip'))b.setAttribute('aria-pressed',b.dataset.chv===CHV);
+ const total=CHM.visits.reduce((a,v)=>a+v.cost,0),stops=CHM.visits.length,pools=chPools(),nflag=pools.filter(p=>p.flag).length;
+ $('#chTiles').innerHTML=`<div class="tile"><b>${money(total)}</b><span>Chemicals in ${esc(chMoShort(CHM.month))}</span></div><div class="tile"><b>${stops.toLocaleString()}</b><span>Stops</span></div><div class="tile"><b>${stops?cents(total/stops):'$0'}</b><span>Per stop</span></div><button type="button" class="tile${nflag?' w':''}" data-chflag="1"><b>${nflag}</b><span>Customers over ${CHM.flag}x their usual</span></button>`;
+ const bf=CHM.backfill,n=$('#chNote');
+ n.hidden=bf.done;n.textContent=bf.done?'':`Bringing in older Skimmer reports${bf.n?` (${bf.n.toLocaleString()} so far)`:''}. Past months and each pool's usual cost fill in over the next few hours.`;
+ const B=$('#chBody');
+ if(CHBusy){B.innerHTML='<p class="muted">Loading…</p>';return}
+ if(CHV==='pools')B.innerHTML=chPoolsHTML(pools);
+ else if(CHV==='waste')B.innerHTML=chWasteHTML();
+ else B.innerHTML=chPeopleHTML();
+}
+function chPeopleHTML(){
+ if(!CHM.visits.length)return '<div class="empty">No Skimmer reports for this month yet.</div>';
+ const pm=chMoShort(CHM.prevMonth);
+ const tbl=(by,ttl)=>{const prev=CHM.prev[by]||{};return `<h3>${ttl}</h3><table class="stack" style="margin-bottom:26px"><thead><tr><th>${by==='truck'?'Truck':'Tech'}</th><th class="n">Stops</th><th class="n">Chemicals</th><th class="n">Per stop</th><th class="n">Per stop vs ${esc(pm)}</th></tr></thead><tbody>${chAgg(by).map(o=>{const p=prev[o.k],per=o.cost/o.stops;
+  return `<tr class="click" data-chg="${by}" data-chk="${esc(o.k)}"><td data-l="${by==='truck'?'Truck':'Tech'}"><b>${esc(o.k)}</b></td><td class="n" data-l="Stops">${o.stops}</td><td class="n" data-l="Chemicals">${money(o.cost)}</td><td class="n" data-l="Per stop">${cents(per)}</td><td class="n" data-l="vs ${esc(pm)}">${chChange(per,p&&p.stops?p.cost/p.stops:null)}</td></tr>`}).join('')}</tbody></table>`};
+ const um=CHM.unmatched;
+ return tbl('tech','By tech')+tbl('truck','By truck')+(um.length?`<details class="chum"><summary>${um.reduce((a,u)=>a+u.n,0)} Skimmer chemical lines didn't match a product</summary><ul>${um.map(u=>`<li>${esc(u.name)}${u.unit?` <span class="muted">(${esc(u.unit)})</span>`:''} <span class="muted">× ${u.n}</span></li>`).join('')}</ul><p class="muted">Add a line for each in the Chemical map tab of the TPI Inventory sheet and they'll count here, past months included.</p></details>`:'');
+}
+function chPoolsHTML(pools){
+ const q=($('#chQ')&&$('#chQ').value||'').trim().toLowerCase();
+ const list=pools.filter(p=>(!CHFlag||p.flag)&&(!q||p.loc.toLowerCase().includes(q)||p.c.toLowerCase().includes(q)));
+ return `<div class="tools"><input id="chQ" type="search" placeholder="Search customers or addresses" value="${esc(q)}" autocomplete="off"><button type="button" class="chip" data-chflag="1" aria-pressed="${CHFlag}">Over ${CHM.flag}x usual only</button></div>
+ ${list.length?`<table class="stack"><thead><tr><th>Customer</th><th class="n">Visits</th><th class="n">${esc(chMoShort(CHM.month))}</th><th class="n">Usual month</th><th class="n">Change</th></tr></thead><tbody>${list.slice(0,400).map(p=>`<tr class="click" data-chg="pool" data-chk="${esc(p.k)}"><td data-l="Customer"><b>${esc(p.c||p.loc)}</b>${p.flag?` <span class="tag r">${CHM.flag}x usual</span>`:''}${p.c?`<br><small class="muted">${esc(p.loc)}</small>`:''}</td><td class="n" data-l="Visits">${p.n}</td><td class="n" data-l="${esc(chMoShort(CHM.month))}">${cents(p.cost)}</td><td class="n" data-l="Usual month">${p.usual==null?'<span class="muted">No history</span>':cents(p.usual)}</td><td class="n" data-l="Change">${chChange(p.cost,p.usual)}</td></tr>`).join('')}</tbody></table>`:`<div class="empty">${CHFlag?'No customers are running over their usual this month.':'No customers match.'}</div>`}
+ <p class="muted" style="max-width:720px">Customer names come from the Customers tab of the TPI Inventory sheet (copied from Airtable Clients). Usual month is the pool's average chemical cost over the 3 months before, counting only months it was serviced. A pool is flagged when this month reaches ${CHM.flag}x its usual (and at least $5 more). Costs use each product's current cost.</p>`;
+}
+function chWaste(t){const w=CHM.waste[t]||{loaded:{},used:{},count:{},counts:0};const ps=new Set([...Object.keys(w.loaded),...Object.keys(w.used),...Object.keys(w.count)]);
+ let L=0,U=0,M=0;const rows=[...ps].map(p=>{const c=chPC(p),l=w.loaded[p]||0,u=w.used[p]||0,m=-(w.count[p]||0);L+=l*c;U+=u*c;M+=m*c;return {p,l,u,m,c}}).sort((a,b)=>b.m*b.c-a.m*a.c||b.l*b.c-a.l*a.c);
+ return {L,U,M,rows,counts:w.counts}}
+function chWasteHTML(){
+ const ts=[...new Set([...D.trucks,...Object.keys(CHM.waste)])];
+ return `<table class="stack"><thead><tr><th>Truck</th><th class="n">Loaded from shop</th><th class="n">Used on jobs</th><th class="n">Missing at counts</th></tr></thead><tbody>${ts.map(t=>{const w=chWaste(t);
+  return `<tr class="click" data-chg="waste" data-chk="${esc(t)}"><td data-l="Truck"><b>${esc(t)}</b></td><td class="n" data-l="Loaded">${money(w.L)}</td><td class="n" data-l="Used on jobs">${money(w.U)}</td><td class="n" data-l="Missing at counts">${w.counts?(w.M>=0.5?`<span class="neg">${money(w.M)}</span>`:w.M<=-0.5?`${money(-w.M)} extra`:'$0'):'<span class="muted">No count this month</span>'}</td></tr>`}).join('')}</tbody></table>
+ <p class="muted" style="max-width:720px">Chemicals only. Loaded is what was grabbed from the shop minus returns. Used on jobs is what Skimmer reports and techs logged. Missing is what truck counts came up short against what the app expected, which points to spills, leaks or use nobody logged. Count each truck at least once a month for this to be useful.</p>`;
+}
+function chDrill(g,k){
+ let ttl='',sub='',body='';
+ if(g==='waste'){const w=chWaste(k);ttl=k+' · waste check';sub=chMoName(CHM.month)+(w.counts?'':' · no truck count yet this month');
+  body=w.rows.length?`<table><thead><tr><th>Chemical</th><th class="n">Loaded</th><th class="n">Used</th><th class="n">Missing</th></tr></thead><tbody>${w.rows.map(r=>`<tr><td>${esc(chPN(r.p))}</td><td class="n">${fmt(r.l)}</td><td class="n">${fmt(r.u)}</td><td class="n ${r.m>0?'neg':''}">${r.m?fmt(r.m)+(r.c?` <small class="muted">${money(r.m*r.c)}</small>`:''):''}</td></tr>`).join('')}</tbody></table><p class="muted">Amounts are in app units (1 Liquid Chlorine = a 4 gal case).</p>`:'<div class="empty">No chemicals moved on this truck this month.</div>'}
+ else{const vs=CHM.visits.filter(v=>g==='pool'?v.key===k:g==='truck'?(v.truck||'No truck')===k:(v.tech||'Unknown')===k);
+  const tot={};let all=0;for(const v of vs){all+=v.cost;for(const [p,q] of v.it)if(p)tot[p]=(tot[p]||0)+q}
+  ttl=g==='pool'?(vs[0]?vs[0].c||vs[0].loc:k):k;sub=`${g==='pool'&&vs[0]&&vs[0].c?vs[0].loc+' · ':''}${chMoName(CHM.month)} · ${vs.length} stop${vs.length===1?'':'s'} · ${cents(all)}`;
+  if(g==='pool'){const u=CHM.usual[k];if(u)sub+=` · usual ${cents(u.c)}`}
+  const tl=Object.keys(tot).sort((a,b)=>tot[b]*chPC(b)-tot[a]*chPC(a));
+  body=(tl.length?`<table style="margin-bottom:16px"><thead><tr><th>Chemical</th><th class="n">Amount</th><th class="n">Cost</th></tr></thead><tbody>${tl.map(p=>`<tr><td>${esc(chPN(p))}</td><td class="n">${fmt(tot[p])}</td><td class="n">${cents(tot[p]*chPC(p))}</td></tr>`).join('')}</tbody></table>`:'')
+   +`<ul class="hist">${vs.map(v=>`<li><div><div class="what">${esc(g==='pool'?v.tech:v.c||v.loc)}</div>${g!=='pool'&&v.c?`<small class="muted">${esc(v.loc)}</small><br>`:''}<small class="muted">${esc(dShort(v.d))}${g==='truck'?' · '+esc(v.tech):v.truck?' · '+esc(v.truck):''}</small><br><small>${v.it.length?v.it.map(([p,q,l])=>esc(l)+(p?'':' <span class="tag r">no match</span>')).join(' · '):'<span class="muted">No chemicals</span>'}</small></div><div class="n"><b>${cents(v.cost)}</b></div></li>`).join('')}</ul>`}
+ $('#chdTtl').textContent=ttl;$('#chdSub').textContent=sub;$('#chdBody').innerHTML=body;$('#chdlg').showModal();document.activeElement.blur()}
+function chCSV(){if(!CHM)return;const q=s=>{s=String(s??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+ const rows=[['Date','Tech','Truck','Customer','Address','Skimmer line','Product','Amount (app units)','Cost']];
+ for(const v of [...CHM.visits].reverse()){if(!v.it.length)rows.push([v.d,v.tech,v.truck,v.c||'',v.loc,'','','',0]);
+  for(const [p,a,l] of v.it)rows.push([v.d,v.tech,v.truck,v.c||'',v.loc,l,p?chPN(p):'',p?a:'',p?(a*chPC(p)).toFixed(2):''])}
+ const url=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));
+ const a=document.createElement('a');a.href=url;a.download=`chemical-use-${CHM.month}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
+$('#chMonth').addEventListener('change',e=>{CHMo=e.target.value;loadChem()});
+$('#chDl').addEventListener('click',chCSV);
+$('#chem-sec').addEventListener('click',e=>{
+ const v=e.target.closest('[data-chv]');if(v){CHV=v.dataset.chv;ls.set('chview',CHV);renderChem();return}
+ const f=e.target.closest('[data-chflag]');if(f){if(CHV!=='pools'){CHV='pools';ls.set('chview',CHV);CHFlag=true}else CHFlag=!CHFlag;renderChem();return}
+ const r=e.target.closest('[data-chg]');if(r)chDrill(r.dataset.chg,r.dataset.chk)});
+$('#chem-sec').addEventListener('input',e=>{if(e.target.id!=='chQ')return;const pos=e.target.selectionStart;renderChem();const i=$('#chQ');i.focus();try{i.setSelectionRange(pos,pos)}catch(err){}});
 function openSvc(truck){
  const adm=isAdm();SV={truck:adm?(truck||''):D.me.truck,type:SV.type||'Oil change',photos:[]};
  $('#svTruckWrap').hidden=!adm;$('#svCostWrap').hidden=!adm;
