@@ -1308,6 +1308,12 @@ input:not([type]){width:100%;border:1px solid var(--line);border-radius:16px;bac
 main.swl{animation:swl .28s cubic-bezier(.2,.8,.2,1)}main.swr{animation:swr .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes swl{from{transform:translateX(36px);opacity:.3}}@keyframes swr{from{transform:translateX(-36px);opacity:.3}}
 @media(prefers-reduced-motion:reduce){main.swl,main.swr{animation:none}}
+
+/* iPhone: keep the message box clear of the home bar (page v67) */
+@media(max-width:819px){
+ html.ios .dc-comp,html.ios .h2-comp{padding-bottom:calc(max(env(safe-area-inset-bottom),22px) + 12px)!important}
+ html.ios .dc-comp:focus-within,html.ios .h2-comp:focus-within{padding-bottom:10px!important}
+}
 </style>
 </head>
 <body>
@@ -2638,7 +2644,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instShow').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 66 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 67 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -3121,6 +3127,7 @@ $('#reloadBtn').addEventListener('click',async()=>{const b=$('#reloadBtn');b.cla
   .concat(swReg?[swReg.update().catch(()=>{})]:[])),new Promise(r=>setTimeout(r,4000))])}catch(e){}
  location.reload()});
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+document.documentElement.classList.toggle('ios',isIOS);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const devName=()=>{const u=navigator.userAgent;const os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)||isIOS?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'Device';
