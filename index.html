@@ -1071,7 +1071,7 @@ dialog h3{font-weight:800}
 .bot-go{grid-area:g;justify-self:end;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.95);color:#c2470f;font-size:20px;font-weight:800;align-self:end;box-shadow:0 0 0 6px rgba(255,255,255,.18)}
 /* channel and DM lists */
 .dc-cat{font-size:17px;font-weight:800;letter-spacing:-.01em;text-transform:none;color:var(--ink);padding:18px 4px 10px}
-.dc-cat button{width:36px;height:36px;border-radius:50%;background:var(--og);color:#fff;font-size:22px;box-shadow:0 4px 12px rgba(239,108,34,.35)}
+.dc-cat button{display:grid;place-items:center;padding:0;width:36px;height:36px;border-radius:50%;background:var(--og);color:#fff;font-size:0;box-shadow:0 4px 12px rgba(239,108,34,.35)}
 .dc-cat button:hover{background:var(--og);color:#fff;filter:brightness(1.06)}
 #dcChans,#dcDms{background:var(--card);border-radius:22px;padding:6px;box-shadow:var(--sh)}
 #dcChans:empty,#dcDms:empty{display:none}
@@ -1285,6 +1285,7 @@ input:not([type]){width:100%;border:1px solid var(--line);border-radius:16px;bac
 #account-sec .shome #accName{display:block;font-size:clamp(30px,8.6vw,38px)!important;margin:6px 4px 2px}
 #account-sec #accInfo{margin:0 4px 18px}
 @media(max-width:600px){#truckAdmin .ci{grid-template-columns:1fr;gap:8px}#truckAdmin .ci>span{justify-content:flex-start!important}#setTrucks-sec>div,#setTechs-sec>div,#setH2-sec>div,#setPrices-sec>div{padding:20px 16px}}
+.dc-cat button .svi{width:20px;height:20px;stroke-width:2.4}
 </style>
 </head>
 <body>
@@ -1525,7 +1526,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="dc-scroll">
 <div class="dc-hello" id="dcHello"></div>
 <a class="dc-it dc-botit" id="dcBotIt" href="#chat/h2bro"><span class="av bot" aria-hidden="true">H₂</span><span class="dc-nm">H2Bro</span><span class="dc-role bot">BOT</span><span class="bot-sub">Ask about water, equipment, error codes or a photo of the problem</span><span class="bot-go" aria-hidden="true">→</span></a>
-<div class="dc-cat"><span>Text channels</span><button type="button" id="dcAddCh" title="Add a channel" aria-label="Add a channel" hidden>+</button></div>
+<div class="dc-cat"><span>Text channels</span><button type="button" id="dcAddCh" title="Add a channel" aria-label="Add a channel" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
 <div id="dcChans"></div>
 <div class="dc-cat"><span>Direct messages</span></div>
 <div id="dcDms"></div>
