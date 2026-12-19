@@ -1323,6 +1323,10 @@ main.swl{animation:swl .34s cubic-bezier(.22,1,.36,1)}main.swr{animation:swr .34
 @media(max-height:780px){.h2-hero{padding-top:40px}.h2-orb{width:88px;margin-bottom:16px}.h2-hero h3{font-size:clamp(24px,6.6vw,30px)}.h2-hero>p{font-size:13.5px;margin-top:4px}.h2-cards{padding-top:12px}.h2-card{min-height:104px}}
 /* H2Bro chat header: the small H2 badge stays still */
 .dc-head .av.bot{animation:none!important}
+/* Settings > Chat file storage (page v74) */
+.fbs-now{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,transparent);margin:10px 0}
+.fbs-now.ok{background:color-mix(in srgb,#1f9d55 14%,transparent)}
+#fbsHow summary{cursor:pointer;font-weight:600}
 /* iPhone: keep the message box clear of the home bar (page v67) */
 @media(max-width:819px){
  html.ios .dc-comp,html.ios .h2-comp{padding-bottom:calc(max(env(safe-area-inset-bottom),22px) + 12px)!important}
@@ -1480,6 +1484,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="sgrp" data-adm hidden><h4>Tools</h4><div class="slist">
 <a class="srow" href="#settings/h2bro"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/><path d="M9.2 14.5a2.9 2.9 0 0 0 2.8 2.8"/></svg></span><span class="stx"><b>H2Bro</b><small>Connect Notion and Claude, sync the knowledge base, and set H2Bro&#39;s house style.</small></span><span class="sgo" aria-hidden="true">›</span></a>
 <button type="button" class="srow" id="turnSet"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7v10l-5.5-3.5"/></svg></span><span class="stx"><b>Call relay</b><small>Lets video calls connect on cell data.</small></span><span class="sgo" aria-hidden="true">›</span></button>
+<button type="button" class="srow" id="fbsSet"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span><span class="stx"><b>Chat file storage</b><small id="fbsSub">Where team chat photos and videos are saved.</small></span><span class="sgo" aria-hidden="true">›</span></button>
 <a class="srow" href="#settings/prices"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.2V4h8.2l9.8 9.8-8.2 8.2z"/><circle cx="7.6" cy="8.6" r="1.5"/></svg></span><span class="stx"><b>Supplier prices</b><small>Keep product costs current from Heritage and SCP invoices in the office inbox.</small></span><span class="sgo" aria-hidden="true">›</span></a>
 <a class="srow" href="#settings/history"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span><span class="stx"><b>History</b><small>Every grab, use, return and delivery. Filter by action, tech or truck.</small></span><span class="sgo" aria-hidden="true">›</span></a>
 </div></div>
@@ -1816,6 +1821,20 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <p class="muted" style="margin:-4px 0 12px">They send on their own at the time shown. Only you can see this list.</p>
 <div id="schItems"></div>
 <div class="drow"><button class="btn" value="cancel">Close</button></div>
+</form></dialog>
+<dialog id="fbsDlg"><form method="dialog">
+<h3>Chat file storage</h3>
+<p class="muted">New photos, videos and files from team chat are saved in Firebase Storage, in the same Firebase project that sends phone alerts, so they don't use your Google Drive space. Files sent before this stay in Drive and keep working. Until Storage is turned on, uploads keep going to Drive.</p>
+<p id="fbsNow" class="fbs-now"></p>
+<details class="muted" id="fbsHow"><summary>How to turn it on</summary>
+<ol style="padding-left:20px;margin:8px 0">
+<li>Open <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a> and pick the project you use for phone alerts<span id="fbsProj"></span>.</li>
+<li>Switch the project to the <b>Blaze</b> (pay as you go) plan. It needs a card, but the first 5 GB stored and 100 GB of downloads a month are free.</li>
+<li>Open <b>Build &gt; Storage</b>, tap <b>Get started</b>, pick a US location (us-central1, us-east1 or us-west1 are the free ones) and keep <b>production mode</b>.</li>
+<li>Come back here and tap <b>Check again</b>.</li>
+</ol></details>
+<label class="l" for="fbsBucket">Bucket name (only if Check again can't find it)</label><input id="fbsBucket" type="text" autocomplete="off" autocapitalize="none" placeholder="name.firebasestorage.app">
+<div class="drow"><button class="btn" value="cancel" formnovalidate>Close</button><button type="button" class="btn p" id="fbsCheck">Check again</button></div>
 </form></dialog>
 <dialog id="turnDlg"><form method="dialog">
 <h3>Call relay</h3>
@@ -2665,7 +2684,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instShow').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 71 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 74 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -3144,7 +3163,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updat
 // Temporary reload button: fetches fresh copies of the page and its files (skipping the
 // browser cache), checks for a newer service worker, then reloads.
 $('#reloadBtn').addEventListener('click',async()=>{const b=$('#reloadBtn');b.classList.add('spin');
- try{await Promise.race([Promise.all([location.pathname,'sw.js','emoji.js?v=1','scan.js?v=1','firebase-push.js'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{}))
+ try{await Promise.race([Promise.all([location.pathname,'sw.js','emoji.js?v=1','scan.js?v=1','vcompress.js?v=1','firebase-push.js'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{}))
   .concat(swReg?[swReg.update().catch(()=>{})]:[])),new Promise(r=>setTimeout(r,4000))])}catch(e){}
  location.reload()});
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -3271,6 +3290,9 @@ const fsize=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1
 const lh3=(id,w)=>`https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w}`;
 const thumbU=(id,w)=>`https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
 const driveU=id=>`https://drive.google.com/file/d/${encodeURIComponent(id)}/view`;
+/* chat files saved since 12/19 live in Firebase Storage: their id starts with "fb:" and they carry a url (and turl, a small preview) */
+const fbFile=a=>!!a&&/^fb:/.test(a.f||'')&&/^https:\/\/firebasestorage\.googleapis\.com\//.test(a.url||'');
+const fileU=a=>fbFile(a)?a.url:driveU(a.f);
 const isMe=n=>D&&String(n).toLowerCase()===D.me.name.toLowerCase();
 const mentionsMe=t=>{const s=' '+String(t||'').toLowerCase()+' ';return !!D&&(s.includes('@everyone')||s.includes('@'+D.me.name.toLowerCase()))};
 const findMsg=id=>CH.msgs.find(m=>m.id===id)||CH.pend.find(p=>p.tmp===id);
@@ -3460,13 +3482,14 @@ function attHtml(a,i,one){
  if(a.kind==='call'){const live=CH.call&&a.sid&&CH.call.sid===a.sid,inc=live&&isMe(CH.call.to)&&!CH.call.ans;const st=a.end==='done'?'Call · '+fmtDur(a.dur||0):a.end==='declined'?'Declined':a.end==='missed'?'Missed call':live?(CH.call.ans?'On a call now':'Ringing…'):a.sid?'Call ended':'Call ended';return `<div class="dc-call${a.end==='missed'||a.end==='declined'?' miss':''}"><span><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7v10l-5.5-3.5"/></svg></span><div><b>Video call</b><small>${st}</small></div>${inc?'<button type="button" class="btn" data-act="joincall">Answer</button>':''}</div>`}
  if(a.kind==='gif'&&!a.prev)return gifOk(a.url)?`<button type="button" class="dc-a gif" data-open="${i}"${ar(a,one)} aria-label="Open GIF"><img src="${esc(a.url)}" alt="${esc(a.name||'GIF')}" loading="lazy"><span class="gf-tag">GIF</span></button>`:'';
  if(a.prev||a.kind==='file'&&!a.f)return a.prev?`<div class="dc-a${a.kind==='video'?' vid':''}"${ar(a,one)}><img src="${esc(a.prev)}" alt="">${a.kind==='video'?'<span class="dc-play"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg></span>':''}</div>`:`<div class="dc-a file"><span><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.4 11-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></span><div><b>${esc(a.name)}</b></div></div>`;
- if(a.kind==='image')return `<button type="button" class="dc-a" data-open="${i}"${ar(a,one)} aria-label="Open photo"><img data-src="${esc(a.f)}" data-pub="${a.pub&&!/gif/i.test(a.mime||'')?1:''}" alt="${esc(a.name||'Photo')}"></button>`;
- if(a.kind==='video')return `<button type="button" class="dc-a vid" data-open="${i}"${ar(a,one)} aria-label="Play video">${a.thumb?`<img data-src="${esc(a.thumb)}" data-pub="${a.pub?1:''}" alt="">`:''}<span class="dc-play"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg></span></button>`;
- return `<a class="dc-a file" href="${driveU(a.f)}" target="_blank" rel="noopener"><span><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5z"/><path d="M14 2.5v6h6"/></svg></span><div><b>${esc(a.name||'File')}</b><small>${a.size?fsize(a.size):''}</small></div></a>`;
+ if(a.kind==='image')return `<button type="button" class="dc-a" data-open="${i}"${ar(a,one)} aria-label="Open photo"><img data-src="${esc(a.f)}" data-pub="${a.pub&&!/gif/i.test(a.mime||'')?1:''}"${a.url?` data-u="${esc(a.turl||a.url)}"`:''} alt="${esc(a.name||'Photo')}"></button>`;
+ if(a.kind==='video')return `<button type="button" class="dc-a vid" data-open="${i}"${ar(a,one)} aria-label="Play video">${a.thumb?`<img data-src="${esc(a.thumb)}" data-pub="${a.pub?1:''}"${a.turl?` data-u="${esc(a.turl)}"`:''} alt="">`:''}<span class="dc-play"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg></span></button>`;
+ return `<a class="dc-a file" href="${esc(fileU(a))}" target="_blank" rel="noopener"><span><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5z"/><path d="M14 2.5v6h6"/></svg></span><div><b>${esc(a.name||'File')}</b><small>${a.size?fsize(a.size):''}</small></div></a>`;
 }
-function hydrate(root){for(const img of root.querySelectorAll('img[data-src]:not([src])'))setImg(img,img.dataset.src,img.dataset.pub==='1',900)}
-function setImg(img,id,pub,w){
- const steps=CH.src[id]?[CH.src[id]]:pub?[lh3(id,w),thumbU(id,w),'srv']:['srv'];let i=0;
+function hydrate(root){for(const img of root.querySelectorAll('img[data-src]:not([src])'))setImg(img,img.dataset.src,img.dataset.pub==='1',900,img.dataset.u)}
+function setImg(img,id,pub,w,u){
+ const fb=/^fb:/.test(id)&&/^https:\/\/firebasestorage\.googleapis\.com\//.test(u||'');
+ const steps=CH.src[id]?[CH.src[id]]:fb?[u,'srv']:pub?[lh3(id,w),thumbU(id,w),'srv']:['srv'];let i=0;
  const next=async()=>{const s=steps[i++];
   if(!s){img.removeAttribute('data-src');img.closest('.dc-a')&&img.closest('.dc-a').classList.add('broken');img.remove();return}
   if(s==='srv'){try{const u=await mediaURL(id);CH.src[id]=u;img.onload=()=>CH.stick&&toBottom();img.src=u}catch(e){next()}return}
@@ -3550,18 +3573,33 @@ addEventListener('resize',fitChat);if(window.visualViewport)visualViewport.addEv
 async function addFiles(list){
  for(const file of [...list]){
   if(CH.files.length>=10){toast('Up to 10 files per message');break}
-  if(file.size>300*1048576){toast(`"${file.name}" is over 300 MB. Send a shorter video.`);continue}
+  const vidLike=/^video\//.test(file.type)||/\.(mov|mp4|m4v|3gp|webm)$/i.test(file.name);
+  if(file.size>(vidLike&&vcCan()?VID.raw:300*1048576)){toast(`"${file.name}" is over ${vidLike&&vcCan()?'2 GB':'300 MB'}. Send a shorter video.`);continue}
   const kind=/^image\//.test(file.type)?'image':/^video\//.test(file.type)||/\.(mov|mp4|m4v|3gp|webm)$/i.test(file.name)?'video':'file';
   const f={file,name:file.name||'file',mime:file.type||(kind==='video'?'video/mp4':'application/octet-stream'),kind};
   CH.files.push(f);drawCompose();
   try{
-   if(kind==='image'&&!/gif|svg/.test(file.type)){const o=await shrinkBlob(file,2048,.82);if(o){f.blob=o.blob;f.mime='image/jpeg';f.name=f.name.replace(/\.\w+$/,'')+'.jpg';f.w=o.w;f.h=o.h;f.prev=URL.createObjectURL(o.blob)}}
+   if(kind==='image'&&!/gif|svg/.test(file.type)){const o=await shrinkBlob(file,PHOTO.max,PHOTO.q);if(o&&(o.blob.size<file.size||!/jpe?g/i.test(file.type))){f.blob=o.blob;f.mime='image/jpeg';f.name=f.name.replace(/\.\w+$/,'')+'.jpg';f.os=file.size;f.w=o.w;f.h=o.h;f.prev=URL.createObjectURL(o.blob)}
+    else if(o){f.w=o.w;f.h=o.h}
+    // a small copy for the message list, so phones on cell data don't download the full photo just to scroll past it
+    if((f.blob||file).size>250000){const t=await shrinkBlob(f.blob||file,PHOTO.thumb,.75);if(t)f.poster=t.blob}}
    if(kind==='image'&&!f.prev)f.prev=URL.createObjectURL(file);
-   if(kind==='video'){f.local=URL.createObjectURL(file);const p=await videoPoster(f.local);if(p){f.poster=p.blob;f.w=p.w;f.h=p.h;f.prev=URL.createObjectURL(p.blob)}}
+   if(kind==='video'){f.local=URL.createObjectURL(file);const p=await videoPoster(f.local);if(p){f.poster=p.blob;f.w=p.w;f.h=p.h;f.prev=URL.createObjectURL(p.blob)}
+    f.cz=vidShrink(f)}
   }catch(e){}
   drawCompose();
  }
 }
+/* size limits for chat uploads (12/19): photos up to 2048px on the longest side, videos up to 1080p at about 3.5 Mbps
+   (roughly 27 MB a minute instead of 100 to 350 MB). Old phones or browsers without WebCodecs send the video as it is. */
+const PHOTO={max:2048,q:.82,thumb:720},VID={max:1920,br:3500000,raw:2*1024*1048576};
+const vcCan=()=>typeof VideoEncoder!=='undefined'&&typeof VideoDecoder!=='undefined';
+let vcLoad=null;
+function vcLib(){if(!vcLoad)vcLoad=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='vcompress.js?v=1';sc.onload=()=>window.tpiVideo?res(window.tpiVideo):rej(new Error('no shrinker'));sc.onerror=()=>{vcLoad=null;rej(new Error('Could not load the video shrinker'))};document.head.appendChild(sc)});return vcLoad}
+function vidShrink(f){if(!vcCan())return null;f.czP=0;
+ return vcLib().then(v=>v.compress(f.file,{maxSide:VID.max,bitrate:VID.br,onProgress:p=>{f.czP=p;if(f.onCz)f.onCz(p)}}))
+  .then(o=>{if(o&&!f.gone){f.blob=o.blob;f.mime='video/mp4';f.name=f.name.replace(/\.\w+$/,'')+'.mp4';f.os=f.file.size;f.w=o.w||f.w;f.h=o.h||f.h}return o})
+  .catch(e=>{console.warn('Video shrink failed, sending the original',e);return null})}
 async function shrinkBlob(file,max,q){let src,w,h;
  try{src=await createImageBitmap(file);w=src.width;h=src.height}
  catch(e){try{src=await loadImg(URL.createObjectURL(file));w=src.naturalWidth;h=src.naturalHeight}catch(e2){return null}}
@@ -3577,7 +3615,7 @@ function videoPoster(url){return new Promise(res=>{const v=document.createElemen
 
 const b64Of=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).replace(/^data:[^,]*,/,''));r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
 async function upBlob(blob,name,mime,prog){
- const s=await call('chatUploadStart',token,{name,mime,size:blob.size});
+ const s=await call('chatUploadStart',token,{name,mime,size:blob.size,store:'fb'});
  let off=0;
  for(;;){const end=Math.min(off+s.chunk,blob.size),b64=await b64Of(blob.slice(off,end));let r,tries=0;
   for(;;){try{r=await call('chatUploadChunk',token,s.up,off,b64);break}catch(e){if(++tries>=3||/expired|SIGNED_OUT|failed \(4/.test(e.message))throw e;await sleep(1500*tries)}}
@@ -3585,14 +3623,23 @@ async function upBlob(blob,name,mime,prog){
   off=r.next||end;prog(off);
  }
 }
-async function uploadOne(f,prog){
- const blob=f.blob||f.file,total=blob.size+(f.poster?f.poster.size:0);
- let thumb='';
- if(f.poster){try{const t=await upBlob(f.poster,f.name.replace(/\.\w+$/,'')+' preview.jpg','image/jpeg',n=>prog(n/total));thumb=t.id;CH.src[t.id]=f.prev}catch(e){}}
- const done=await upBlob(blob,f.name,f.mime,n=>prog(((f.poster?f.poster.size:0)+n)/total));
+async function uploadOne(f,prog,shrink){
+ if(f.cz){if(f.czP<1&&shrink){shrink(f.czP||0);f.onCz=shrink}await f.cz;f.onCz=null}
+ if((f.blob||f.file).size>300*1048576)throw new Error(`"${f.name}" is still over 300 MB. Send a shorter video`);
+ const blob=f.blob||f.file,pv=f.poster,total=blob.size+(pv?pv.size:0),pvName=f.name.replace(/\.\w+$/,'')+' preview.jpg';
+ let thumb='',turl='',done;
+ const upPv=async base=>{try{const t=await upBlob(pv,pvName,'image/jpeg',n=>prog((base+n)/total));thumb=t.id;turl=t.url||'';if(f.prev)CH.src[t.id]=f.prev}catch(e){}};
+ if(f.kind==='image'){
+  // photo first; its small preview only matters for Firebase (Drive makes its own sizes)
+  done=await upBlob(blob,f.name,f.mime,n=>prog(n/total));
+  if(pv&&done.url)await upPv(blob.size);
+ }else{
+  if(pv)await upPv(0);
+  done=await upBlob(blob,f.name,f.mime,n=>prog(((pv?pv.size:0)+n)/total));
+ }
  if(f.kind==='image'&&f.prev)CH.src[done.id]=f.prev;
  if(f.local)CH.local[done.id]=f.local;
- return {f:done.id,kind:f.kind,name:f.name,mime:f.mime,size:blob.size,w:f.w||0,h:f.h||0,thumb};
+ return {f:done.id,kind:f.kind,name:f.name,mime:f.mime,size:blob.size,w:f.w||0,h:f.h||0,thumb,url:done.url||'',turl,os:f.os||0};
 }
 function chatSendNow(at,must){$('#dcQuick').hidden=true;at=typeof at==='number'?at:0;must=!!must&&!at;
  const ta=$('#dcText'),text=ta.value.replace(/\s+$/,'');
@@ -3613,7 +3660,8 @@ async function sendPending(p){
  try{
   const att=[];
   for(let i=0;i<p.files.length;i++){const f=p.files[i];
-   if(!f.done)f.done=await uploadOne(f,x=>{p.progress=`Uploading${p.files.length>1?` ${i+1} of ${p.files.length}`:''}… ${Math.min(100,Math.round(x*100))}%`;drawPend(p)});
+   const of=p.files.length>1?` ${i+1} of ${p.files.length}`:'';
+   if(!f.done)f.done=await uploadOne(f,x=>{p.progress=`Uploading${of}… ${Math.min(100,Math.round(x*100))}%`;drawPend(p)},x=>{p.progress=`Shrinking video${of}… ${Math.min(99,Math.round(x*100))}%`;drawPend(p)});
    att.push(f.done)}
   p.progress=p.at?'Scheduling…':'Sending…';drawPend(p);
   if(p.at){const r=await call('chatSchedule',token,p.ch,p.text,att,p.replyTo||'',p.at);CH.sched=r.sched||CH.sched;CH.pend=CH.pend.filter(x=>x!==p);CH.last='';drawMain();drawSchBar();toast('Scheduled for '+whenTxt(r.at));return}
@@ -3650,11 +3698,12 @@ async function delMsg(id){
 }
 function openMedia(m,i){
  const a=(m.att||[])[i];if(!a||!a.f&&!(a.kind==='gif'&&gifOk(a.url)))return;
- const lb=$('#lbx'),box=$('#lbIn');LBR={id:m.id,i};lbRx();$('#lbName').textContent=a.name||'';$('#lbOpen').href=a.f?driveU(a.f):a.url;$('#lbOpen').textContent=a.f?'Open in Drive':'Open GIF';
+ const lb=$('#lbx'),box=$('#lbIn');LBR={id:m.id,i};lbRx();$('#lbName').textContent=a.name||'';$('#lbOpen').href=a.f?fileU(a):a.url;$('#lbOpen').textContent=fbFile(a)?'Open original':a.f?'Open in Drive':'Open GIF';
  if(a.kind==='gif'){box.innerHTML='<img alt="">';const img=box.querySelector('img');img.alt=a.name||'GIF';img.src=a.url;lb.showModal();return}
- if(a.kind==='video'){box.innerHTML=CH.local[a.f]?`<video src="${esc(CH.local[a.f])}" controls autoplay playsinline></video>`:`<iframe src="https://drive.google.com/file/d/${encodeURIComponent(a.f)}/preview" allow="autoplay; fullscreen" allowfullscreen title="Video"></iframe>`}
+ if(a.kind==='video'){box.innerHTML=CH.local[a.f]||fbFile(a)?`<video src="${esc(CH.local[a.f]||a.url)}"${a.turl?` poster="${esc(a.turl)}"`:''} controls autoplay playsinline></video>`:`<iframe src="https://drive.google.com/file/d/${encodeURIComponent(a.f)}/preview" allow="autoplay; fullscreen" allowfullscreen title="Video"></iframe>`}
  else{box.innerHTML='<img alt="">';const img=box.querySelector('img');img.alt=a.name||'Photo';
-  if(a.pub&&!/gif/i.test(a.mime||'')){img.onerror=()=>{img.onerror=null;img.src=CH.src[a.f]||lh3(a.f,900)};img.src=lh3(a.f,2400)}
+  if(fbFile(a)){img.onerror=()=>{img.onerror=null;mediaURL(a.f).then(u=>img.src=u).catch(()=>{box.innerHTML='<p>Photo unavailable.</p>'})};img.src=a.url}
+  else if(a.pub&&!/gif/i.test(a.mime||'')){img.onerror=()=>{img.onerror=null;img.src=CH.src[a.f]||lh3(a.f,900)};img.src=lh3(a.f,2400)}
   else if(CH.src[a.f])img.src=CH.src[a.f];else mediaURL(a.f).then(u=>img.src=u).catch(()=>{box.innerHTML='<p>Photo unavailable.</p>'})}
  lb.showModal();
 }
@@ -3773,7 +3822,7 @@ async function schAct(id,act){const all=[...document.querySelectorAll('#schItems
  try{const r=await call('chatScheduled',token,id,act);CH.sched=r.sched||[];
   if(act==='edit'){$('#schList').close();const move=CH.open!==r.ch;if(move)location.hash='#chat/'+encodeURIComponent(r.ch);
    setTimeout(()=>{CH.edit=null;CH.reply=null;const ta=$('#dcText');ta.value=r.text||'';
-    CH.files=(r.att||[]).map(a=>({done:a,kind:a.kind,name:a.name||'file',w:a.w,h:a.h,prev:a.kind==='gif'?a.url:CH.src[a.f]||CH.src[a.thumb]||''}));
+    CH.files=(r.att||[]).map(a=>({done:a,kind:a.kind,name:a.name||'file',w:a.w,h:a.h,prev:a.kind==='gif'?a.url:CH.src[a.f]||CH.src[a.thumb]||a.turl||(a.kind==='image'?a.url:'')||''}));
     CH.schAt=r.at;fitTa();drawCompose();ta.focus();toast('Back in the message box. Hold Send to schedule it again.')},move?500:0)}
   else toast(act==='now'?'Sent':'Scheduled message deleted');
   drawSchBar();drawSchList();if(act==='now')chatTick(true)}
@@ -3916,6 +3965,16 @@ $('#turnSave').addEventListener('click',async()=>{const b=$('#turnSave');b.disab
  catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);toast(e.message)}finally{b.disabled=false;b.textContent='Save and test'}});
 $('#turnOff').addEventListener('click',async()=>{try{await call('callSetup',token,{remove:true});$('#turnDlg').close();toast('Call relay turned off')}catch(e){toast(e.message)}});
 
+/* Settings > Chat file storage (admins): is Firebase Storage on? */
+function fbsDraw(r){const ok=r&&r.ok;$('#fbsNow').innerHTML=!r?'Checking…':ok?`✓ On. New chat files go to Firebase Storage (<b>${esc(r.bucket)}</b>).`:`Not on yet, so new chat files still go to Google Drive.${r.err?`<br><small>${esc(r.err)}</small>`:''}`;
+ $('#fbsNow').classList.toggle('ok',!!ok);$('#fbsHow').open=!!r&&!ok;$('#fbsProj').textContent=r&&r.project?` (${r.project})`:'';
+ if(r)$('#fbsBucket').value=r.set||'';$('#fbsSub').textContent=!r?'Where team chat photos and videos are saved.':ok?'Firebase Storage is on.':'Google Drive for now. Firebase Storage is not on yet.'}
+$('#fbsSet')?.addEventListener('click',async()=>{fbsDraw(null);$('#fbsDlg').showModal();
+ try{fbsDraw(await call('chatStoreStatus',token))}catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);$('#fbsNow').textContent=/Unknown request/.test(e.message)?'This needs the newest server code. Try again in a few minutes.':e.message}});
+$('#fbsCheck').addEventListener('click',async()=>{const b=$('#fbsCheck');b.disabled=true;b.textContent='Checking…';
+ try{const v=$('#fbsBucket').value.trim();const r=await call('chatStoreSave',token,v);fbsDraw(r);toast(r.ok?'Firebase Storage is on':'Not on yet')}
+ catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);toast(e.message)}finally{b.disabled=false;b.textContent='Check again'}});
+
 $('#dcCallBar').addEventListener('click',e=>{const b=e.target.closest('[data-cb]');if(!b||!CH.call)return;const a=b.dataset.cb,c=CH.call;
  if(a==='show')callShow();else if(a==='join')callAnswer(CH.open,c.sid);
  else{CH.call=null;drawCallBar();call('callEndNow',token,CH.open,c.sid,a==='decline'?'declined':'').catch(er=>toast(er.message)).finally(()=>chatTick(true))}});
@@ -3998,7 +4057,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gal]');if(
  inp.removeAttribute('capture');inp.addEventListener('change',back,{once:true});inp.addEventListener('cancel',back,{once:true});
  window.addEventListener('focus',()=>setTimeout(back,800),{once:true});
  setTimeout(()=>document.addEventListener('pointerdown',back,{once:true,capture:true}),0);inp.click()});
-$('#dcFiles').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;CH.files.splice(+b.dataset.rm,1);drawCompose()});
+$('#dcFiles').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const [x]=CH.files.splice(+b.dataset.rm,1);if(x)x.gone=true;drawCompose()});
 $('#dcBar').addEventListener('click',e=>{if(e.target.closest('[data-bar]'))cancelBar()});
 $('#dcBack').addEventListener('click',()=>{const o=chInfo();location.hash=o&&o.thread?'#chat/'+encodeURIComponent(o.ch):'#chat'});
 const ta=$('#dcText');
