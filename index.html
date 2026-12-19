@@ -1317,6 +1317,12 @@ main.swl{animation:swl .34s cubic-bezier(.22,1,.36,1)}main.swr{animation:swr .34
 /* Back button: drawn chevron, centered in its circle; idle Send matches the camera/photo buttons */
 .dc-back{font-size:0;padding:0!important}.dc-back .svi{width:24px;height:24px;stroke-width:2.4;margin-left:-1px}
 .dc-send:disabled{background:var(--mist);color:var(--ink);opacity:1}
+/* H2Bro idea cards: never squeeze the card row (it shrank to a sliver on shorter Android screens); smaller orb when short */
+.h2-cards{flex:none}
+.h2-hero{padding-top:44px}
+@media(max-height:780px){.h2-hero{padding-top:40px}.h2-orb{width:88px;margin-bottom:16px}.h2-hero h3{font-size:clamp(24px,6.6vw,30px)}.h2-hero>p{font-size:13.5px;margin-top:4px}.h2-cards{padding-top:12px}.h2-card{min-height:104px}}
+/* H2Bro chat header: the small H2 badge stays still */
+.dc-head .av.bot{animation:none!important}
 /* iPhone: keep the message box clear of the home bar (page v67) */
 @media(max-width:819px){
  html.ios .dc-comp,html.ios .h2-comp{padding-bottom:calc(max(env(safe-area-inset-bottom),22px) + 12px)!important}
@@ -2659,7 +2665,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instShow').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 69 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 71 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
