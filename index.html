@@ -1867,7 +1867,7 @@ const ROUTES={'fleet':{top:'fleet',sec:'fleetHome'},'log':{top:'fleet',sec:'log'
 const isAdm=()=>D&&D.me.role==='admin';
 const canSee=v=>D&&ROUTES[v]&&(isAdm()||!ROUTES[v].admin);
 // Fleet & Supply holds everything inventory: logging, trucks, inspections and shop stock
-const SUBS=()=>({fleet:isAdm()?[['log','Log items'],['trucks','Trucks'],['trucks/inventory','Truck inventory'],['trucks/inspections','Inspections'],['trucks/service','Service'],['stock','Shop stock'],['chemicals','Chemical use']]:[['log','Log items'],['trucks/inventory','My truck'],['trucks/inspections','Inspection'],['trucks/service','Service']],
+const SUBS=()=>({fleet:isAdm()?[['log','Log items'],['trucks','Trucks'],['trucks/inventory','Truck inventory'],['trucks/inspections','Truck Inspections'],['trucks/service','Service'],['stock','Shop stock'],['chemicals','Chemical use']]:[['log','Log items'],['trucks/inventory','My truck'],['trucks/inspections','Truck Inspections'],['trucks/service','Service']],
  settings:[]});
 // Settings is a described list (Settings home); each page below it gets a "‹ Settings" back link instead of chips
 const SET_TTL={'settings/account':'My account','settings/trucks':'Trucks','settings/techs':'Techs & accounts','settings/h2bro':'H2Bro','settings/prices':'Supplier prices','settings/history':'History'};
