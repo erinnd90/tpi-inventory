@@ -1323,6 +1323,25 @@ main.swl{animation:swl .34s cubic-bezier(.22,1,.36,1)}main.swr{animation:swr .34
 @media(max-height:780px){.h2-hero{padding-top:40px}.h2-orb{width:88px;margin-bottom:16px}.h2-hero h3{font-size:clamp(24px,6.6vw,30px)}.h2-hero>p{font-size:13.5px;margin-top:4px}.h2-cards{padding-top:12px}.h2-card{min-height:104px}}
 /* H2Bro chat header: the small H2 badge stays still */
 .dc-head .av.bot{animation:none!important}
+/* Phones: a long message gets the whole width of the box, buttons move to a row under it */
+@media(max-width:819px){
+ .dc-box.multi{flex-wrap:wrap;row-gap:2px}
+ .dc-box.multi textarea#dcText{order:-1;flex:1 1 100%;padding:8px 10px 4px}
+ .dc-box.multi #dcAdd{margin-right:auto}
+}
+/* + menu in the Messages box: Camera, Photos & files, GIF */
+.dc-addmenu{position:absolute;left:14px;bottom:calc(100% - 4px);z-index:7;display:flex;flex-direction:column;min-width:240px;padding:6px;background:var(--card);border-radius:22px;box-shadow:var(--shl);transform-origin:12% 100%;animation:bubIn .22s cubic-bezier(.34,1.56,.64,1)}
+.dc-addmenu[hidden]{display:none}
+.dc-addmenu>label,.dc-addmenu>button{display:flex;align-items:center;gap:12px;padding:10px 12px;border:0;border-radius:16px;background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit;width:100%}
+.dc-addmenu>label:hover,.dc-addmenu>button:hover,.dc-addmenu>button:focus-visible{background:var(--mist)}
+.dc-addmenu b{display:block;font-size:15.5px;font-weight:700}
+.dc-addmenu small{display:block;font-size:12.5px;color:var(--mute)}
+.dc-ami{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--mist);color:var(--ink)}
+.dc-ami .svi{width:20px;height:20px}
+.dc-gtag{font:800 10.5px/1 var(--ff);letter-spacing:.04em;border:2px solid currentColor;border-radius:6px;padding:3px 4px}
+#dcAdd{border:0;padding:0;box-shadow:none;cursor:pointer}#dcAdd[aria-expanded=true] .svi{transform:rotate(45deg)}#dcAdd .svi{transition:transform .2s}
+@media(max-width:819px){.dc-addmenu{left:10px}}
+@media(prefers-reduced-motion:reduce){.dc-addmenu{animation:none}#dcAdd .svi{transition:none}}
 /* iPhone: keep the message box clear of the home bar (page v67) */
 @media(max-width:819px){
  html.ios .dc-comp,html.ios .h2-comp{padding-bottom:calc(max(env(safe-area-inset-bottom),22px) + 12px)!important}
@@ -1599,7 +1618,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="dc-comp" id="dcComp">
 <div id="dcSchBar"></div><div id="dcBar"></div>
 <div class="dc-files" id="dcFiles"></div>
-<div class="dc-box" id="dcBox"><label class="dc-plus" title="Add photos, videos or files" aria-label="Add photos, videos or files"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><input type="file" id="dcFile" multiple hidden></label><label class="dc-plus dc-cam" title="Take a photo" aria-label="Take a photo"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" id="dcCam" accept="image/*" capture="environment" hidden></label><textarea id="dcText" rows="1" placeholder="Message" aria-label="Message" enterkeyhint="send"></textarea><button type="button" class="dc-gifb" id="dcGifB" aria-label="GIFs" aria-expanded="false" title="GIFs">GIF</button><button type="button" class="dc-emb" id="dcEmb" aria-label="Emoji" aria-expanded="false" title="Emoji"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 14.2s1.5 2.1 4 2.1 4-2.1 4-2.1"/><path d="M9 9.3h.01M15 9.3h.01"/></svg></button><button type="button" class="dc-send" id="dcSend" aria-label="Send" disabled><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5 10.5 13.5"/><path d="M21.5 2.5 14.6 21.6l-4.1-8.1-8.1-4.1z"/></svg></button></div>
+<div class="dc-box" id="dcBox"><button type="button" class="dc-plus" id="dcAdd" title="Add a photo, file or GIF" aria-label="Add a photo, file or GIF" aria-expanded="false" aria-controls="dcAddMenu"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><div class="dc-addmenu" id="dcAddMenu" role="menu" hidden><label class="oncam" role="menuitem"><span class="dc-ami"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span><b>Camera</b><small>Take a photo</small></span><input type="file" id="dcCam" accept="image/*" capture="environment" hidden></label><label role="menuitem"><span class="dc-ami"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></span><span><b>Photos &amp; files</b><small>Pick photos, videos or files</small></span><input type="file" id="dcFile" multiple hidden></label><button type="button" role="menuitem" id="dcAddGif"><span class="dc-ami"><span class="dc-gtag">GIF</span></span><span><b>GIF</b><small>Search for a GIF</small></span></button></div><textarea id="dcText" rows="1" placeholder="Message" aria-label="Message" enterkeyhint="send"></textarea><button type="button" class="dc-gifb" id="dcGifB" aria-label="GIFs" aria-expanded="false" title="GIFs" hidden>GIF</button><button type="button" class="dc-emb" id="dcEmb" aria-label="Emoji" aria-expanded="false" title="Emoji"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 14.2s1.5 2.1 4 2.1 4-2.1 4-2.1"/><path d="M9 9.3h.01M15 9.3h.01"/></svg></button><button type="button" class="dc-send" id="dcSend" aria-label="Send" disabled><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5 10.5 13.5"/><path d="M21.5 2.5 14.6 21.6l-4.1-8.1-8.1-4.1z"/></svg></button></div>
 <div class="dc-ro" id="dcRO" hidden></div>
 <div class="dc-pop" id="dcPop" hidden></div>
 <div class="dc-quick" id="dcQuick" hidden></div>
@@ -2665,7 +2684,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instShow').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 71 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 73 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -3542,7 +3561,10 @@ let phCtx;function fitPh(){const t=$('#dcText'),n=t.dataset.ph;if(!n)return;cons
  const need=phCtx.measureText(full).width;const small=need>w;t.style.setProperty('--phs',small?Math.max(fs*0.55,fs*w/need).toFixed(2)+'px':'');t.style.setProperty('--phl',small?cs.lineHeight:'')}
 addEventListener('resize',()=>{if(chatOn())fitPh()});
 try{document.fonts.ready.then(()=>{if(chatOn())fitPh()})}catch(e){}
-function fitTa(){const t=$('#dcText');t.style.height='auto';t.style.height=Math.min(168,t.scrollHeight)+'px';t.classList.toggle('full',t.scrollHeight>170);fitPh()}
+function fitTa(){const t=$('#dcText'),bx=$('#dcBox');t.style.height='auto';
+ // phones: once the text needs a 2nd line, give it the full width and put the buttons on a row below (back when the box is empty)
+ if(!t.value)bx.classList.remove('multi');else if(!bx.classList.contains('multi')&&t.scrollHeight>48){bx.classList.add('multi');t.style.height='auto'}
+ t.style.height=Math.min(168,t.scrollHeight)+'px';t.classList.toggle('full',t.scrollHeight>170);fitPh()}
 function fitChat(){if(!chatOn())return;const dc=$('#dc'),vv=window.visualViewport,H=vv?vv.height:innerHeight;
  dc.style.height=Math.max(320,Math.floor(H-Math.max(0,dc.getBoundingClientRect().top)-(narrow()?0:20)))+'px';if(CH.stick)toBottom()}
 addEventListener('resize',fitChat);if(window.visualViewport)visualViewport.addEventListener('resize',()=>{fitChat();if(chatOn()&&narrow())scrollTo(0,0)});
@@ -3974,6 +3996,11 @@ function gfSend(i){const g=GF.items[i],o=chInfo();if(!g||!o||!o.canPost)return;c
   files:[{done:a}],att:[{prev:a.url,kind:'gif',name:a.name,w:a.w,h:a.h}]};
  CH.reply=null;CH.pend.push(p);CH.stick=true;drawMain();drawCompose();sendPending(p)}
 $('#dcGifB').addEventListener('click',openGif);
+const addMenu=on=>{const m=$('#dcAddMenu');m.hidden=!on;$('#dcAdd').setAttribute('aria-expanded',on?'true':'false')};
+$('#dcAdd').addEventListener('click',()=>{if(CH.edit){toast('Finish editing first');return}addMenu($('#dcAddMenu').hidden)});
+$('#dcAddGif').addEventListener('click',()=>{addMenu(false);openGif()});
+$('#dcAddMenu').addEventListener('change',()=>addMenu(false));
+$('#dcAddMenu').addEventListener('keydown',e=>{if(e.key==='Escape'){addMenu(false);$('#dcAdd').focus()}});
 $('#gfQ').addEventListener('input',()=>{clearTimeout(GF.t);GF.t=setTimeout(()=>{if($('#gfQ').value.trim()!==GF.q)gfLoad(true)},400)});
 $('#gfQ').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeGif();$('#dcText').focus()}if(e.key==='Enter'){e.preventDefault();clearTimeout(GF.t);if($('#gfQ').value.trim()!==GF.q)gfLoad(true);else if(coarse())$('#gfQ').blur()}});
 $('#gfGrid').addEventListener('scroll',()=>{const g=$('#gfGrid');if(GF.more&&!GF.busy&&!GF.err&&g.scrollTop+g.clientHeight>g.scrollHeight-400)gfLoad(false)});
@@ -3984,7 +4011,7 @@ $('#dcGif').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if
 $('#dcGif').addEventListener('submit',e=>{e.preventDefault();const f=e.target.closest('#gfSet');if(!f)return;
  const k=$('#gfK').value.trim();if(!k){toast('Paste the API key first');return}
  gfSaveKey({prov:(f.querySelector('[name=gfP]:checked')||{}).value||'klipy',key:k},$('#gfSave'))});
-document.addEventListener('click',e=>{if(!e.target.closest('#dcEmo,[data-act=emoji],#dcEmb,#dcQuick'))closeEmo();if(!e.target.closest('#dcGif,#dcGifB'))closeGif();if(!e.target.closest('#dcQuick,#dcEmb,#dcText,#dcSend')){$('#dcQuick').hidden=true}if(!e.target.closest('#dcPop,#dcText'))$('#dcPop').hidden=true});
+document.addEventListener('click',e=>{if(!e.target.closest('#dcEmo,[data-act=emoji],#dcEmb,#dcQuick'))closeEmo();if(!e.target.closest('#dcGif,#dcGifB,#dcAddGif'))closeGif();if(!e.target.closest('#dcAdd,#dcAddMenu'))addMenu(false);if(!e.target.closest('#dcQuick,#dcEmb,#dcText,#dcSend')){$('#dcQuick').hidden=true}if(!e.target.closest('#dcPop,#dcText'))$('#dcPop').hidden=true});
 $('#dcMsgs').addEventListener('scroll',()=>{const b=$('#dcMsgs');CH.stick=b.scrollHeight-b.scrollTop-b.clientHeight<90});
 async function loadOlder(){const first=CH.msgs[0];if(!first)return;const box=$('#dcMsgs'),b=$('#dcOlder');b.disabled=true;b.textContent='Loading…';
  try{const ch=CH.open,r=await call('chatOlder',token,ch,first.ts);if(ch!==CH.open)return;CH.keep=box.scrollHeight-box.scrollTop;CH.msgs=r.msgs.concat(CH.msgs);CH.more=r.more;CH.stick=false;drawMain()}catch(e){b.disabled=false;b.textContent='Load older messages';toast(e.message)}}
