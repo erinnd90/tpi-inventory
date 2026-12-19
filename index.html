@@ -1286,6 +1286,24 @@ input:not([type]){width:100%;border:1px solid var(--line);border-radius:16px;bac
 #account-sec #accInfo{margin:0 4px 18px}
 @media(max-width:600px){#truckAdmin .ci{grid-template-columns:1fr;gap:8px}#truckAdmin .ci>span{justify-content:flex-start!important}#setTrucks-sec>div,#setTechs-sec>div,#setH2-sec>div,#setPrices-sec>div{padding:20px 16px}}
 .dc-cat button .svi{width:20px;height:20px;stroke-width:2.4}
+/* Fleet & Supply menu: tiles like the category grid in the samples; the first one (Log items) is the big orange one */
+.fhome{max-width:900px}
+.fl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:820px){.fl-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.fl-tile{position:relative;display:flex;flex-direction:column;gap:14px;min-height:150px;padding:18px 16px 16px;border-radius:24px;background:var(--card);box-shadow:var(--sh);color:var(--ink);text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+.fl-tile:hover{transform:translateY(-2px);box-shadow:var(--shl)}
+.fl-tile:active{transform:scale(.98)}
+.fl-ic{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:light-dark(#e8f1fc,#132a44);color:light-dark(#0b63c4,#8cc4ff)}
+.fl-ic svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fl-tile:nth-child(3n+2) .fl-ic{background:light-dark(#eaf8ef,#10291c);color:light-dark(#15803d,#6ee7a0)}
+.fl-tile:nth-child(3n) .fl-ic{background:light-dark(#fdf3dc,#2c2410);color:light-dark(#a16207,#fcd34d)}
+.fl-tx b{display:block;font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+.fl-tx small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:4px}
+.fl-go{position:absolute;top:16px;right:16px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--mist);color:var(--mute);font-size:20px;line-height:1;padding-bottom:2px}
+.fl-tile.main{grid-column:1/-1;flex-direction:row;align-items:center;min-height:0;padding:20px 18px;background:var(--og);color:#fff;box-shadow:0 12px 30px rgba(217,80,26,.3)}
+.fl-tile.main .fl-ic{width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.2);color:#fff}
+.fl-tile.main .fl-tx{flex:1}.fl-tile.main .fl-tx b{font-size:20px}.fl-tile.main small{color:rgba(255,255,255,.88);font-size:14px}
+.fl-tile.main .fl-go{position:static;width:44px;height:44px;background:#fff;color:#c2470f;font-size:24px;box-shadow:0 0 0 6px rgba(255,255,255,.18)}
 </style>
 </head>
 <body>
@@ -1300,7 +1318,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="brand"><img src="logo.png" alt="TPI, The Pool Initiative" width="135" height="56"><div><h1>tpiOS</h1>
 <p id="who">Team chat, H2Bro and truck supplies.</p></div></div>
 <nav id="nav" hidden>
-<a href="#chat" id="navChat" data-top="chat" title="Messages"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/></svg><span class="nl">Messages</span><span class="nbadge" id="chatBadge" hidden></span></a><a href="#log" data-top="fleet" title="Fleet &amp; Supply"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5h11v9.5h-11zM13.5 9.5h4l3.5 3.5v3h-7.5"/><circle cx="6.5" cy="17.5" r="1.9"/><circle cx="17.5" cy="17.5" r="1.9"/></svg><span class="nl">Fleet &amp; Supply</span></a><a href="#settings" data-top="settings" title="Settings"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="nl">Settings</span></a>
+<a href="#chat" id="navChat" data-top="chat" title="Messages"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/></svg><span class="nl">Messages</span><span class="nbadge" id="chatBadge" hidden></span></a><a href="#fleet" data-top="fleet" title="Fleet &amp; Supply"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5h11v9.5h-11zM13.5 9.5h4l3.5 3.5v3h-7.5"/><circle cx="6.5" cy="17.5" r="1.9"/><circle cx="17.5" cy="17.5" r="1.9"/></svg><span class="nl">Fleet &amp; Supply</span></a><a href="#settings" data-top="settings" title="Settings"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="nl">Settings</span></a>
 <button type="button" id="reloadBtn" title="Reload to get the newest version" aria-label="Reload app"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg><span> Reload</span></button>
 </nav>
 </div></header>
@@ -1418,6 +1436,11 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <p class="status on" id="chNote" hidden></p>
 <div class="tiles" id="chTiles"></div>
 <div id="chBody"></div>
+</section>
+
+<section id="fleetHome-sec" class="sec">
+<div class="fhome"><p class="pg-big">Fleet &amp; Supply</p><p class="pg-sub">Parts, trucks, inspections and shop stock.</p>
+<div class="fl-grid" id="fleetTiles"></div></div>
 </section>
 
 <section id="setHome-sec" class="sec">
@@ -1837,9 +1860,9 @@ const bagsTxt=(id,u)=>isBag(id)?` (${fmt(u*10)} bags)`:'';
 const galNote=(id,q)=>QUARTER.test(((P[id]&&P[id].name)||'').trim())?` · ${fmt(q*4)} gal`:'';
 const pname=id=>(P[id]&&P[id].name)||'Removed item';
 
-const SECS=['setHome','dash','log','chat','setH2','setPrices','trucks','stock','history','inspect','service','chem','account','setTrucks','setTechs'];
+const SECS=['fleetHome','setHome','dash','log','chat','setH2','setPrices','trucks','stock','history','inspect','service','chem','account','setTrucks','setTechs'];
 // hash route -> section; "admin" routes are hidden from techs
-const ROUTES={'log':{top:'fleet',sec:'log'},'chat':{top:'chat',sec:'chat'},'settings/h2bro':{top:'settings',sec:'setH2',admin:1},'settings/prices':{top:'settings',sec:'setPrices',admin:1},'trucks':{top:'fleet',sec:'dash',admin:1},'trucks/inventory':{top:'fleet',sec:'trucks'},'trucks/inspections':{top:'fleet',sec:'inspect'},'trucks/service':{top:'fleet',sec:'service'},'chemicals':{top:'fleet',sec:'chem',admin:1},
+const ROUTES={'fleet':{top:'fleet',sec:'fleetHome'},'log':{top:'fleet',sec:'log'},'chat':{top:'chat',sec:'chat'},'settings/h2bro':{top:'settings',sec:'setH2',admin:1},'settings/prices':{top:'settings',sec:'setPrices',admin:1},'trucks':{top:'fleet',sec:'dash',admin:1},'trucks/inventory':{top:'fleet',sec:'trucks'},'trucks/inspections':{top:'fleet',sec:'inspect'},'trucks/service':{top:'fleet',sec:'service'},'chemicals':{top:'fleet',sec:'chem',admin:1},
  'stock':{top:'fleet',sec:'stock',admin:1},'stock/reorder':{top:'fleet',sec:'stock',admin:1},'settings':{top:'settings',sec:'setHome'},'settings/account':{top:'settings',sec:'account'},'settings/trucks':{top:'settings',sec:'setTrucks',admin:1},'settings/techs':{top:'settings',sec:'setTechs',admin:1},'settings/history':{top:'settings',sec:'history',admin:1}};
 const isAdm=()=>D&&D.me.role==='admin';
 const canSee=v=>D&&ROUTES[v]&&(isAdm()||!ROUTES[v].admin);
@@ -1848,11 +1871,25 @@ const SUBS=()=>({fleet:isAdm()?[['log','Log items'],['trucks','Trucks'],['trucks
  settings:[]});
 // Settings is a described list (Settings home); each page below it gets a "‹ Settings" back link instead of chips
 const SET_TTL={'settings/account':'My account','settings/trucks':'Trucks','settings/techs':'Techs & accounts','settings/h2bro':'H2Bro','settings/prices':'Supplier prices','settings/history':'History'};
+// Fleet & Supply is a menu (tiles); each page below it gets a "‹ Fleet & Supply" back link like Settings
+const FL_IC={log:'<rect x="5" y="3.5" width="14" height="18" rx="2.5"/><path d="M9 3.5h6v3H9zM8.5 11h7M8.5 14.5h7M8.5 18h4"/>',
+ trucks:'<path d="M2.5 6.5h11v9.5h-11zM13.5 9.5h4l3.5 3.5v3h-7.5"/><circle cx="6.5" cy="17.5" r="1.9"/><circle cx="17.5" cy="17.5" r="1.9"/>',
+ 'trucks/inventory':'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+ 'trucks/inspections':'<rect x="5" y="3.5" width="14" height="18" rx="2.5"/><path d="M9 3.5h6v3H9z"/><path d="m8.8 13.6 2.2 2.2 4.4-4.6"/>',
+ 'trucks/service':'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.3-.4-.4-2.3z"/>',
+ stock:'<path d="M3 21V9l9-5.5L21 9v12"/><path d="M7 21v-8h10v8M7 17h10"/>',
+ chemicals:'<path d="M9 3h6M10 3v6l-5.5 9.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7.5 15h9"/>'};
+const FL_TXT=()=>({log:'Grab, use, return or receive parts and chemicals.',trucks:'Every truck at a glance and inspections to review.',
+ 'trucks/inventory':isAdm()?"What's on each truck right now.":"What's on your truck right now.",'trucks/inspections':isAdm()?'Weekly truck inspections and photos.':'Do your weekly truck inspection.',
+ 'trucks/service':'Oil change, tire and registration reminders.',stock:'Products, shop counts, barcodes and the reorder list.',chemicals:'Chemical cost by tech, truck and pool.'});
+function renderFleetHome(){const t=FL_TXT(),subs=SUBS().fleet;
+ $('#fleetTiles').innerHTML=subs.map(([h,l],i)=>`<a class="fl-tile${i===0?' main':''}" href="#${h}"><span class="fl-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${FL_IC[h]||''}</svg></span><span class="fl-tx"><b>${esc(l)}</b><small>${esc(t[h]||'')}</small></span><span class="fl-go" aria-hidden="true">›</span></a>`).join('')}
 function show(v){const r=ROUTES[v]||{};document.body.classList.toggle('chatting',r.sec==='chat'&&v!=='login');
  for(const n of ['login',...SECS])document.getElementById(n+'-sec').classList.toggle('on',v==='login'?n==='login':n===r.sec);
  for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.dataset.top===r.top);
  const subs=(D&&SUBS()[r.top])||[],sn=$('#subnav');
  if(D&&SET_TTL[v]){sn.hidden=false;sn.innerHTML=`<a class="sback" href="#settings"><span aria-hidden="true">‹</span> Settings</a><span class="scrumb">${esc(SET_TTL[v])}</span>`;return}
+ if(D&&r.top==='fleet'){const it=subs.find(x=>x[0]===v);sn.hidden=v==='fleet';if(v!=='fleet')sn.innerHTML=`<a class="sback" href="#fleet"><span aria-hidden="true">‹</span> Fleet &amp; Supply</a><span class="scrumb">${esc(it?it[1]:'')}</span>`;return}
  sn.hidden=subs.length<2;
  sn.innerHTML=subs.map(([h,l])=>`<a class="chip" href="#${h}"${h===v?' aria-current="page"':''}>${esc(l)}</a>`).join('');}
 function route(){if(!D){show('login');return}let v=location.hash.slice(1);
@@ -1862,7 +1899,7 @@ function route(){if(!D){show('login');return}let v=location.hash.slice(1);
  const legacy={dash:'trucks',inspect:'trucks/inspections',history:'settings/history',account:'settings/account'};if(legacy[v])v=legacy[v];
  if(!canSee(v))v='chat';show(v);render(ROUTES[v].sec);if(v==='stock/reorder')roOpen()}
 addEventListener('hashchange',route);
-function render(sec){if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setHome')renderSetHome();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='service')loadSvc();else if(sec==='chem')loadChem();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat();else if(sec==='setH2')renderH2Setup();else if(sec==='setPrices')renderPrices()}
+function render(sec){if(sec==='fleetHome')renderFleetHome();else if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setHome')renderSetHome();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='service')loadSvc();else if(sec==='chem')loadChem();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat();else if(sec==='setH2')renderH2Setup();else if(sec==='setPrices')renderPrices()}
 
 /* H2Bro private chat (inside Messages). Each chat is saved on this device; past chats live in the Chats panel. */
 const H2_BOT='H2Bro',h2On=()=>chatOn()&&CH.open==='h2bro';
