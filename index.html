@@ -942,7 +942,7 @@ main{padding-top:14px}
 @media(max-width:380px){#nav a,#nav a:hover{width:50px;height:50px;min-height:50px}}
 
 /* buttons, chips, inputs */
-.btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 18px;font-weight:600;box-shadow:0 1px 2px var(--shc)}
+.btn{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 18px;font-weight:600;box-shadow:0 1px 2px var(--shc)}
 .btn:hover{transform:none;background:var(--mist);box-shadow:0 1px 2px var(--shc)}
 .go,.btn.p{background:var(--og);color:#fff;border:0;border-radius:999px;text-shadow:none;text-transform:none;letter-spacing:0;font-weight:700;box-shadow:0 6px 18px rgba(239,108,34,.32)}
 .go{min-height:56px;font-size:17px}
@@ -1195,6 +1195,96 @@ dialog h3{font-weight:800}
 @media(prefers-reduced-motion:reduce){.h2-orb{animation:none}}
 /* sign in */
 #lform{padding:26px 22px 22px;border-radius:28px}
+/* line icons (replace the old emoji buttons) */
+.svi{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn .svi{width:18px;height:18px;margin-right:2px;vertical-align:-3px}
+.dc-hb .svi,.dc-plus .svi,.dc-emb .svi,.dc-newc .svi{width:21px;height:21px;vertical-align:middle}
+.dc-hb{display:inline-grid;place-items:center;font-size:0}
+.dc-hb i{font-size:11px;font-style:normal;font-weight:700}
+.dc-thb{position:relative}.dc-thb i:not(:empty){position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;border-radius:999px;background:var(--o);color:#fff;display:grid;place-items:center;padding:0 4px}
+.dc-plus,.dc-emb{display:grid;place-items:center;font-size:0}
+.dc-emb{filter:none;opacity:1;color:var(--mute)}.dc-emb:hover,.dc-emb[aria-expanded=true]{color:var(--o)}
+.dc-send{display:grid;place-items:center}.dc-send .svi{width:19px;height:19px;margin:1px 0 0 -2px}
+.dc-play{padding-left:3px}.dc-play .svi{width:24px;height:24px}
+.dc-fc .dc-play .svi{width:15px;height:15px}
+.dc-fc span .svi{width:28px;height:28px;color:var(--mute)}
+.dc-a.file span{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--card);color:var(--o)}.dc-a.file span .svi{width:22px;height:22px}
+.dc-call>span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:light-dark(#e9f8ef,#10291c);color:#16a34a}.dc-call>span .svi{width:22px;height:22px}
+.dc-call.miss>span{background:var(--warnbg);color:var(--warn)}
+.dc-start .big{color:var(--mute)}.dc-start .big .svi{width:34px;height:34px}
+.dc-it .dc-hash .svi{width:19px;height:19px}.dc-pv .svi{width:17px;height:17px;vertical-align:middle}
+.dc-head .dc-hash .svi{width:22px;height:22px;vertical-align:middle}
+.dc-lock .svi{width:16px;height:16px;color:var(--mute)}.dc-lock{opacity:1}
+.th-row .ic .svi{width:22px;height:22px;color:var(--mute)}
+.dc-tools button .svi{width:19px;height:19px;vertical-align:middle}
+.dc-sendmenu button .svi{width:19px;height:19px;margin-right:8px;color:var(--mute)}
+.dc-schbar .svi,.sch-it b .svi{color:var(--o)}
+.mr-tag .svi,.kb-tag .svi,.kb-save .svi{width:14px;height:14px}
+.call-ib .svi{width:26px;height:26px}.call-ib.off{color:#111}
+.call-top .call-ib .svi{width:22px;height:22px}
+.call-ring-i .svi{width:26px;height:26px;vertical-align:middle}
+.pph-box .svi{width:30px;height:30px}
+.dc-padd .svi{width:18px;height:18px}
+.h2-hi .svi{width:18px;height:18px}
+#reloadBtn .svi{width:20px;height:20px}
+#reloadBtn.spin .svi{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+label.chk .svi,.chmem .svi,dialog label .svi{width:16px;height:16px;color:var(--mute)}
+
+/* H2Bro animation: a living orb (swirling light, breathing, ripples) and a thinking orb while it answers */
+.h2-orb{position:relative;isolation:isolate}
+.h2-orb::before{content:"";position:absolute;inset:6%;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,240,210,.0),rgba(255,226,180,.75),rgba(255,140,60,0) 35%,rgba(255,250,235,.55) 60%,rgba(255,160,80,0) 80%,rgba(255,240,210,0));filter:blur(9px);mix-blend-mode:screen;animation:orbSpin 7s linear infinite}
+.h2-orb::after{content:"";position:absolute;inset:-14%;border-radius:50%;border:2px solid rgba(239,108,34,.45);animation:orbRing 3.2s cubic-bezier(.2,.6,.3,1) infinite;z-index:-1}
+.h2-hero{position:relative}
+.h2-hero .h2-orb{box-shadow:0 0 70px rgba(239,108,34,.55),0 0 140px rgba(239,108,34,.25),inset -12px -16px 34px rgba(60,12,0,.45),0 0 0 0 rgba(239,108,34,.0)}
+@keyframes orbSpin{to{transform:rotate(360deg)}}
+@keyframes orbRing{0%{transform:scale(.86);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.h2-hero h3,.h2-hero>p,.h2-card,.h2-tip{animation:riseIn .6s cubic-bezier(.2,.8,.2,1) both}
+.h2-hero>p{animation-delay:.08s}.h2-card:nth-child(1){animation-delay:.14s}.h2-card:nth-child(2){animation-delay:.2s}.h2-card:nth-child(3){animation-delay:.26s}.h2-card:nth-child(4){animation-delay:.32s}.h2-tip{animation-delay:.38s}
+.h2-orb{animation:orb 4.5s ease-in-out infinite,orbIn .8s cubic-bezier(.2,.9,.3,1.2) backwards}
+@keyframes orbIn{from{transform:scale(.4);opacity:0}}
+@keyframes riseIn{from{transform:translateY(14px);opacity:0}}
+.h2-mini{position:relative;flex:none;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff3e0 0%,#ffb067 26%,#ef6c22 56%,#9e3109 100%);box-shadow:0 0 14px rgba(239,108,34,.6);animation:miniPulse 1.3s ease-in-out infinite}
+.h2-mini::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(239,108,34,.55);animation:orbRing 1.3s ease-out infinite}
+@keyframes miniPulse{0%,100%{transform:scale(.92)}50%{transform:scale(1.08);box-shadow:0 0 22px rgba(239,108,34,.8)}}
+.h2-think{display:flex;align-items:center;gap:12px}
+.h2-shim{background:linear-gradient(90deg,var(--mute) 0%,var(--mute) 35%,var(--o) 50%,var(--mute) 65%,var(--mute) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 1.8s linear infinite;font-weight:600}
+.h2-shim b{color:inherit}
+@keyframes shim{from{background-position:100% 0}to{background-position:-150% 0}}
+.dc-typing{gap:12px}
+/* the H2Bro card on Messages: orb breathes and a soft light sweeps across */
+#dcBotIt .av.bot{animation:miniPulse 2.6s ease-in-out infinite}
+#dcBotIt::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-18deg);animation:sweep 5s ease-in-out infinite;pointer-events:none}
+@keyframes sweep{0%,55%{left:-60%}85%,100%{left:130%}}
+.dc-head .av.bot{animation:miniPulse 2.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.h2-orb,.h2-orb::before,.h2-orb::after,.h2-mini,.h2-mini::after,.h2-shim,#dcBotIt .av.bot,#dcBotIt::after,.dc-head .av.bot,.h2-hero h3,.h2-hero>p,.h2-card,.h2-tip{animation:none!important}}
+/* Settings: same look as the rest of the app (page title, everything in rounded cards) */
+.pg-big{margin:6px 4px 2px;font-size:clamp(30px,8.6vw,38px);font-weight:800;letter-spacing:-.035em;line-height:1.1}
+.pg-sub{margin:0 4px 18px;color:var(--mute);font-size:14.5px}
+.shome .srow.me{background:var(--og);color:#fff;border-radius:24px}
+.shome .srow.me .stx small{color:rgba(255,255,255,.88)}
+.shome .srow.me .sgo{background:rgba(255,255,255,.22);color:#fff}
+.shome .srow.me .av{box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.shome .slist:has(.srow.me){background:none;box-shadow:0 12px 30px rgba(217,80,26,.3)}
+#setTrucks-sec>div,#setTechs-sec>div,#setH2-sec>div,#setPrices-sec>div{background:var(--card);border-radius:26px;box-shadow:var(--sh);padding:22px 20px;margin:0 0 16px!important}
+#setTrucks-sec h3,#setTechs-sec h3,#setH2-sec h3,#setPrices-sec h3{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+#setTrucks-sec .muted,#setTechs-sec>div>.muted,#setH2-sec>div>.muted,#setPrices-sec>div>.muted{font-size:14px;line-height:1.5}
+#h2Stat,#spStat{background:var(--mist)!important;box-shadow:none!important;border-radius:18px;border:0}
+#truckAdmin,#team{background:var(--mist);border-radius:20px;padding:4px 0;margin-top:14px}
+#truckAdmin .ci,#team .ci{border-bottom:1px solid var(--line)}
+#truckAdmin .ci:last-child,#team .ci:last-child{border-bottom:0}
+#truckAdmin .ci>div{font-weight:700}#truckAdmin .ci small{font-weight:500}
+#truckAdmin .ci .btn{min-height:38px;padding:6px 14px;font-size:14px}
+#team select{width:auto;min-width:140px;min-height:42px}
+#people .panel{background:var(--mist);box-shadow:none;border-radius:20px}
+#addTruck{align-items:center}
+#setPrices-sec #spList{box-shadow:none;background:none}
+.hist{background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:4px 18px}
+.hist li:last-child{border-bottom:0}
+input:not([type]){width:100%;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 1px 2px var(--shc);min-height:50px;padding:12px 14px;font-size:16px}
+#account-sec .shome #accName{display:block;font-size:clamp(30px,8.6vw,38px)!important;margin:6px 4px 2px}
+#account-sec #accInfo{margin:0 4px 18px}
+@media(max-width:600px){#truckAdmin .ci{grid-template-columns:1fr;gap:8px}#truckAdmin .ci>span{justify-content:flex-start!important}#setTrucks-sec>div,#setTechs-sec>div,#setH2-sec>div,#setPrices-sec>div{padding:20px 16px}}
 </style>
 </head>
 <body>
@@ -1210,7 +1300,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <p id="who">Team chat, H2Bro and truck supplies.</p></div></div>
 <nav id="nav" hidden>
 <a href="#chat" id="navChat" data-top="chat" title="Messages"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/></svg><span class="nl">Messages</span><span class="nbadge" id="chatBadge" hidden></span></a><a href="#log" data-top="fleet" title="Fleet &amp; Supply"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5h11v9.5h-11zM13.5 9.5h4l3.5 3.5v3h-7.5"/><circle cx="6.5" cy="17.5" r="1.9"/><circle cx="17.5" cy="17.5" r="1.9"/></svg><span class="nl">Fleet &amp; Supply</span></a><a href="#settings" data-top="settings" title="Settings"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="nl">Settings</span></a>
-<button type="button" id="reloadBtn" title="Reload to get the newest version" aria-label="Reload app">↻<span> Reload</span></button>
+<button type="button" id="reloadBtn" title="Reload to get the newest version" aria-label="Reload app"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg><span> Reload</span></button>
 </nav>
 </div></header>
 <main>
@@ -1240,7 +1330,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="acts" id="acts"></div>
 <div id="truckWrap"><label class="l" id="truckLbl">Truck</label><div class="chips" id="trucks"></div><p class="muted" id="truckNote" hidden></p></div>
 <label class="l" for="q">Items <span class="muted" style="font-weight:400">(search, tap an item, then set how many with − / +)</span></label>
-<div class="srow"><div class="search"><input id="q" type="search" placeholder="Search by name or part number" autocomplete="off"><div class="res" id="res" hidden></div></div><button type="button" class="btn p scanb" id="qScan">📷 Scan</button></div>
+<div class="srow"><div class="search"><input id="q" type="search" placeholder="Search by name or part number" autocomplete="off"><div class="res" id="res" hidden></div></div><button type="button" class="btn p scanb" id="qScan"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg> Scan</button></div>
 <div class="cart" id="cart"></div>
 <div id="custWrap" hidden><label class="l" for="cust">Customer or job</label><input id="cust" type="text" placeholder="Customer name or address"></div>
 <label class="l" for="note">Note (optional)</label><input id="note" type="text" placeholder="Anything the office should know">
@@ -1265,7 +1355,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <h3 style="margin-bottom:10px">All products</h3>
 <div class="tools">
 <input type="search" id="sq" placeholder="Search products or part #">
-<button class="btn scanb" id="sScan" hidden>📷 Scan</button><button class="btn p" id="bxBtn" hidden>🔗 Link barcodes</button><button class="btn" id="lblBtn" hidden>🏷 Labels</button><button class="btn" id="pAdd" hidden>＋ Add product</button><button class="btn" id="peToggle" hidden>Edit all products</button><button class="btn p" id="rcToggle" hidden>Recount</button>
+<button class="btn scanb" id="sScan" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg> Scan</button><button class="btn p" id="bxBtn" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg> Link barcodes</button><button class="btn" id="lblBtn" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.2V4h8.2l9.8 9.8-8.2 8.2z"/><circle cx="7.6" cy="8.6" r="1.5"/></svg> Labels</button><button class="btn" id="pAdd" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add product</button><button class="btn" id="peToggle" hidden>Edit all products</button><button class="btn p" id="rcToggle" hidden>Recount</button>
 </div>
 <div class="seg" id="stypes"></div>
 <div id="slist"></div>
@@ -1303,9 +1393,9 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="ihint" id="iSvc" hidden></div>
 <div id="iChecks"></div>
 <label class="l" for="iNotes">Any other issues we need to know about?</label><textarea id="iNotes" style="min-height:80px"></textarea>
-<label class="l" for="pExt">Photos of exterior and truck bed (at least one)</label><div class="phpick"><label class="btn"><span class="oncam">📷 Take photo</span><span class="offcam">Choose photos</span><input id="pExt" type="file" accept="image/*" capture="environment" multiple hidden data-kind="exterior"></label><button type="button" class="btn" data-gal="#pExt">🖼️ Gallery</button><small class="muted" id="nExt"></small></div><div class="dc-files phthumbs" id="tExt" data-kind="exterior" hidden></div>
-<label class="l" for="pInt">Photos of interior, front and back seat (at least one)</label><div class="phpick"><label class="btn"><span class="oncam">📷 Take photo</span><span class="offcam">Choose photos</span><input id="pInt" type="file" accept="image/*" capture="environment" multiple hidden data-kind="interior"></label><button type="button" class="btn" data-gal="#pInt">🖼️ Gallery</button><small class="muted" id="nInt"></small></div><div class="dc-files phthumbs" id="tInt" data-kind="interior" hidden></div>
-<label class="l" for="pIss">Photos of any problems: tires, windshield, dash lights (optional)</label><div class="phpick"><label class="btn"><span class="oncam">📷 Take photo</span><span class="offcam">Choose photos</span><input id="pIss" type="file" accept="image/*" capture="environment" multiple hidden data-kind="issue"></label><button type="button" class="btn" data-gal="#pIss">🖼️ Gallery</button><small class="muted" id="nIss"></small></div><div class="dc-files phthumbs" id="tIss" data-kind="issue" hidden></div>
+<label class="l" for="pExt">Photos of exterior and truck bed (at least one)</label><div class="phpick"><label class="btn"><span class="oncam"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg> Take photo</span><span class="offcam">Choose photos</span><input id="pExt" type="file" accept="image/*" capture="environment" multiple hidden data-kind="exterior"></label><button type="button" class="btn" data-gal="#pExt"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg> Gallery</button><small class="muted" id="nExt"></small></div><div class="dc-files phthumbs" id="tExt" data-kind="exterior" hidden></div>
+<label class="l" for="pInt">Photos of interior, front and back seat (at least one)</label><div class="phpick"><label class="btn"><span class="oncam"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg> Take photo</span><span class="offcam">Choose photos</span><input id="pInt" type="file" accept="image/*" capture="environment" multiple hidden data-kind="interior"></label><button type="button" class="btn" data-gal="#pInt"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg> Gallery</button><small class="muted" id="nInt"></small></div><div class="dc-files phthumbs" id="tInt" data-kind="interior" hidden></div>
+<label class="l" for="pIss">Photos of any problems: tires, windshield, dash lights (optional)</label><div class="phpick"><label class="btn"><span class="oncam"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg> Take photo</span><span class="offcam">Choose photos</span><input id="pIss" type="file" accept="image/*" capture="environment" multiple hidden data-kind="issue"></label><button type="button" class="btn" data-gal="#pIss"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg> Gallery</button><small class="muted" id="nIss"></small></div><div class="dc-files phthumbs" id="tIss" data-kind="issue" hidden></div>
 <button class="go" id="iSave">Submit inspection</button>
 </form>
 <h3 style="margin-top:36px" id="iListTtl">Past inspections</h3>
@@ -1314,7 +1404,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 </section>
 
 <section id="service-sec" class="sec">
-<div class="tools"><button type="button" class="btn p" id="svNew">＋ Log service</button><span class="muted" id="svIntro"></span></div>
+<div class="tools"><button type="button" class="btn p" id="svNew"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Log service</button><span class="muted" id="svIntro"></span></div>
 <div class="svgrid" id="svTrucks"></div>
 <h3 style="margin-top:32px" id="svListTtl">Service history</h3>
 <div class="tools" id="svTools"><select id="svTruckF" aria-label="Truck"><option value="">All trucks</option></select><select id="svTypeF" aria-label="Type"><option value="">Everything</option></select></div>
@@ -1331,6 +1421,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 
 <section id="setHome-sec" class="sec">
 <div class="shome">
+<p class="pg-big">Settings</p><p class="pg-sub">Your account, the team, the trucks and this phone.</p>
 <div class="sgrp"><div class="slist">
 <a class="srow me" href="#settings/account"><span id="shAv"></span><span class="stx"><b id="shName">My account</b><small id="shInfo"></small><small>Your profile picture and password</small></span><span class="sgo" aria-hidden="true">›</span></a>
 </div></div>
@@ -1357,7 +1448,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <p class="muted" id="accInfo"></p>
 <div class="sgrp"><div class="slist">
 <div class="srow sav"><span id="accAv"></span><span class="stx"><b>Profile picture</b><small>Shows next to your messages in Messages.</small>
-<span class="sbtns"><label class="btn" id="avPick">Change photo<input type="file" id="avFile" accept="image/*" capture="user" hidden></label><button class="btn" type="button" data-gal="#avFile">🖼️ Gallery</button><button class="btn" id="avDel" type="button" hidden>Remove photo</button></span></span></div>
+<span class="sbtns"><label class="btn" id="avPick">Change photo<input type="file" id="avFile" accept="image/*" capture="user" hidden></label><button class="btn" type="button" data-gal="#avFile"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg> Gallery</button><button class="btn" id="avDel" type="button" hidden>Remove photo</button></span></span></div>
 <button type="button" class="srow" id="pwShow"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4"/><path d="M10.5 12.5 20 3M16.5 6.5l3 3M14 9l2 2"/></svg></span><span class="stx"><b>Change password</b><small>Pick a new password for signing in. You&#39;ll need your current one.</small></span><span class="sgo" aria-hidden="true">›</span></button>
 </div></div>
 <dialog id="pwdlg" aria-labelledby="pwTitle"><form id="pwform">
@@ -1443,16 +1534,16 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="dc-me" id="dcMe"></div>
 </aside>
 <div class="dc-main" id="dcMain">
-<div class="dc-head"><button type="button" class="dc-back" id="dcBack" aria-label="Back to channels">‹</button><span id="dcHIcon"></span><b id="dcTitle"></b><span class="dc-desc" id="dcDesc"></span><button type="button" class="dc-hb dc-thb" id="dcThr" title="Threads in this channel" aria-label="Threads in this channel" aria-haspopup="dialog" hidden>🧵<i id="dcThrN"></i></button><button type="button" class="dc-hb dc-callb" id="dcCall" title="Start a video call" aria-label="Start a video call" hidden>📹</button><button type="button" class="dc-hb" id="dcBell" hidden></button><button type="button" class="btn dc-newc" id="h2Hist" hidden aria-haspopup="dialog">🕘 <span>Chats</span></button><button type="button" class="btn dc-newc" id="h2New" hidden>＋ <span>New chat</span></button><button type="button" class="dc-hb" id="dcGear" title="Channel settings" aria-label="Channel settings" hidden>⚙</button></div>
+<div class="dc-head"><button type="button" class="dc-back" id="dcBack" aria-label="Back to channels">‹</button><span id="dcHIcon"></span><b id="dcTitle"></b><span class="dc-desc" id="dcDesc"></span><button type="button" class="dc-hb dc-thb" id="dcThr" title="Threads in this channel" aria-label="Threads in this channel" aria-haspopup="dialog" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg><i id="dcThrN"></i></button><button type="button" class="dc-hb dc-callb" id="dcCall" title="Start a video call" aria-label="Start a video call" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7v10l-5.5-3.5"/></svg></button><button type="button" class="dc-hb" id="dcBell" hidden></button><button type="button" class="btn dc-newc" id="h2Hist" hidden aria-haspopup="dialog"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg> <span>Chats</span></button><button type="button" class="btn dc-newc" id="h2New" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> <span>New chat</span></button><button type="button" class="dc-hb" id="dcGear" title="Channel settings" aria-label="Channel settings" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
 <div id="dcCallBar"></div>
 <div class="dc-msgs" id="dcMsgs" aria-live="polite"></div>
 <div class="dc-botp" id="dcBot">
 <div class="h2-list" id="h2List" aria-live="polite"></div>
-<div class="h2-comp"><div class="dc-files" id="h2Files"></div><form class="dc-box h2-box" id="h2Form"><label class="dc-plus h2-cam" title="Send H2Bro a photo" aria-label="Send H2Bro a photo">📷<input type="file" id="h2File" accept="image/*" capture="environment" multiple hidden></label><button type="button" class="dc-plus h2-cam" data-gal="#h2File" title="Pick photos from the gallery" aria-label="Pick photos from the gallery">🖼️</button><textarea id="h2In" rows="1" maxlength="2000" placeholder="Message H2Bro" aria-label="Your question for H2Bro" enterkeyhint="send"></textarea><button class="dc-send" id="h2Go" aria-label="Ask H2Bro" disabled>➤</button></form>
+<div class="h2-comp"><div class="dc-files" id="h2Files"></div><form class="dc-box h2-box" id="h2Form"><label class="dc-plus h2-cam" title="Send H2Bro a photo" aria-label="Send H2Bro a photo"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" id="h2File" accept="image/*" capture="environment" multiple hidden></label><button type="button" class="dc-plus h2-cam" data-gal="#h2File" title="Pick photos from the gallery" aria-label="Pick photos from the gallery"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></button><textarea id="h2In" rows="1" maxlength="2000" placeholder="Message H2Bro" aria-label="Your question for H2Bro" enterkeyhint="send"></textarea><button class="dc-send" id="h2Go" aria-label="Ask H2Bro" disabled><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5 10.5 13.5"/><path d="M21.5 2.5 14.6 21.6l-4.1-8.1-8.1-4.1z"/></svg></button></form>
 <div class="h2-voice"><label for="h2V">Voice</label><select id="h2V" aria-describedby="h2VB"><option value="">Loading…</option></select><small class="muted" id="h2VB"></small></div></div>
 <div class="h2-hist" id="h2HistP" hidden role="dialog" aria-label="Past H2Bro chats">
-<div class="h2-hist-top"><b>Your H2Bro chats</b><button type="button" class="dc-hb" id="h2HistX" aria-label="Close">✕</button></div>
-<div class="h2-hist-tools"><input type="search" id="h2HistQ" placeholder="Search your chats" autocomplete="off" aria-label="Search your chats"><button type="button" class="btn p" id="h2HistNew">＋ New chat</button></div>
+<div class="h2-hist-top"><b>Your H2Bro chats</b><button type="button" class="dc-hb" id="h2HistX" aria-label="Close"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="h2-hist-tools"><input type="search" id="h2HistQ" placeholder="Search your chats" autocomplete="off" aria-label="Search your chats"><button type="button" class="btn p" id="h2HistNew"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New chat</button></div>
 <div class="h2-hist-list" id="h2HistL"></div>
 <p class="muted h2-hist-note">Chats are saved on this phone or computer. After 8 quiet hours H2Bro starts a fresh chat on its own.</p>
 </div>
@@ -1460,11 +1551,11 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="dc-comp" id="dcComp">
 <div id="dcSchBar"></div><div id="dcBar"></div>
 <div class="dc-files" id="dcFiles"></div>
-<div class="dc-box" id="dcBox"><label class="dc-plus" title="Add photos, videos or files" aria-label="Add photos, videos or files">+<input type="file" id="dcFile" multiple hidden></label><label class="dc-plus dc-cam" title="Take a photo" aria-label="Take a photo">📷<input type="file" id="dcCam" accept="image/*" capture="environment" hidden></label><textarea id="dcText" rows="1" placeholder="Message" aria-label="Message" enterkeyhint="send"></textarea><button type="button" class="dc-gifb" id="dcGifB" aria-label="GIFs" aria-expanded="false" title="GIFs">GIF</button><button type="button" class="dc-emb" id="dcEmb" aria-label="Emoji" aria-expanded="false" title="Emoji">😊</button><button type="button" class="dc-send" id="dcSend" aria-label="Send" disabled>➤</button></div>
+<div class="dc-box" id="dcBox"><label class="dc-plus" title="Add photos, videos or files" aria-label="Add photos, videos or files"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><input type="file" id="dcFile" multiple hidden></label><label class="dc-plus dc-cam" title="Take a photo" aria-label="Take a photo"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" id="dcCam" accept="image/*" capture="environment" hidden></label><textarea id="dcText" rows="1" placeholder="Message" aria-label="Message" enterkeyhint="send"></textarea><button type="button" class="dc-gifb" id="dcGifB" aria-label="GIFs" aria-expanded="false" title="GIFs">GIF</button><button type="button" class="dc-emb" id="dcEmb" aria-label="Emoji" aria-expanded="false" title="Emoji"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 14.2s1.5 2.1 4 2.1 4-2.1 4-2.1"/><path d="M9 9.3h.01M15 9.3h.01"/></svg></button><button type="button" class="dc-send" id="dcSend" aria-label="Send" disabled><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5 10.5 13.5"/><path d="M21.5 2.5 14.6 21.6l-4.1-8.1-8.1-4.1z"/></svg></button></div>
 <div class="dc-ro" id="dcRO" hidden></div>
 <div class="dc-pop" id="dcPop" hidden></div>
 <div class="dc-quick" id="dcQuick" hidden></div>
-<div class="dc-sendmenu" id="dcSendMenu" hidden role="menu"><button type="button" role="menuitem" data-sm="must" id="dcSmMust" hidden>📌 Send as must read</button><button type="button" role="menuitem" data-sm="sched">🕒 Schedule message</button><button type="button" role="menuitem" data-sm="send">➤ Send now</button></div>
+<div class="dc-sendmenu" id="dcSendMenu" hidden role="menu"><button type="button" role="menuitem" data-sm="must" id="dcSmMust" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6l-1 6.2 3.2 3.3H6.8L10 9.7z"/><path d="M12 13v8"/></svg> Send as must read</button><button type="button" role="menuitem" data-sm="sched"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg> Schedule message</button><button type="button" role="menuitem" data-sm="send"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5 10.5 13.5"/><path d="M21.5 2.5 14.6 21.6l-4.1-8.1-8.1-4.1z"/></svg> Send now</button></div>
 <div class="dc-emo dc-gif" id="dcGif" hidden role="dialog" aria-label="GIFs"><div class="em-top"><input type="search" id="gfQ" placeholder="Search GIFs" autocomplete="off" enterkeyhint="search" aria-label="Search GIFs"></div><div class="gf-grid" id="gfGrid"><div class="gf-cols" id="gfCols"><div></div><div></div></div><div class="em-none" id="gfMsg"></div></div><div class="em-foot gf-foot" id="gfFoot"></div></div>
 <div class="dc-emo" id="dcEmo" hidden role="dialog" aria-label="Emoji"><div class="em-top"><input type="search" id="emQ" placeholder="Search emoji" autocomplete="off" aria-label="Search emoji"></div><div class="em-tabs" id="emTabs"></div><div class="em-grid" id="emGrid"></div><div class="em-foot" id="emFoot"></div></div>
 </div>
@@ -1506,7 +1597,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div id="svRegWrap" hidden><label class="l" for="svReg">New registration runs out on</label><input type="date" id="svReg"></div>
 <div id="svCostWrap"><label class="l" for="svCost">Cost ($, optional)</label><input type="number" id="svCost" inputmode="decimal" min="0" step="any"></div>
 <label class="l" for="svNotes">Notes (shop, oil type, which tires)</label><textarea id="svNotes" style="min-height:70px" maxlength="1000"></textarea>
-<label class="l" for="svPh">Receipt photo (optional)</label><div class="phpick"><label class="btn"><span class="oncam">📷 Take photo</span><span class="offcam">Choose photos</span><input type="file" id="svPh" accept="image/*" capture="environment" multiple hidden></label><button type="button" class="btn" data-gal="#svPh">🖼️ Gallery</button><small class="muted" id="svPhN"></small></div><div class="dc-files phthumbs" id="svPhT" hidden></div>
+<label class="l" for="svPh">Receipt photo (optional)</label><div class="phpick"><label class="btn"><span class="oncam"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg> Take photo</span><span class="offcam">Choose photos</span><input type="file" id="svPh" accept="image/*" capture="environment" multiple hidden></label><button type="button" class="btn" data-gal="#svPh"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg> Gallery</button><small class="muted" id="svPhN"></small></div><div class="dc-files phthumbs" id="svPhT" hidden></div>
 <div class="svhint" id="svNext" hidden></div>
 <p id="svErr" hidden></p>
 <div class="drow"><button type="button" class="btn" id="svCancel">Cancel</button><button class="btn p" id="svSave">Save</button></div>
@@ -1525,14 +1616,14 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 
 <dialog id="pdlg"><form id="pform">
 <h3 id="pttl">Edit product</h3>
-<div class="pphoto"><button type="button" id="pPhBox" class="pph-box" aria-label="Product photo"><img id="pPhImg" alt="" hidden><span id="pPhNone">📷<small>No photo</small></span></button>
-<div class="pph-act"><label class="btn" id="pPhAdd">Add photo<input type="file" id="pPhFile" accept="image/*" capture="environment" hidden></label><button type="button" class="btn" data-gal="#pPhFile">🖼️ Gallery</button><button type="button" class="btn" id="pPhDel" hidden>Remove</button><small class="muted" id="pPhNote"></small></div></div>
+<div class="pphoto"><button type="button" id="pPhBox" class="pph-box" aria-label="Product photo"><img id="pPhImg" alt="" hidden><span id="pPhNone"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg><small>No photo</small></span></button>
+<div class="pph-act"><label class="btn" id="pPhAdd">Add photo<input type="file" id="pPhFile" accept="image/*" capture="environment" hidden></label><button type="button" class="btn" data-gal="#pPhFile"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg> Gallery</button><button type="button" class="btn" id="pPhDel" hidden>Remove</button><small class="muted" id="pPhNote"></small></div></div>
 <label class="l" for="pName">Name</label><input type="text" id="pName" required maxlength="150" autocomplete="off">
 <div class="row2"><div><label class="l" for="pType">Category</label><input type="text" id="pType" list="pTypes" maxlength="60" autocomplete="off" placeholder="Pick or type a new one"></div>
 <div><label class="l" for="pPart">Part #</label><input type="text" id="pPart" maxlength="60" autocomplete="off"></div></div>
 <label class="l" for="pGroup">Same part, other brands <span class="muted" style="font-weight:400">(optional group name, like "C&amp;C air relief valve")</span></label><input type="text" id="pGroup" list="pGroups" maxlength="80" autocomplete="off" placeholder="Leave blank if there's only one brand"><datalist id="pGroups"></datalist>
 <div class="pcodes" id="pCodes" hidden><label class="l">Scan codes</label><div class="muted" style="font-size:13px">SKU <b id="pSku"></b> (on its printed label) and the barcodes from the package.</div><div class="cl" id="pCodeList"></div>
-<div class="bt"><button type="button" class="btn" id="pCodeScan">📷 Add a barcode</button><button type="button" class="btn" id="pLabel">🏷 Print label</button></div></div>
+<div class="bt"><button type="button" class="btn" id="pCodeScan"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg> Add a barcode</button><button type="button" class="btn" id="pLabel"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.2V4h8.2l9.8 9.8-8.2 8.2z"/><circle cx="7.6" cy="8.6" r="1.5"/></svg> Print label</button></div></div>
 <div class="row2"><div><label class="l" for="pMin">Min stock (reorder at)</label><input type="number" id="pMin" step="any" min="0" inputmode="decimal"></div>
 <div><label class="l" for="pCost">Cost each ($)</label><input type="number" id="pCost" step="any" min="0" inputmode="decimal"></div></div>
 <div class="row2"><div><label class="l" for="pCount" id="pCountL">Shop count now</label><input type="number" id="pCount" step="any" min="0" inputmode="decimal"></div>
@@ -1603,11 +1694,11 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <label class="l" for="chName">Channel name</label><input id="chName" type="text" maxlength="30" placeholder="e.g. repairs" autocomplete="off">
 <label class="l" for="chDesc">What it's for (optional)</label><input id="chDesc" type="text" maxlength="200" autocomplete="off">
 <label class="l">Who can see it</label>
-<div class="rad" style="margin-bottom:4px"><label><input type="radio" name="chSee" value="everyone" checked> Everyone</label><label><input type="radio" name="chSee" value="admins"> 🔒 Only admins</label><label><input type="radio" name="chSee" value="members"> 🔒 Only people I pick</label></div>
+<div class="rad" style="margin-bottom:4px"><label><input type="radio" name="chSee" value="everyone" checked> Everyone</label><label><input type="radio" name="chSee" value="admins"> <svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Only admins</label><label><input type="radio" name="chSee" value="members"> <svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Only people I pick</label></div>
 <div id="chMem" class="chmem" hidden></div>
 <label class="l">Who can post</label>
 <div class="rad"><label><input type="radio" name="chPost" value="everyone" checked> Everyone</label><label><input type="radio" name="chPost" value="admins"> Only admins (everyone can read)</label></div>
-<label class="l">Threads 🧵</label>
+<label class="l">Threads</label>
 <div class="rad" style="margin-bottom:4px"><label><input type="radio" name="chThr" value="off" checked> Off: no threads in this channel</label><label><input type="radio" name="chThr" value="everyone"> On: anyone can start a thread</label><label><input type="radio" name="chThr" value="admins"> On: only admins start threads</label><label><input type="radio" name="chThr" value="members"> On: only people I pick start threads</label></div>
 <div id="chThrWho" class="chmem" hidden></div>
 <p id="chErr" hidden style="color:var(--warn);font-weight:600;margin:12px 0 0"></p>
@@ -1620,7 +1711,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div id="thFrom"></div>
 <label class="l" for="thName">Thread name</label><input id="thName" type="text" maxlength="80" placeholder="e.g. Smith pool, green to clean" autocomplete="off">
 <label class="l">Who can see it</label>
-<div class="rad" style="margin-bottom:4px"><label><input type="radio" name="thSee" value="pub" checked> <span id="thPubL">Everyone in the channel</span></label><label><input type="radio" name="thSee" value="priv"> 🔒 Private: only people I add</label></div>
+<div class="rad" style="margin-bottom:4px"><label><input type="radio" name="thSee" value="pub" checked> <span id="thPubL">Everyone in the channel</span></label><label><input type="radio" name="thSee" value="priv"> <svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Private: only people I add</label></div>
 <div id="thMem" class="chmem" hidden></div>
 <p class="th-info" id="thInfo" hidden></p>
 <p id="thErr" hidden style="color:var(--warn);font-weight:600;margin:12px 0 0"></p>
@@ -1628,7 +1719,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 </form></dialog>
 
 <dialog id="kbDlg" aria-labelledby="kbTtl"><form method="dialog">
-<h3 id="kbTtl">📗 Save to knowledge base</h3>
+<h3 id="kbTtl">Save to knowledge base</h3>
 <p class="muted" id="kbWhere" style="margin:-4px 0 10px"></p>
 <div id="kbFrom"></div>
 <div id="kbBody">
@@ -1643,14 +1734,14 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 
 <dialog id="thList"><form method="dialog">
 <h3 id="thLTtl">Threads</h3>
-<p class="muted" style="margin:-4px 0 12px">Side conversations in this channel. 🔒 threads are only seen by the people in them.</p>
-<button type="button" class="btn p" id="thNew" style="margin-bottom:6px">＋ New thread</button>
+<p class="muted" style="margin:-4px 0 12px">Side conversations in this channel. Locked <svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> threads are only seen by the people in them.</p>
+<button type="button" class="btn p" id="thNew" style="margin-bottom:6px"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New thread</button>
 <div id="thItems"></div>
 <div class="drow"><button class="btn" value="cancel">Close</button></div>
 </form></dialog>
 
 <dialog id="mustDlg"><form method="dialog">
-<span class="mr-tag">📌 Must read</span>
+<span class="mr-tag"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6l-1 6.2 3.2 3.3H6.8L10 9.7z"/><path d="M12 13v8"/></svg> Must read</span>
 <div class="mr-from" id="mustFrom"></div>
 <div class="mr-body dc-txt" id="mustBody"></div>
 <p class="muted" id="mustNote" style="margin:0 0 6px"></p>
@@ -1660,7 +1751,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <h3>Who has read it</h3>
 <p class="muted" id="mrWhoSub" style="margin:-4px 0 6px"></p>
 <div id="mrWhoList"></div>
-<div class="drow"><button class="btn" value="cancel">Close</button><button type="button" class="btn p" id="mrNudge">🔔 Nudge the rest</button></div>
+<div class="drow"><button class="btn" value="cancel">Close</button><button type="button" class="btn p" id="mrNudge"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Nudge the rest</button></div>
 </form></dialog>
 <dialog id="schDlg"><form method="dialog">
 <h3>Schedule message</h3>
@@ -1691,11 +1782,11 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="call-top"><button type="button" class="call-ib" id="callMin" aria-label="Back to messages">‹</button><div><b id="callWho"></b><small id="callTime"></small></div></div>
 <div class="call-st" id="callSt" hidden></div>
 <video id="callLv" autoplay playsinline muted></video>
-<div class="call-bar"><button type="button" class="call-ib" id="callMic" aria-label="Mute">🎤</button><button type="button" class="call-ib" id="callCam" aria-label="Turn camera off">📷</button><button type="button" class="call-ib" id="callFlip" aria-label="Switch camera">🔄</button><button type="button" class="call-ib call-end" id="callHang" aria-label="Hang up">📞</button></div>
+<div class="call-bar"><button type="button" class="call-ib" id="callMic" aria-label="Mute"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg></button><button type="button" class="call-ib" id="callCam" aria-label="Turn camera off"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button type="button" class="call-ib" id="callFlip" aria-label="Switch camera"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg></button><button type="button" class="call-ib call-end" id="callHang" aria-label="Hang up"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></button></div>
 </div>
-<button type="button" class="call-pill" id="callPill" hidden>📹 Back to call</button>
-<div class="call-ring" id="callRing" hidden role="alertdialog" aria-labelledby="callRingWho"><span class="call-ring-i">📹</span><b id="callRingWho"></b><button type="button" class="btn dc-cb-no" data-rg="no">Decline</button><button type="button" class="btn p" data-rg="yes">Answer</button></div>
-<div class="askbar" id="askbar" hidden><span>🔔 Allow notifications on this phone so you get team messages and alerts.</span><span style="display:flex;gap:8px;flex:none"><button type="button" class="btn p" id="askYes">Allow</button><button type="button" class="btn" id="askNo" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">Not now</button></span></div>
+<button type="button" class="call-pill" id="callPill" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7v10l-5.5-3.5"/></svg> Back to call</button>
+<div class="call-ring" id="callRing" hidden role="alertdialog" aria-labelledby="callRingWho"><span class="call-ring-i"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7v10l-5.5-3.5"/></svg></span><b id="callRingWho"></b><button type="button" class="btn dc-cb-no" data-rg="no">Decline</button><button type="button" class="btn p" data-rg="yes">Answer</button></div>
+<div class="askbar" id="askbar" hidden><span><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Allow notifications on this phone so you get team messages and alerts.</span><span style="display:flex;gap:8px;flex:none"><button type="button" class="btn p" id="askYes">Allow</button><button type="button" class="btn" id="askNo" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">Not now</button></span></div>
 <div class="toast" id="toast"><span id="tmsg"></span><button id="tundo" hidden>Undo</button></div>
 
 <script>
@@ -1792,7 +1883,7 @@ const h2CurId=()=>ls.get(h2CurKey())||'';
 const h2Cur=()=>{const all=h2Convs(),id=h2CurId();return id?all.find(x=>x.id===id)||null:null};
 const h2Load=()=>{const c=h2Cur();return c?c.turns:[]};
 function h2Push(cid,turn){const all=h2Convs();let c=cid&&all.find(x=>x.id===cid);
- if(!c){c={id:cid||'c'+Date.now(),title:(turn.q||'📷 Photo').replace(/\s+/g,' ').slice(0,80),ts:0,turns:[]};all.push(c)}
+ if(!c){c={id:cid||'c'+Date.now(),title:(turn.q||'Photo').replace(/\s+/g,' ').slice(0,80),ts:0,turns:[]};all.push(c)}
  c.turns.push(turn);c.turns=c.turns.slice(-40);c.ts=Date.now();h2SaveConvs(all);return c.id}
 function h2Fresh(){const c=h2Cur();if(c&&!H2.busy&&Date.now()-c.ts>H2_IDLE)ls.set(h2CurKey(),null)}
 function h2NewChat(){if(H2.busy)return;ls.set(h2CurKey(),null);h2HistClose();renderH2();drawHead();if(!coarse())$('#h2In').focus()}
@@ -1805,15 +1896,15 @@ async function h2LoadVoices(){if(H2.voices||H2.vLoading)return;H2.vLoading=1;try
 $('#h2V').addEventListener('change',e=>{ls.set(h2VKey(),e.target.value);h2VoiceUI();toast('Voice: '+e.target.selectedOptions[0].textContent)});
 const H2_IDEAS=['Pool turned green overnight. Where do I start?','Heater is showing an error code','Salt cell isn\'t making chlorine','How do I test a pump capacitor?'];
 // one question and its answer, drawn like Messages: avatar, name, time
-function h2Rows(t,i){const me=D?D.me.name:'Me',src=(t.src&&t.src.length?`<div class="h2-src">From: ${t.src.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:'')+(t.kb?kbTag(t.kb):i!=null&&isAdm()&&t.a&&!t.err?`<button type="button" class="kb-save" data-h2kb="${i}">📗 Save to knowledge base</button>`:'');
+function h2Rows(t,i){const me=D?D.me.name:'Me',src=(t.src&&t.src.length?`<div class="h2-src">From: ${t.src.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:'')+(t.kb?kbTag(t.kb):i!=null&&isAdm()&&t.a&&!t.err?`<button type="button" class="kb-save" data-h2kb="${i}"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg> Save to knowledge base</button>`:'');
  const row=(who,avh,ts,body,tag)=>`<div class="dc-m h2-m${who===H2_BOT?'':' mine'}">${avh}<div class="dc-b"><div class="dc-meta"><b style="color:${who===H2_BOT?'var(--o)':`color-mix(in srgb,${avc(who)} 78%,var(--ink))`}">${esc(who)}</b>${tag||''}${ts?`<time>${esc(stamp(ts))}</time>`:''}</div>${body}</div></div>`;
- return row(me,av(me),t.qts,(t.img&&t.img.length?`<div class="h2-pics">${t.img.map(u=>`<button type="button" class="h2-pic" data-h2img aria-label="View photo"><img src="${esc(u)}" alt="Photo you sent"></button>`).join('')}</div>`:t.imgGone?'<p class="h2-gone">📷 Photo no longer saved on this phone</p>':'')+(t.q?`<div class="dc-txt">${esc(t.q).replace(/\n/g,'<br>')}</div>`:''))+
-  row(H2_BOT,botAv(),t.ats,t.a!=null?`<div class="dc-txt${t.err?' h2-err':''}">${fmtText(t.a)}</div>${src}`:'<div class="dc-txt"><span class="h2-dots" aria-label="H2Bro is thinking"><span></span><span></span><span></span></span></div>','<span class="dc-role bot">BOT</span>')}
+ return row(me,av(me),t.qts,(t.img&&t.img.length?`<div class="h2-pics">${t.img.map(u=>`<button type="button" class="h2-pic" data-h2img aria-label="View photo"><img src="${esc(u)}" alt="Photo you sent"></button>`).join('')}</div>`:t.imgGone?'<p class="h2-gone"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg> Photo no longer saved on this phone</p>':'')+(t.q?`<div class="dc-txt">${esc(t.q).replace(/\n/g,'<br>')}</div>`:''))+
+  row(H2_BOT,botAv(),t.ats,t.a!=null?`<div class="dc-txt${t.err?' h2-err':''}">${fmtText(t.a)}</div>${src}`:'<div class="dc-txt h2-think" role="status"><span class="h2-mini" aria-hidden="true"></span><span class="h2-shim">H2Bro is thinking…</span></div>','<span class="dc-role bot">BOT</span>')}
 function renderH2(){
  const c=h2Cur(),t=c?c.turns:[],list=$('#h2List'),pend=H2.busy&&H2.pendFor===(c?c.id:'');
  const SPARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>';
- if(!t.length&&!pend){list.innerHTML=`<div class="h2-hero"><div class="h2-orb" aria-hidden="true"></div><h3>What can I help<br>with today?</h3><p>Ask anything in the TPI Knowledge Base: water chemistry, equipment, heater codes, procedures. Tap 📷 to send a photo. Only you see this chat.</p><div class="h2-cards">${H2_IDEAS.map(q=>`<button type="button" class="h2-card" data-h2q="${esc(q)}">${SPARK}<span>${esc(q)}</span></button>`).join('')}</div><p class="h2-tip">Want the team to see the answer? Type <b>@H2Bro</b> and your question in any channel.</p></div>`;h2Send();h2VoiceUI();h2LoadVoices();list.scrollTop=0;return}
- let h=`<div class="dc-start">${botAv()}<h3>${c?esc(c.title):'H2Bro'}</h3><p>${c?`Chat started ${esc(stamp(c.turns[0]&&c.turns[0].qts||c.ts).replace(/^(Today|Yesterday)/,x=>x.toLowerCase()))}. Only you see it.`:'Ask me anything in the TPI Knowledge Base: water chemistry, equipment troubleshooting, heater codes, procedures. Tap 📷 to send a photo of cloudy water, an error code or a broken part. Only you see this chat.'}</p>`+
+ if(!t.length&&!pend){list.innerHTML=`<div class="h2-hero"><div class="h2-orb" aria-hidden="true"></div><h3>What can I help<br>with today?</h3><p>Ask anything in the TPI Knowledge Base: water chemistry, equipment, heater codes, procedures. Tap the camera to send a photo. Only you see this chat.</p><div class="h2-cards">${H2_IDEAS.map(q=>`<button type="button" class="h2-card" data-h2q="${esc(q)}">${SPARK}<span>${esc(q)}</span></button>`).join('')}</div><p class="h2-tip">Want the team to see the answer? Type <b>@H2Bro</b> and your question in any channel.</p></div>`;h2Send();h2VoiceUI();h2LoadVoices();list.scrollTop=0;return}
+ let h=`<div class="dc-start">${botAv()}<h3>${c?esc(c.title):'H2Bro'}</h3><p>${c?`Chat started ${esc(stamp(c.turns[0]&&c.turns[0].qts||c.ts).replace(/^(Today|Yesterday)/,x=>x.toLowerCase()))}. Only you see it.`:'Ask me anything in the TPI Knowledge Base: water chemistry, equipment troubleshooting, heater codes, procedures. Tap the camera to send a photo of cloudy water, an error code or a broken part. Only you see this chat.'}</p>`+
   (t.length||pend?'':`<p class="muted" style="margin-top:8px">Want the team to see the answer? Type <b>@H2Bro</b> and your question in any channel.</p><div class="h2-ideas">${H2_IDEAS.map(q=>`<button type="button" class="chip" data-h2q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`)+'</div>';
  let pd='';for(const [i,x] of t.entries()){const d=new Date(x.qts||c.ts).toDateString();if(x.qts&&d!==pd){h+=`<div class="dc-day"><span>${esc(dayLabel(x.qts))}</span></div>`;pd=d}h+=h2Rows(x,i)}
  if(pend)h+=h2Rows({q:H2.q,img:H2.pimg,qts:Date.now()});
@@ -1862,7 +1953,7 @@ $('#h2New').addEventListener('click',h2NewChat);
 /* Past chats */
 function h2HistDraw(){const q=$('#h2HistQ').value.trim().toLowerCase(),cur=h2CurId();
  const l=h2Convs().filter(c=>!q||c.title.toLowerCase().includes(q)||c.turns.some(t=>(t.q+' '+(t.a||'')).toLowerCase().includes(q)));
- $('#h2HistL').innerHTML=l.length?l.map(c=>`<div class="h2-hi${c.id===cur?' on':''}"><button type="button" class="h2-hopen" data-cid="${esc(c.id)}"><b>${esc(c.title)}</b><small>${esc(dayLabel(c.ts))} · ${c.turns.length} question${c.turns.length>1?'s':''}</small></button><button type="button" class="dc-hb" data-cdel="${esc(c.id)}" aria-label="Delete this chat" title="Delete this chat">🗑</button></div>`).join('')
+ $('#h2HistL').innerHTML=l.length?l.map(c=>`<div class="h2-hi${c.id===cur?' on':''}"><button type="button" class="h2-hopen" data-cid="${esc(c.id)}"><b>${esc(c.title)}</b><small>${esc(dayLabel(c.ts))} · ${c.turns.length} question${c.turns.length>1?'s':''}</small></button><button type="button" class="dc-hb" data-cdel="${esc(c.id)}" aria-label="Delete this chat" title="Delete this chat"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></div>`).join('')
   :`<p class="muted" style="padding:16px">${q?'No chats match that.':'No saved chats yet. Ask H2Bro something and it shows up here.'}</p>`}
 function h2HistOpen(){const p=$('#h2HistP');if(!p.hidden){h2HistClose();return}$('#h2HistQ').value='';h2HistDraw();p.hidden=false;$('#h2Hist').setAttribute('aria-expanded','true');if(!coarse())$('#h2HistQ').focus()}
 function h2HistClose(){$('#h2HistP').hidden=true;$('#h2Hist').setAttribute('aria-expanded','false')}
@@ -1876,7 +1967,7 @@ $('#h2HistL').addEventListener('click',e=>{const o=e.target.closest('[data-cid]'
   toast('Chat deleted',async()=>{const a=h2Convs();a.push(c);h2SaveConvs(a);h2HistDraw();renderH2();drawHead()})}});
 function h2StatHTML(s){
  const ago=s.synced?new Date(s.synced).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'never';
- const ok=(b,t)=>`<div>${b?'✅':'⬜'} ${t}</div>`;
+ const ok=(b,t)=>`<div>${b?'<svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16 9.6"/></svg>':'<svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>'} ${t}</div>`;
  return `<b>${s.ready?'H2Bro is live for everyone.':'H2Bro is not set up yet.'}</b><div style="margin-top:8px;display:grid;gap:4px">${ok(s.notion,'Notion key saved')}${ok(s.claude,'Claude key saved')}${ok(s.articles>0,`Knowledge base: ${s.articles||0} articles · last read ${esc(ago)}`)}</div>`+(s.model?`<p class="muted" style="margin:8px 0 0">Model: ${esc({'claude-sonnet-5-5':'Claude Sonnet 5.5','claude-opus-5-5':'Claude Opus 5.5','claude-haiku-5-5':'Claude Haiku 5.5'}[s.model]||s.model)}</p>`:'')+
   (s.syncErr?`<p class="tag r" style="margin-top:10px;white-space:normal">Last sync failed: ${esc(s.syncErr)}</p>`:'')}
 async function renderH2Setup(){$('#h2Stat').innerHTML='Checking…';try{const s=await call('h2GetSetup',token);$('#h2Stat').innerHTML=h2StatHTML(s);H2.voices=s.voices||H2.voices;if(document.activeElement!==$('#h2P'))$('#h2P').value=s.persona||''}catch(e){fail(e)}}
@@ -1948,7 +2039,7 @@ function drawPrices(){const d=SP.d;if(!d)return;
  const list=(r,max)=>r.slice(0,max).map(row).join('')+(r.length>max?`<div class="pr muted">Showing ${max} of ${r.length}. Search to narrow it down.</div>`:'');
  const head=(t,sub,btn)=>`<div class="pr sp-h"><div class="ifoot" style="margin:0"><div><b>${t}</b>${sub?`<small class="muted" style="display:block">${sub}</small>`:''}</div>${btn||''}</div></div>`;
  let html;
- if(!rows.length)html=`<div class="pr muted">${SP.tab==='New'?(it.length?'Every supplier item is linked or ignored. 🎉':'No supplier items yet.'):'Nothing here.'}</div>`;
+ if(!rows.length)html=`<div class="pr muted">${SP.tab==='New'?(it.length?'Every supplier item is linked or ignored.':'No supplier items yet.'):'Nothing here.'}</div>`;
  else if(SP.tab!=='New')html=list(rows,300);
  else{const sug=rows.filter(x=>x.sug),rest=rows.filter(x=>!x.sug),often=rest.filter(x=>x.times>1),once=rest.filter(x=>x.times<=1);SP.once=once.map(x=>x.key);
   html=head(`${rows.length} to sort`,'Quick sort shows one item at a time with big buttons. It takes about 2 seconds each.',`<button type="button" class="btn p" id="spQuick" style="flex-shrink:0">Quick sort</button>`)
@@ -1983,10 +2074,10 @@ $('#spList').addEventListener('change',e=>{const s=e.target.closest('[data-spp]'
 const QS={q:[],i:0,pend:[],t:0,busy:Promise.resolve(),picking:false};
 function qsQueue(){const it=(SP.d&&SP.d.items)||[];const w=it.filter(x=>!x.pid&&!/^(ignored|skipped)$/i.test(x.status));
  const score=x=>(x.sug?0:x.times>1?1:2);return w.sort((a,b)=>score(a)-score(b)||(b.times||1)-(a.times||1)||b.date.localeCompare(a.date)).map(x=>x.key)}
-function qsOpen(){QS.q=qsQueue();QS.i=0;QS.picking=false;if(!QS.q.length){toast('Nothing left to sort 🎉');return}$('#qsDlg').showModal();qsDraw()}
+function qsOpen(){QS.q=qsQueue();QS.i=0;QS.picking=false;if(!QS.q.length){toast('Nothing left to sort');return}$('#qsDlg').showModal();qsDraw()}
 function qsItem(){return SP.d.items.find(x=>x.key===QS.q[QS.i])}
 function qsDraw(){const x=qsItem();$('#qsN').textContent=x?`${QS.i+1} of ${QS.q.length}`:'';
- if(!x){$('#qsBody').innerHTML=`<div class="qs-card"><h4>All sorted 🎉</h4><p class="muted" style="margin:0">Costs update as each choice saves.</p></div><div class="qs-acts"><button type="button" class="btn p" data-qs="close">Done</button></div>`;return}
+ if(!x){$('#qsBody').innerHTML=`<div class="qs-card"><h4>All sorted</h4><p class="muted" style="margin:0">Costs update as each choice saves.</p></div><div class="qs-acts"><button type="button" class="btn p" data-qs="close">Done</button></div>`;return}
  const prods=D.products.slice().sort((a,b)=>a.name.localeCompare(b.name));
  $('#qsBody').innerHTML=`<div class="qs-card"><h4>${esc(supName(x.desc))}</h4>
   <div class="muted" style="font-size:14px">${esc(x.supplier)} ${esc(x.item)} · <b style="color:var(--ink)">${spMoney(x.price)}</b>/${esc(x.uom||'ea')}${x.times>1?` · bought ${x.times}×`:' · bought once'} · last ${esc(x.date)}</div></div>
@@ -2055,7 +2146,7 @@ function renderCart(){
   const hv=u=>isBag(c.p)?fmt(u*10)+' bags':fmt(u);
   const have=(S.act==='grab'||S.act==='receive'||!S.truck||S.truck==='Shop'||!onTruck(c.p))?`Shop has ${hv(D.shop[c.p]||0)}`:`${esc(S.truck)} has ${hv(T[c.p]||0)}`;
   const sib=c.sc?0:grpOf(c.p).length;
-  return `<div class="ci"><div><div>${esc(pname(c.p))}${c.sc?'<span class="scd">✓ scanned</span>':''}</div><small class="muted">${have}${galNote(c.p,+c.q)}${isBag(c.p)?' · enter bags, 10 per box':''}${onTruck(c.p)?'':' · not tracked on truck'}</small> <button class="x" data-rm="${i}">Remove</button>${sib>1?`<div class="sc-note">⚠ We stock ${sib} brands of this part.<button type="button" data-scanchk>Scan it to make sure</button></div>`:''}</div><div class="step"><button data-dec="${i}" aria-label="Less">−</button><input type="number" step="${stepOf(c.p)}" min="0" inputmode="decimal" data-qty="${i}" value="${esc(c.q)}" aria-label="Quantity"><button data-inc="${i}" aria-label="More">+</button></div></div>`}).join('');
+  return `<div class="ci"><div><div>${esc(pname(c.p))}${c.sc?'<span class="scd">✓ scanned</span>':''}</div><small class="muted">${have}${galNote(c.p,+c.q)}${isBag(c.p)?' · enter bags, 10 per box':''}${onTruck(c.p)?'':' · not tracked on truck'}</small> <button class="x" data-rm="${i}">Remove</button>${sib>1?`<div class="sc-note"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg> We stock ${sib} brands of this part.<button type="button" data-scanchk>Scan it to make sure</button></div>`:''}</div><div class="step"><button data-dec="${i}" aria-label="Less">−</button><input type="number" step="${stepOf(c.p)}" min="0" inputmode="decimal" data-qty="${i}" value="${esc(c.q)}" aria-label="Quantity"><button data-inc="${i}" aria-label="More">+</button></div></div>`}).join('');
  updSave();
 }
 function updSave(){
@@ -2324,7 +2415,7 @@ function bxScan(code,f){const p=BX.list[BX.i];if(!p)return;const o=byCode(code);
 $('#scDlg').addEventListener('click',async e=>{const b=e.target.closest('[data-bx]');if(!b||!SC.bx)return;const a=b.dataset.bx;
  if(a==='back'&&BX.i>0){BX.i--;SC.last='';scMsg('');bxDraw()}
  else if(a==='skip'){scMsg('');bxNext()}
- else if(a==='label'){const p=BX.list[BX.i];if(p){LB.sel.add(p.id);scMsg(`<div class="sc-ok">🏷 ${esc(p.name)} will get a printed label (${LB.sel.size} so far).</div>`);bxNext()}}
+ else if(a==='label'){const p=BX.list[BX.i];if(p){LB.sel.add(p.id);scMsg(`<div class="sc-ok"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.2V4h8.2l9.8 9.8-8.2 8.2z"/><circle cx="7.6" cy="8.6" r="1.5"/></svg> ${esc(p.name)} will get a printed label (${LB.sel.size} so far).</div>`);bxNext()}}
  else if(a==='undo'&&BX.undo){const {p,code}=BX.undo;BX.undo=null;p.codes=(p.codes||[]).filter(c=>c!==code);BX.saved--;BX.i=BX.list.indexOf(p);SC.last='';bxDraw();
   scMsg(`<div>Removed <code>${esc(code)}</code>. Scan the right barcode for this product.</div>`);
   try{await call('setBarcode',token,p.id,code,true)}catch(err){scMsg(`<div class="sc-warn">${esc(err.message)}</div>`)}}});
@@ -2698,7 +2789,7 @@ function openInsp(id){
  const x=I.list.find(v=>v.id===id);if(!x)return;curI=x;const adm=D.me.role==='admin';
  const rows=I.checks.map(([k,label,ch])=>{const v=x.checks[k]||'—';const cls=v===ch[0]?'ok':v==='Low'?'lw':v==='—'?'muted':'bd';return `<div>${esc(label)}</div><div class="${cls}">${esc(v)}</div>`}).join('');
  const oilLeft=x.oilDue?x.oilDue-x.miles:null;
- const pc={};const photos=x.photos.map(p=>{pc[p.kind]=(pc[p.kind]||0)+1;const nm={exterior:'Exterior',interior:'Interior',issue:'Problem'}[p.kind]||'Photo';return `<a href="${esc(p.url)}" target="_blank" rel="noopener">📷 ${nm} ${pc[p.kind]}</a>`}).join('');
+ const pc={};const photos=x.photos.map(p=>{pc[p.kind]=(pc[p.kind]||0)+1;const nm={exterior:'Exterior',interior:'Interior',issue:'Problem'}[p.kind]||'Photo';return `<a href="${esc(p.url)}" target="_blank" rel="noopener"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg> ${nm} ${pc[p.kind]}</a>`}).join('');
  $('#ibody').innerHTML=`<div class="ihead"><div><h3>${esc(x.truck)} inspection</h3><div class="muted">${esc(x.date)} · ${esc(x.tech)}</div>${holdNote(x)?`<div class="muted">${esc(holdNote(x))}</div>`:''}</div>${statusTag(x.status)}</div>
  <div class="kv"><div><small>Mileage</small><b>${x.miles.toLocaleString()}</b></div>
  <div><small>Oil change due at</small><b class="${oilLeft!=null&&oilLeft<=0?'bd':''}">${x.oilDue?x.oilDue.toLocaleString():'—'}</b>${oilLeft!=null?`<small>${oilLeft<=0?Math.abs(oilLeft).toLocaleString()+' mi overdue':oilLeft.toLocaleString()+' mi to go'}</small>`:''}</div>
@@ -2743,7 +2834,7 @@ async function shrink(file){
 }
 // The camera takes one photo per tap, so each pick adds to the photos already chosen (up to PH_MAX); ✕ on a thumbnail removes it.
 const PH_MAX=6,phCount=n=>n?`${n} photo${n>1?'s':''} ready`:'';
-function phThumbs(box,list){box.hidden=!list.length;box.innerHTML=list.map((d,i)=>`<div class="dc-fc">${/^data:image\/(jpeg|png|webp|gif)/.test(d.data)?`<img src="${d.data}" alt="Photo ${i+1}">`:'📷'}<button type="button" data-rm="${i}" aria-label="Remove photo ${i+1}">✕</button></div>`).join('')}
+function phThumbs(box,list){box.hidden=!list.length;box.innerHTML=list.map((d,i)=>`<div class="dc-fc">${/^data:image\/(jpeg|png|webp|gif)/.test(d.data)?`<img src="${d.data}" alt="Photo ${i+1}">`:'<svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg>'}<button type="button" data-rm="${i}" aria-label="Remove photo ${i+1}">✕</button></div>`).join('')}
 const iKinds={exterior:['#nExt','#tExt'],interior:['#nInt','#tInt'],issue:['#nIss','#tIss']};
 const iDraw=k=>{const [n,t]=iKinds[k];$(n).textContent=phCount(iPhotos[k].length);phThumbs($(t),iPhotos[k])};
 for(const id of ['#pExt','#pInt','#pIss'])$(id).addEventListener('change',async e=>{const inp=e.target,k=inp.dataset.kind,n=iKinds[k][0],files=[...inp.files];inp.value='';if(!files.length)return;
@@ -2798,7 +2889,7 @@ function renderSvc(){
  const ft=adm?$('#svTruckF').value:'',fy=adm?$('#svTypeF').value:'';
  const list=M.list.filter(x=>(!ft||x.truck===ft)&&(!fy||x.type===fy));
  $('#svList').innerHTML=list.length?list.map(x=>{const mine=x.by===D.me.name&&Date.now()-x.ts<864e5;
-  return `<li><div><b>${esc(x.type)}</b> <span class="muted">· ${esc(x.truck)}</span><small>${esc(dShort(x.date))}${x.miles?' · '+mi(x.miles):''}${x.regUntil?' · good until '+esc(dShort(x.regUntil)):''} · ${esc(x.by)}</small>${x.notes?`<small>${esc(x.notes)}</small>`:''}${x.receipts.length?`<div style="margin-top:4px">${x.receipts.map((r,i)=>`<a href="${esc(r.url)}" target="_blank" rel="noopener">🧾 Receipt${x.receipts.length>1?' '+(i+1):''}</a>`).join('')}</div>`:''}</div>
+  return `<li><div><b>${esc(x.type)}</b> <span class="muted">· ${esc(x.truck)}</span><small>${esc(dShort(x.date))}${x.miles?' · '+mi(x.miles):''}${x.regUntil?' · good until '+esc(dShort(x.regUntil)):''} · ${esc(x.by)}</small>${x.notes?`<small>${esc(x.notes)}</small>`:''}${x.receipts.length?`<div style="margin-top:4px">${x.receipts.map((r,i)=>`<a href="${esc(r.url)}" target="_blank" rel="noopener"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5v19l2.3-1.5 2.4 1.5 2.3-1.5 2.3 1.5 2.4-1.5 2.3 1.5v-19l-2.3 1.5-2.4-1.5L12 4 9.7 2.5 7.3 4z"/><path d="M9 9h6M9 13h6"/></svg> Receipt${x.receipts.length>1?' '+(i+1):''}</a>`).join('')}</div>`:''}</div>
   <div class="r">${adm&&x.cost?`<b>${money(x.cost)}</b>`:''}${adm||mine?`<div><button type="button" class="svdel" data-svdel="${esc(x.id)}">Delete</button></div>`:''}</div></li>`}).join(''):'<div class="empty">Nothing logged yet. Tap Log service after an oil change, tire rotation or registration renewal.</div>';
 }
 ['#svTruckF','#svTypeF'].forEach(s=>$(s).addEventListener('change',renderSvc));
@@ -2962,7 +3053,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updat
  navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type!=='tpi-open')return;try{const u=new URL(d.url);if(u.hash&&u.hash!==location.hash)location.hash=u.hash;else route()}catch(err){}});}
 // Temporary reload button: fetches fresh copies of the page and its files (skipping the
 // browser cache), checks for a newer service worker, then reloads.
-$('#reloadBtn').addEventListener('click',async()=>{const b=$('#reloadBtn');b.classList.add('spin');b.firstChild.textContent='⟳';
+$('#reloadBtn').addEventListener('click',async()=>{const b=$('#reloadBtn');b.classList.add('spin');
  try{await Promise.race([Promise.all([location.pathname,'sw.js','emoji.js?v=1','scan.js?v=1','firebase-push.js'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{}))
   .concat(swReg?[swReg.update().catch(()=>{})]:[])),new Promise(r=>setTimeout(r,4000))])}catch(e){}
  location.reload()});
@@ -2973,7 +3064,7 @@ const devName=()=>{const u=navigator.userAgent;const os=/iPhone/.test(u)?'iPhone
  const br=/Edg\//.test(u)?'Edge':/SamsungBrowser/.test(u)?'Samsung':/Firefox|FxiOS/.test(u)?'Firefox':/Chrome|CriOS/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'';return os+(br?' · '+br:'')+(standalone?' (app)':'')};
 let PC=null,pcBusy=false;
 function chatNudge(){const n=$('#dcNudge');if(!n)return;const show=!ls.get('fcmTok')&&canPush()&&Notification.permission==='default'&&PC&&PC.status&&PC.status.ready;
- n.innerHTML=show?'<a class="dc-nudge" href="#" id="nudgeOn">🔔 Turn on phone alerts so you don\'t miss messages</a>':'';
+ n.innerHTML=show?'<a class="dc-nudge" href="#" id="nudgeOn"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Turn on phone alerts so you don\'t miss messages</a>':'';
  if(show)$('#nudgeOn').onclick=async e=>{e.preventDefault();try{await enableAlerts()}catch(err){fail(err)}chatNudge()}}
 async function fcm(){const f=await import('./firebase-push.js');const app=f.initializeApp(PC.web,'tpi');return{f,m:f.getMessaging(app)}}
 // Gets this phone's alert address from Firebase and saves it on the server. Firebase can change the
@@ -3157,7 +3248,7 @@ function drawSide(){
  chatNudge();$('#dcBotIt').classList.toggle('on',CH.open==='h2bro');
  if(!d){$('#dcChans').innerHTML=`<p class="muted" style="padding:6px 10px">${esc(CH.err||'Loading…')}</p>`;$('#dcDms').innerHTML='';return}
  const cnt=(n,red)=>n?`<span class="dc-n${red?' r':''}">${n>99?'99+':n}</span>`:'';
- $('#dcChans').innerHTML=d.channels.map(c=>`<a class="dc-it${c.id===CH.open?' on':''}${c.unread&&!c.muted&&c.id!==CH.open?' un':''}${c.muted?' mu':''}" href="#chat/${encodeURIComponent(c.id)}"><span class="dc-hash"${c.see&&c.see!=='everyone'?` title="${esc(privNote(c))}"`:''}>${c.see&&c.see!=='everyone'?'<small class="dc-pv">🔒</small>':'#'}</span><span class="dc-nm">${esc(c.name)}</span>${c.post==='admins'?'<span class="dc-lock" title="Only admins post here">📣</span>':''}${c.muted?'<span class="dc-lock" title="Muted">🔕</span>':''}${c.id===CH.open?'':c.ment?cnt(c.ment,1):c.muted?'':cnt(c.unread)}</a>`+thSide(c.id,cnt)).join('');
+ $('#dcChans').innerHTML=d.channels.map(c=>`<a class="dc-it${c.id===CH.open?' on':''}${c.unread&&!c.muted&&c.id!==CH.open?' un':''}${c.muted?' mu':''}" href="#chat/${encodeURIComponent(c.id)}"><span class="dc-hash"${c.see&&c.see!=='everyone'?` title="${esc(privNote(c))}"`:''}>${c.see&&c.see!=='everyone'?'<small class="dc-pv"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></small>':'<svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>'}</span><span class="dc-nm">${esc(c.name)}</span>${c.post==='admins'?'<span class="dc-lock" title="Only admins post here"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 15-6v14L3 13z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span>':''}${c.muted?'<span class="dc-lock" title="Muted"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M3 3l18 18"/></svg></span>':''}${c.id===CH.open?'':c.ment?cnt(c.ment,1):c.muted?'':cnt(c.unread)}</a>`+thSide(c.id,cnt)).join('');
  const dms=[...d.dms].sort((a,b)=>b.last-a.last||a.name.localeCompare(b.name));
  $('#dcDms').innerHTML=dms.map(m=>`<a class="dc-it${m.id===CH.open?' on':''}${m.unread&&m.id!==CH.open?' un':''}" href="#chat/${encodeURIComponent(m.id)}">${av(m.name,on.has(m.name))}<span class="dc-nm">${esc(m.name)}</span>${m.id===CH.open?'':cnt(m.unread,1)}</a>`).join('')||'<p class="muted" style="padding:4px 10px">No one else on the team yet.</p>';
 }
@@ -3168,7 +3259,7 @@ const thCan=ch=>{const c=CH.data&&CH.data.channels.find(x=>x.id===ch);return !!(
 const thCanEdit=t=>!!t&&(isAdm()||isMe(t.by));
 const thUn=t=>t.in&&!t.closed&&t.id!==CH.open?(t.muted?t.ment:t.unread):0;
 function thSide(ch,cnt){return thAll().filter(t=>t.ch===ch&&!t.closed&&(t.in||t.id===CH.open)).sort((a,b)=>b.last-a.last).map(t=>
- `<a class="dc-it dc-th${t.id===CH.open?' on':''}${thUn(t)?' un':''}${t.muted?' mu':''}" href="#chat/${encodeURIComponent(t.id)}"${t.priv?` title="Private thread: ${esc(t.members.join(', '))}"`:''}><span class="dc-nm">${t.priv?'🔒 ':''}${esc(t.name)}</span>${t.id===CH.open?'':t.ment?cnt(t.ment,1):t.muted?'':cnt(thUn(t))}</a>`).join('')}
+ `<a class="dc-it dc-th${t.id===CH.open?' on':''}${thUn(t)?' un':''}${t.muted?' mu':''}" href="#chat/${encodeURIComponent(t.id)}"${t.priv?` title="Private thread: ${esc(t.members.join(', '))}"`:''}><span class="dc-nm">${t.priv?'<svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> ':''}${esc(t.name)}</span>${t.id===CH.open?'':t.ment?cnt(t.ment,1):t.muted?'':cnt(thUn(t))}</a>`).join('')}
 const chName=id=>{const c=CH.data&&CH.data.channels.find(x=>x.id===id);return c?c.name:'channel'};
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 function chInfo(){const d=CH.data;if(CH.info&&CH.info.id===CH.open)return CH.info;if(!d)return null;
@@ -3180,18 +3271,18 @@ function drawHead(){const o=chInfo();$('#h2New').hidden=$('#h2Hist').hidden=true
  if(CH.open==='h2bro'){const c=h2Cur();$('#dcHIcon').innerHTML=botAv();$('#dcTitle').textContent='H2Bro';$('#dcDesc').textContent=c?c.title:'New chat · answers from the TPI Knowledge Base';$('#dcBell').hidden=$('#dcGear').hidden=true;$('#h2New').hidden=!c;$('#h2Hist').hidden=false;return}
  if(!o||o.missing){$('#dcHIcon').innerHTML='';$('#dcTitle').textContent=o?'Not found':'';$('#dcDesc').textContent='';$('#dcBell').hidden=$('#dcGear').hidden=true;return}
  if(o.thread){const t=thGet(o.id),muted=!!(t&&t.muted);
-  $('#dcHIcon').innerHTML=`<span class="dc-hash" title="${o.priv?'Private thread':'Thread'}">${o.priv?'<small class="dc-pv">🔒</small>':'🧵'}</span>`;
+  $('#dcHIcon').innerHTML=`<span class="dc-hash" title="${o.priv?'Private thread':'Thread'}">${o.priv?'<small class="dc-pv"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></small>':'<svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg>'}</span>`;
   $('#dcTitle').textContent=o.name;
-  $('#dcDesc').innerHTML=`in <a href="#chat/${encodeURIComponent(o.ch)}">#${esc(o.parentName||chName(o.ch))}</a>${o.priv?' · 🔒 '+esc((o.members||[]).join(', ')):''}${o.closed?' · Closed':''}`;
-  const bell=$('#dcBell');bell.hidden=!t;bell.textContent=muted?'🔕':'🔔';bell.setAttribute('aria-pressed',muted);
+  $('#dcDesc').innerHTML=`in <a href="#chat/${encodeURIComponent(o.ch)}">#${esc(o.parentName||chName(o.ch))}</a>${o.priv?' · <svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> '+esc((o.members||[]).join(', ')):''}${o.closed?' · Closed':''}`;
+  const bell=$('#dcBell');bell.hidden=!t;bell.innerHTML=muted?'<svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M3 3l18 18"/></svg>':'<svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';bell.setAttribute('aria-pressed',muted);
   bell.title=muted?'Muted: no phone alerts except @mentions. Tap to unmute.':'Mute phone alerts for this thread';bell.setAttribute('aria-label',bell.title);
   const g=$('#dcGear');g.hidden=false;g.title='Thread settings';g.setAttribute('aria-label','Thread settings');return}
  $('#dcGear').title='Channel settings';$('#dcGear').setAttribute('aria-label','Channel settings');
  const p=CH.people.find(x=>x.name===o.other);
- $('#dcHIcon').innerHTML=o.dm?av(o.name,!!(p&&p.online)):o.see&&o.see!=='everyone'?`<span class="dc-hash" title="${esc(privNote(o))}"><small class="dc-pv">🔒</small></span>`:'<span class="dc-hash">#</span>';
+ $('#dcHIcon').innerHTML=o.dm?av(o.name,!!(p&&p.online)):o.see&&o.see!=='everyone'?`<span class="dc-hash" title="${esc(privNote(o))}"><small class="dc-pv"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></small></span>`:'<span class="dc-hash">#</span>';
  $('#dcTitle').textContent=o.name;$('#dcDesc').textContent=o.dm?(p&&p.online?'Online':'Offline'):(o.desc||'');
  const c=!o.dm&&CH.data&&CH.data.channels.find(x=>x.id===o.id),muted=!!(c&&c.muted);
- const bell=$('#dcBell');bell.hidden=o.dm||!c;bell.textContent=muted?'🔕':'🔔';bell.setAttribute('aria-pressed',muted);
+ const bell=$('#dcBell');bell.hidden=o.dm||!c;bell.innerHTML=muted?'<svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M3 3l18 18"/></svg>':'<svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';bell.setAttribute('aria-pressed',muted);
  bell.title=muted?'Muted: no phone alerts except @mentions. Tap to unmute.':'Mute phone alerts for this channel';bell.setAttribute('aria-label',bell.title);
  $('#dcGear').hidden=o.dm||!isAdm()||!c;
  if(c){const ts=thAll().filter(t=>t.ch===c.id&&!t.closed),un=ts.some(thUn),n=$('#dcThrN');$('#dcThr').hidden=!ts.length&&!thCan(c.id)&&!thAll().some(t=>t.ch===c.id);n.textContent=ts.length||'';n.classList.toggle('un',un)}
@@ -3209,7 +3300,7 @@ function drawMain(){
  let h=CH.loadedFor!==CH.open?'<div class="dc-start"><p>Loading…</p></div>':CH.more?'<div class="dc-more"><button type="button" class="btn" id="dcOlder">Load older messages</button></div>'
   :o.thread?thStartHtml(o)
   :o.dm?`<div class="dc-start">${av(o.name)}<h3>${esc(o.name)}</h3><p>This is the start of your direct messages with <b>${esc(o.name)}</b>. Only the two of you can see them.</p></div>`
-  :`<div class="dc-start"><div class="big">${o.see&&o.see!=='everyone'?'🔒':'#'}</div><h3>Welcome to #${esc(o.name)}!</h3><p>${esc(o.desc||'This is the start of the #'+o.name+' channel.')}${o.see&&o.see!=='everyone'?' 🔒 '+esc(privNote(o))+'.':o.post==='admins'?' Only admins can post here.':''}</p></div>`;
+  :`<div class="dc-start"><div class="big">${o.see&&o.see!=='everyone'?'<svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>':'<svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>'}</div><h3>Welcome to #${esc(o.name)}!</h3><p>${esc(o.desc||'This is the start of the #'+o.name+' channel.')}${o.see&&o.see!=='everyone'?' <svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> '+esc(privNote(o))+'.':o.post==='admins'?' Only admins can post here.':''}</p></div>`;
  let prev=null,pd='';
  // read receipts: each person's marker sits under the newest message they've read (not their own)
  const seen={},real=all.filter(m=>!m.pending);
@@ -3219,17 +3310,17 @@ function drawMain(){
   if(day!==pd){h+=`<div class="dc-day"><span>${esc(dayLabel(m.ts))}</span></div>`;prev=null;pd=day}
   const chips=!o.thread&&!o.dm&&!m.pending?thChips(m.id):'';
   h+=msgHtml(m,!!(prev&&prev.from===m.from&&m.ts-prev.ts<7*6e4&&!m.reply),false,chips)+(seen[m.id]?seenHtml(seen[m.id],o):'');prev=chips?null:m}
- if(CH.h2typing||CH.h2wait[CH.open])h+=`<div class="dc-typing">${botAv()}<span><b>H2Bro</b> is looking it up</span><span class="h2-dots" aria-hidden="true"><span></span><span></span><span></span></span></div>`;
+ if(CH.h2typing||CH.h2wait[CH.open])h+=`<div class="dc-typing"><span class="h2-mini" aria-hidden="true"></span><span class="h2-shim"><b>H2Bro</b> is looking it up…</span></div>`;
  if(h===CH.last&&!CH.keep)return;
  const stick=CH.stick;CH.last=h;box.innerHTML=h;hydrate(box);
  if(CH.keep){box.scrollTop=box.scrollHeight-CH.keep;CH.keep=0}else if(stick)toBottom();
  drawCompose();mustJump();
 }
 function thStartHtml(o){const by=o.by?`Started by <b>${esc(o.by)}</b> in `:'In ';
- const who=o.priv?`<br><span class="dc-pvn">🔒 Private thread. Only ${esc((o.members||[]).join(', '))} can see it.</span>`:'';
- return `<div class="dc-start"><div class="big">${o.priv?'🔒':'🧵'}</div><h3>${esc(o.name)}</h3><p>${by}<a href="#chat/${encodeURIComponent(o.ch)}">#${esc(o.parentName||chName(o.ch))}</a>.${o.closed?' This thread is closed.':''}${who}</p></div>`
+ const who=o.priv?`<br><span class="dc-pvn"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Private thread. Only ${esc((o.members||[]).join(', '))} can see it.</span>`:'';
+ return `<div class="dc-start"><div class="big">${o.priv?'<svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>':'<svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg>'}</div><h3>${esc(o.name)}</h3><p>${by}<a href="#chat/${encodeURIComponent(o.ch)}">#${esc(o.parentName||chName(o.ch))}</a>.${o.closed?' This thread is closed.':''}${who}</p></div>`
   +(o.startMsg?`<div class="dc-thstart">${msgHtml(o.startMsg,false,true)}</div>`:'')}
-function thChips(mid){return thAll().filter(t=>t.start===mid&&t.ch===CH.open).map(t=>`<a class="dc-thchip" href="#chat/${encodeURIComponent(t.id)}">${t.priv?'🔒':'🧵'} <b>${esc(t.name)}</b><span>${t.n?plural(t.n,'message'):'No messages yet'} ›</span>${t.closed?'<small>Closed</small>':t.n?`<small>${esc(stamp(t.last))}</small>`:''}${thUn(t)?`<span class="dc-n">${thUn(t)}</span>`:''}</a>`).join('')}
+function thChips(mid){return thAll().filter(t=>t.start===mid&&t.ch===CH.open).map(t=>`<a class="dc-thchip" href="#chat/${encodeURIComponent(t.id)}">${t.priv?'<svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>':'<svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg>'} <b>${esc(t.name)}</b><span>${t.n?plural(t.n,'message'):'No messages yet'} ›</span>${t.closed?'<small>Closed</small>':t.n?`<small>${esc(stamp(t.last))}</small>`:''}${thUn(t)?`<span class="dc-n">${thUn(t)}</span>`:''}</a>`).join('')}
 function seenHtml(ns,o){const names=ns.sort();
  return `<div class="dc-seen" title="Seen by ${esc(names.join(', '))}">${names.slice(0,6).map(n=>av(n)).join('')}<span>${o.dm?'Seen':'Seen by '+esc(names.length>3?names.slice(0,3).join(', ')+' +'+(names.length-3):names.join(', '))}</span></div>`}
 const privNote=c=>c.see==='admins'?'Private channel. Only admins can see it':'Private channel for '+(c.members||[]).join(', ');
@@ -3258,29 +3349,29 @@ function msgHtml(m,cont,bare,extra){
  const role=bot?'<span class="dc-role bot">BOT</span>':p&&p.role==='admin'?'<span class="dc-role">Admin</span>':'';
  let srcs='';if(bot&&m.text){const k=m.text.lastIndexOf('\n\n📚 ');if(k>=0){srcs=`<div class="h2-src">From: ${m.text.slice(k+4).split(' · ').map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`;m={...m,text:m.text.slice(0,k)}}}
  const rep=m.reply?`<div class="dc-rep" data-jump="${esc(m.reply.id||'')}">${m.reply.gone?'<span><i>Original message was deleted</i></span>':`${m.reply.from===H2_BOT?botAv():av(m.reply.from)}<b style="color:${avc(m.reply.from)}">${esc(m.reply.from)}</b><span>${m.reply.text?esc(m.reply.text.replace(/\s*📚.*$/s,'')):'<i>Photo or file</i>'}</span>`}</div>`:'';
- const mrTag=mr?'<span class="mr-tag">📌 Must read</span>':'';
+ const mrTag=mr?'<span class="mr-tag"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6l-1 6.2 3.2 3.3H6.8L10 9.7z"/><path d="M12 13v8"/></svg> Must read</span>':'';
  const text=m.text?`<div class="dc-txt${bigEmoji(m.text)?' big':''}">${fmtText(m.text)}${m.edited?' <small class="dc-ed">(edited)</small>':''}</div>${srcs}${kbTag(m.kb)}`:'';
  const multi=prMulti(m),psel=multi&&CH.sel===key&&CH.selP!=null?CH.selP:-1;
  const at=m.att||[],att=at.length?`<div class="dc-att n${Math.min(at.length,4)}">${at.map((a,i)=>{const t=attHtml(a,i,at.length===1);
-  return multi&&prMedia(a)&&t?`<div class="dc-aw${psel===i?' on':''}" data-pi="${i}">${t}${prChips(m,i)}${bare?'':`<button type="button" class="dc-padd" data-act="pr" data-pi="${i}" title="React to this ${prWord(a)}" aria-label="React to this ${prWord(a)}">😊</button>`}</div>`:t}).join('')}</div>`:'';
+  return multi&&prMedia(a)&&t?`<div class="dc-aw${psel===i?' on':''}" data-pi="${i}">${t}${prChips(m,i)}${bare?'':`<button type="button" class="dc-padd" data-act="pr" data-pi="${i}" title="React to this ${prWord(a)}" aria-label="React to this ${prWord(a)}"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 14.2s1.5 2.1 4 2.1 4-2.1 4-2.1"/><path d="M9 9.3h.01M15 9.3h.01"/></svg></button>`}</div>`:t}).join('')}</div>`:'';
  const rk=Object.keys(m.react||{}).filter(k=>prIdx(k)<0);
  const reacts=rk.length?`<div class="dc-reacts">${rk.map(e=>{const ns=m.react[e];return `<button type="button" class="dc-r${ns.some(isMe)?' me':''}" data-react="${esc(e)}" title="${esc(ns.join(', '))}">${esc(e)}<b>${ns.length}</b></button>`}).join('')}</div>`:'';
  const inCh=thCan(CH.open);
- const tools=m.pending||bare?'':`<div class="dc-tools">${multi?`<button type="button" class="dc-ptag" data-act="unphoto" title="React to the whole message instead" aria-label="Reacting to one photo. Switch to the whole message">📷 <em class="dc-ptw">Reacting to</em><span>${psel>=0?esc(prLbl(m,psel)):''}</span> ✕</button>`:''}${topEmo(coarse()?5:6).map(e=>`<button type="button" data-react="${e}" aria-label="React ${e}">${e}</button>`).join('')}<button type="button" data-act="emoji" class="dc-more-e" title="More reactions" aria-label="More reactions">More</button><i class="dc-tsep" aria-hidden="true"></i><button type="button" data-act="reply" title="Reply" aria-label="Reply">↩</button>${inCh?'<button type="button" data-act="thread" title="Start a thread" aria-label="Start a thread">🧵</button>':''}${isAdm()&&m.text&&!m.kb?'<button type="button" data-act="kb" title="Save to knowledge base" aria-label="Save to knowledge base">📗</button>':''}${mine&&m.text?'<button type="button" data-act="edit" title="Edit" aria-label="Edit">✎</button>':''}${mine||isAdm()?'<button type="button" data-act="del" title="Delete" aria-label="Delete">🗑</button>':''}</div>`;
+ const tools=m.pending||bare?'':`<div class="dc-tools">${multi?`<button type="button" class="dc-ptag" data-act="unphoto" title="React to the whole message instead" aria-label="Reacting to one photo. Switch to the whole message"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg> <em class="dc-ptw">Reacting to</em><span>${psel>=0?esc(prLbl(m,psel)):''}</span> ✕</button>`:''}${topEmo(coarse()?5:6).map(e=>`<button type="button" data-react="${e}" aria-label="React ${e}">${e}</button>`).join('')}<button type="button" data-act="emoji" class="dc-more-e" title="More reactions" aria-label="More reactions">More</button><i class="dc-tsep" aria-hidden="true"></i><button type="button" data-act="reply" title="Reply" aria-label="Reply">↩</button>${inCh?'<button type="button" data-act="thread" title="Start a thread" aria-label="Start a thread"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg></button>':''}${isAdm()&&m.text&&!m.kb?'<button type="button" data-act="kb" title="Save to knowledge base" aria-label="Save to knowledge base"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></button>':''}${mine&&m.text?'<button type="button" data-act="edit" title="Edit" aria-label="Edit"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>':''}${mine||isAdm()?'<button type="button" data-act="del" title="Delete" aria-label="Delete"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>':''}</div>`;
  const pend=m.pending?`<div class="dc-pend${m.failed?' bad':''}">${m.failed?`Not sent: ${esc(m.failed)} <button type="button" data-act="retry">Retry</button><button type="button" data-act="drop">Remove</button>`:esc(m.progress||'Sending…')}</div>`:'';
  const head=cont?'':`<div class="dc-meta"><b style="color:color-mix(in srgb,${avc(m.from)} 78%,var(--ink))">${esc(m.from)}</b>${role}<time>${esc(stamp(m.ts))}</time></div>`;
  return `<div class="dc-m${cont?' cont':''}${mine&&!bot?' mine':''}${!mine&&mentionsMe(m.text)?' ment':''}${m.pending?' pending':''}${mr?' must':''}${CH.sel===key?' sel':''}${psel>=0?' ph':''}" data-id="${esc(key)}">${rep}${cont?`<time class="dc-gut">${esc(tm(m.ts))}</time>`:bot?botAv():av(m.from)}<div class="dc-b">${head}${mrTag}${text}${att}${mr&&!mr.pend?mrFoot(mr,m):''}${reacts}${pend}${extra||''}</div>${tools}</div>`;
 }
-const kbTag=u=>!u?'':isAdm()&&typeof u==='string'&&/^https:\/\/[\w.-]*notion\.(so|site|com)\//.test(u)?`<a class="kb-tag" href="${esc(u)}" target="_blank" rel="noopener" title="Open the page in Notion">📗 In the knowledge base</a>`:'<span class="kb-tag">📗 In the knowledge base</span>';
+const kbTag=u=>!u?'':isAdm()&&typeof u==='string'&&/^https:\/\/[\w.-]*notion\.(so|site|com)\//.test(u)?`<a class="kb-tag" href="${esc(u)}" target="_blank" rel="noopener" title="Open the page in Notion"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg> In the knowledge base</a>`:'<span class="kb-tag"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg> In the knowledge base</span>';
 const ar=(a,one)=>one&&a.w&&a.h?` style="aspect-ratio:${a.w}/${a.h};width:min(${Math.round(340*a.w/a.h)}px,100%)"`:'';
 const gifOk=u=>/^https:\/\/([a-z0-9-]+\.)*(klipy\.com|giphy\.com)\//i.test(String(u||''));
 function attHtml(a,i,one){
- if(a.kind==='call'){const live=CH.call&&a.sid&&CH.call.sid===a.sid,inc=live&&isMe(CH.call.to)&&!CH.call.ans;const st=a.end==='done'?'Call · '+fmtDur(a.dur||0):a.end==='declined'?'Declined':a.end==='missed'?'Missed call':live?(CH.call.ans?'On a call now':'Ringing…'):a.sid?'Call ended':'Call ended';return `<div class="dc-call${a.end==='missed'||a.end==='declined'?' miss':''}"><span>📹</span><div><b>Video call</b><small>${st}</small></div>${inc?'<button type="button" class="btn" data-act="joincall">Answer</button>':''}</div>`}
+ if(a.kind==='call'){const live=CH.call&&a.sid&&CH.call.sid===a.sid,inc=live&&isMe(CH.call.to)&&!CH.call.ans;const st=a.end==='done'?'Call · '+fmtDur(a.dur||0):a.end==='declined'?'Declined':a.end==='missed'?'Missed call':live?(CH.call.ans?'On a call now':'Ringing…'):a.sid?'Call ended':'Call ended';return `<div class="dc-call${a.end==='missed'||a.end==='declined'?' miss':''}"><span><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7v10l-5.5-3.5"/></svg></span><div><b>Video call</b><small>${st}</small></div>${inc?'<button type="button" class="btn" data-act="joincall">Answer</button>':''}</div>`}
  if(a.kind==='gif'&&!a.prev)return gifOk(a.url)?`<button type="button" class="dc-a gif" data-open="${i}"${ar(a,one)} aria-label="Open GIF"><img src="${esc(a.url)}" alt="${esc(a.name||'GIF')}" loading="lazy"><span class="gf-tag">GIF</span></button>`:'';
- if(a.prev||a.kind==='file'&&!a.f)return a.prev?`<div class="dc-a${a.kind==='video'?' vid':''}"${ar(a,one)}><img src="${esc(a.prev)}" alt="">${a.kind==='video'?'<span class="dc-play">▶</span>':''}</div>`:`<div class="dc-a file"><span>📎</span><div><b>${esc(a.name)}</b></div></div>`;
+ if(a.prev||a.kind==='file'&&!a.f)return a.prev?`<div class="dc-a${a.kind==='video'?' vid':''}"${ar(a,one)}><img src="${esc(a.prev)}" alt="">${a.kind==='video'?'<span class="dc-play"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg></span>':''}</div>`:`<div class="dc-a file"><span><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.4 11-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></span><div><b>${esc(a.name)}</b></div></div>`;
  if(a.kind==='image')return `<button type="button" class="dc-a" data-open="${i}"${ar(a,one)} aria-label="Open photo"><img data-src="${esc(a.f)}" data-pub="${a.pub&&!/gif/i.test(a.mime||'')?1:''}" alt="${esc(a.name||'Photo')}"></button>`;
- if(a.kind==='video')return `<button type="button" class="dc-a vid" data-open="${i}"${ar(a,one)} aria-label="Play video">${a.thumb?`<img data-src="${esc(a.thumb)}" data-pub="${a.pub?1:''}" alt="">`:''}<span class="dc-play">▶</span></button>`;
- return `<a class="dc-a file" href="${driveU(a.f)}" target="_blank" rel="noopener"><span>📄</span><div><b>${esc(a.name||'File')}</b><small>${a.size?fsize(a.size):''}</small></div></a>`;
+ if(a.kind==='video')return `<button type="button" class="dc-a vid" data-open="${i}"${ar(a,one)} aria-label="Play video">${a.thumb?`<img data-src="${esc(a.thumb)}" data-pub="${a.pub?1:''}" alt="">`:''}<span class="dc-play"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg></span></button>`;
+ return `<a class="dc-a file" href="${driveU(a.f)}" target="_blank" rel="noopener"><span><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5z"/><path d="M14 2.5v6h6"/></svg></span><div><b>${esc(a.name||'File')}</b><small>${a.size?fsize(a.size):''}</small></div></a>`;
 }
 function hydrate(root){for(const img of root.querySelectorAll('img[data-src]:not([src])'))setImg(img,img.dataset.src,img.dataset.pub==='1',900)}
 function setImg(img,id,pub,w){
@@ -3317,7 +3408,7 @@ function mustFill(){const it=mustNext(),d=$('#mustDlg');if(!it){if(d.open)d.clos
  $('#mustFrom').innerHTML=`${av(it.from)}<div><b>${esc(it.from)}</b><small>#${esc(it.chName)} · ${esc(stamp(it.ts))}</small></div>`;
  $('#mustBody').innerHTML=it.text?fmtText(it.text):'<i class="muted">Photo or file</i>';
  const left=CH.mustMine.filter(x=>!CH.mustSkip.has(x.id)).length;
- $('#mustNote').textContent=(it.files?'📎 Has '+(it.files>1?it.files+' attachments':'an attachment')+'. Open it in the channel to see. ':'')+(left>1?`1 of ${left} to read.`:'');
+ $('#mustNote').textContent=(it.files?'Has '+(it.files>1?it.files+' attachments':'an attachment')+'. Open it in the channel to see. ':'')+(left>1?`1 of ${left} to read.`:'');
  $('#mustOpen').textContent='Open in #'+it.chName}
 $('#mustDlg').addEventListener('cancel',e=>e.preventDefault());   // no skipping with Esc / back
 $('#mustOk').addEventListener('click',()=>{const id=$('#mustDlg').dataset.id;if(!id)return;mustAck(id);mustFill()});
@@ -3334,7 +3425,7 @@ function drawMustWho(){const mr=(CH.mr||{})[mrWhoId];if(!mr||!mr.need)return;con
  const row=(n,r)=>`<div class="mr-row">${av(n)}<b>${esc(n)}</b><span>${r}</span></div>`;
  $('#mrWhoList').innerHTML=(no.length?`<div class="mr-h">Not yet (${no.length})</div><div class="mr-list">${no.map(n=>row(n,'')).join('')}</div>`:'')
   +(yes.length?`<div class="mr-h">Got it (${yes.length})</div><div class="mr-list">${yes.map(n=>row(n,'✓ '+esc(stamp(got[gk(n)])))).join('')}</div>`:'');
- const b=$('#mrNudge');b.hidden=!no.length;b.disabled=false;b.textContent=no.length===1?'🔔 Nudge '+no[0]:'🔔 Nudge the '+no.length+' who haven\'t'}
+ const b=$('#mrNudge');b.hidden=!no.length;b.disabled=false;b.innerHTML='<svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> '+esc(no.length===1?'Nudge '+no[0]:'Nudge the '+no.length+' who haven\'t')}
 $('#mrNudge').addEventListener('click',async()=>{const b=$('#mrNudge');b.disabled=true;b.textContent='Sending…';
  try{const r=await call('chatMustNudge',token,mrWhoId);const mr=(CH.mr||{})[mrWhoId];if(mr)mr.nudged=Date.now();
   toast(r.sent?`Reminder sent to ${r.sent===1?r.left[0]:r.sent+' people'}`:'Everyone has already read it');$('#mrWho').close();chatTick(true)}
@@ -3344,12 +3435,12 @@ $('#mrNudge').addEventListener('click',async()=>{const b=$('#mrNudge');b.disable
 function drawCompose(){
  const o=chInfo(),ro=!o||o.missing||!o.canPost;
  $('#dcBox').hidden=ro;$('#dcFiles').hidden=ro;
- $('#dcRO').hidden=!o||o.missing||!ro;$('#dcRO').textContent=o&&o.dm?'This person is no longer on the team.':o&&o.thread?'This thread is closed.'+(thCanEdit(o)?' Reopen it with ⚙ to keep talking.':''):o?'Only admins can post in #'+o.name+'.':'';
- if(o&&!o.missing){const t=$('#dcText');t.dataset.ph=o.dm?o.name:o.thread?'🧵 '+o.name:'#'+o.name;fitPh()}
+ $('#dcRO').hidden=!o||o.missing||!ro;$('#dcRO').textContent=o&&o.dm?'This person is no longer on the team.':o&&o.thread?'This thread is closed.'+(thCanEdit(o)?' Reopen it in thread settings to keep talking.':''):o?'Only admins can post in #'+o.name+'.':'';
+ if(o&&!o.missing){const t=$('#dcText');t.dataset.ph=o.dm?o.name:o.thread?o.name:'#'+o.name;fitPh()}
  const r=CH.reply,e=CH.edit;
  $('#dcBar').innerHTML=e?`<div class="dc-bar"><span>Editing message · <b>Esc</b> to cancel</span><button type="button" data-bar="x" aria-label="Cancel edit">✕</button></div>`
   :r?`<div class="dc-bar"><span>Replying to <b>${esc(r.from)}</b></span><button type="button" data-bar="x" aria-label="Cancel reply">✕</button></div>`:'';
- $('#dcFiles').innerHTML=CH.files.map((f,i)=>`<div class="dc-fc">${f.prev?`<img src="${esc(f.prev)}" alt="">`:`<span>${f.kind==='video'?'🎥':'📄'}<br>${esc(f.name.slice(0,24))}</span>`}${f.kind==='video'&&f.prev?'<span class="dc-play">▶</span>':''}<button type="button" data-rm="${i}" aria-label="Remove ${esc(f.name)}">✕</button></div>`).join('');
+ $('#dcFiles').innerHTML=CH.files.map((f,i)=>`<div class="dc-fc">${f.prev?`<img src="${esc(f.prev)}" alt="">`:`<span>${f.kind==='video'?'<svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M7 3v18M17 3v18M3 7.5h4M17 7.5h4M3 12h18M3 16.5h4M17 16.5h4"/></svg>':'<svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5z"/><path d="M14 2.5v6h6"/></svg>'}<br>${esc(f.name.slice(0,24))}</span>`}${f.kind==='video'&&f.prev?'<span class="dc-play"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg></span>':''}<button type="button" data-rm="${i}" aria-label="Remove ${esc(f.name)}">✕</button></div>`).join('');
  updSend();
 }
 const updSend=()=>{const has=!!$('#dcText').value.trim()||!!CH.files.length;$('#dcSend').disabled=!has;if(!has||CH.edit)$('#dcSendMenu').hidden=true};
@@ -3580,12 +3671,12 @@ function whenTxt(ts){const d=new Date(ts),t=new Date(),tm2=new Date();tm2.setDat
  const day=d.toDateString()===t.toDateString()?'today':d.toDateString()===tm2.toDateString()?'tomorrow':d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric',year:d.getFullYear()===t.getFullYear()?undefined:'numeric'});
  return day+' at '+tm(ts)}
 function drawSchBar(){const el=$('#dcSchBar');if(!el)return;const n=(CH.sched||[]).filter(x=>x.ch===CH.open).length;
- el.innerHTML=n?`<button type="button" class="dc-schbar" id="schOpen">🕒 ${n} scheduled message${n>1?'s':''} here<span>View</span></button>`:'';
+ el.innerHTML=n?`<button type="button" class="dc-schbar" id="schOpen"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg> ${n} scheduled message${n>1?'s':''} here<span>View</span></button>`:'';
  if($('#schList').open)drawSchList()}
-const chLabel=id=>{const d=CH.data;if(String(id).startsWith('dm:')){const o=(d&&d.dms||[]).find(x=>x.id===id);return o?'DM to '+o.name:'Direct message'}const t=thGet(id);if(t)return '🧵 '+t.name;const c=(d&&d.channels||[]).find(x=>x.id===id);return c?'#'+c.name:'#channel'};
+const chLabel=id=>{const d=CH.data;if(String(id).startsWith('dm:')){const o=(d&&d.dms||[]).find(x=>x.id===id);return o?'DM to '+o.name:'Direct message'}const t=thGet(id);if(t)return 'Thread: '+t.name;const c=(d&&d.channels||[]).find(x=>x.id===id);return c?'#'+c.name:'#channel'};
 function drawSchList(){const l=(CH.sched||[]).slice().sort((a,b)=>(a.ch===CH.open?0:1)-(b.ch===CH.open?0:1)||a.at-b.at);
  $('#schItems').innerHTML=l.length?l.map(x=>{const f=x.files?` · ${x.kinds.includes('gif')?'GIF':x.files+' file'+(x.files>1?'s':'')}`:'';
-  return `<div class="sch-it" data-sid="${esc(x.id)}"><b>🕒 Sends ${esc(whenTxt(x.at))}</b><small>${esc(chLabel(x.ch))}${f}</small>${x.text?`<p>${esc(x.text)}</p>`:'<p class="muted">(no text)</p>'}
+  return `<div class="sch-it" data-sid="${esc(x.id)}"><b><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg> Sends ${esc(whenTxt(x.at))}</b><small>${esc(chLabel(x.ch))}${f}</small>${x.text?`<p>${esc(x.text)}</p>`:'<p class="muted">(no text)</p>'}
   <div class="row"><button type="button" class="btn p" data-s="now">Send now</button><button type="button" class="btn" data-s="edit">Edit</button><button type="button" class="btn" data-s="cancel" style="color:var(--warn)">Delete</button></div></div>`}).join(''):'<p class="muted">Nothing scheduled.</p>'}
 async function schAct(id,act){const all=[...document.querySelectorAll('#schItems button')];all.forEach(b=>b.disabled=true);
  try{const r=await call('chatScheduled',token,id,act);CH.sched=r.sched||[];
@@ -3613,7 +3704,7 @@ function schShow(){const ok=schPick>Date.now()+45e3,w=$('#schWhen');
  w.textContent=schPick?(ok?'Sends '+whenTxt(schPick):'Pick a time later than now.'):'Pick a day and time.';w.classList.toggle('bad',!ok);$('#schGo').disabled=!ok;
  for(const b of document.querySelectorAll('#schQuick button'))b.classList.toggle('on',+b.dataset.at===schPick)}
 function openSched(){if(CH.edit)return;const o=chInfo();if(!o||!o.canPost)return;
- $('#schTo').textContent='To '+(o.dm?o.name:o.thread?'🧵 '+o.name:'#'+o.name)+'. It sends on its own, even if your phone is off.';
+ $('#schTo').textContent='To '+(o.dm?o.name:o.thread?'thread '+o.name:'#'+o.name)+'. It sends on its own, even if your phone is off.';
  const q=schQuick();$('#schQuick').innerHTML=q.map(([n,t])=>`<button type="button" data-at="${t}">${esc(n)}<small>${esc(whenTxt(t))}</small></button>`).join('');
  $('#schD').min=ymd(new Date());schSet(CH.schAt&&CH.schAt>Date.now()+60e3?CH.schAt:(q.find(x=>x[0]==='Tomorrow morning')||q[0])[1]);$('#schDlg').showModal()}
 function schFromInputs(){const dv=$('#schD').value,tv=$('#schT').value;if(!dv||!tv){schPick=0;return schShow()}
@@ -3728,7 +3819,7 @@ function callShow(){$('#callOv').hidden=false;$('#callOv').classList.remove('min
 function callMin(){$('#callOv').classList.add('mini');$('#callPill').hidden=false}
 $('#dcCall').addEventListener('click',callGo);
 $('#turnSet')?.addEventListener('click',async()=>{$('#turnApp').value='';$('#turnKey').value='';$('#turnNow').hidden=true;$('#turnOff').hidden=true;$('#turnDlg').showModal();
- try{const r=await call('callSetup',token,{});$('#turnApp').value=r.app||'';$('#turnOff').hidden=!r.on;$('#turnNow').hidden=!r.on;$('#turnNow').textContent=r.on?'✅ The relay is on. Paste a new key only if you want to change it.':''}catch(e){}});
+ try{const r=await call('callSetup',token,{});$('#turnApp').value=r.app||'';$('#turnOff').hidden=!r.on;$('#turnNow').hidden=!r.on;$('#turnNow').textContent=r.on?'✓ The relay is on. Paste a new key only if you want to change it.':''}catch(e){}});
 $('#turnSave').addEventListener('click',async()=>{const b=$('#turnSave');b.disabled=true;b.textContent='Testing…';
  try{await call('callSetup',token,{app:$('#turnApp').value.trim(),key:$('#turnKey').value.trim()});$('#turnDlg').close();toast('Call relay is on')}
  catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);toast(e.message)}finally{b.disabled=false;b.textContent='Save and test'}});
@@ -3853,7 +3944,7 @@ dm.addEventListener('drop',e=>{e.preventDefault();dragN=0;const d=$('#dcDrop');i
 
 /* mute and channel settings */
 $('#dcBell').addEventListener('click',async()=>{const c=CH.data&&(CH.data.channels.find(x=>x.id===CH.open)||thGet(CH.open));if(!c)return;c.muted=!c.muted;drawHead();drawSide();badge();
- const nm=c.ch?'🧵 '+c.name:'#'+c.name;toast(c.muted?`${nm} muted. You'll still get alerts when someone @mentions you.`:`${nm} unmuted`);
+ const nm=c.ch?c.name:'#'+c.name;toast(c.muted?`${nm} muted. You'll still get alerts when someone @mentions you.`:`${nm} unmuted`);
  try{await call('chatMute',token,c.id,c.muted)}catch(e){toast(e.message)}chatTick(true)});
 let chEdit=null;
 function openChDlg(c){chEdit=c||null;$('#chTtl').textContent=c?'Edit #'+c.name:'New channel';$('#chName').value=c?c.name:'';$('#chDesc').value=c?c.desc:'';
@@ -3913,9 +4004,9 @@ $('#thClose').addEventListener('click',e=>{const ed=thCtx&&thCtx.edit;if(ed)thAc
 $('#thLeave').addEventListener('click',e=>{const b=e.currentTarget,ed=thCtx&&thCtx.edit;if(ed&&ed.priv&&!b.dataset.arm){b.dataset.arm='1';b.textContent='Tap again to leave';return}thAct('leave',b)});
 $('#thDel').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Tap again to delete';return}thAct('delete',b)});
 function drawThList(){const ch=CH.open,ts=thAll().filter(t=>t.ch===ch);$('#thNew').hidden=!thCan(ch);$('#thLTtl').textContent='Threads in #'+chName(ch);
- const row=t=>`<a class="th-row${t.closed?' shut':''}" href="#chat/${encodeURIComponent(t.id)}"><span class="ic">${t.priv?'🔒':'🧵'}</span><div><b>${esc(t.name)}</b><small>${t.n?plural(t.n,'message'):'No messages yet'}${t.n?' · '+esc(stamp(t.last)):''}${t.priv?' · '+esc(t.members.join(', ')):t.by?' · started by '+esc(t.by):''}</small></div>${thUn(t)?`<span class="dc-n">${thUn(t)}</span>`:''}</a>`;
+ const row=t=>`<a class="th-row${t.closed?' shut':''}" href="#chat/${encodeURIComponent(t.id)}"><span class="ic">${t.priv?'<svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>':'<svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg>'}</span><div><b>${esc(t.name)}</b><small>${t.n?plural(t.n,'message'):'No messages yet'}${t.n?' · '+esc(stamp(t.last)):''}${t.priv?' · '+esc(t.members.join(', ')):t.by?' · started by '+esc(t.by):''}</small></div>${thUn(t)?`<span class="dc-n">${thUn(t)}</span>`:''}</a>`;
  const op=ts.filter(t=>!t.closed).sort((a,b)=>b.last-a.last),cl=ts.filter(t=>t.closed);
- $('#thItems').innerHTML=(op.length?op.map(row).join(''):(thCan(ch)?'<p class="muted">No open threads yet. Start one here, or from any message with 🧵.</p>':'<p class="muted">No open threads. New threads are turned off here or limited to certain people.</p>'))+(cl.length?'<div class="th-sec">Closed</div>'+cl.map(row).join(''):'')}
+ $('#thItems').innerHTML=(op.length?op.map(row).join(''):(thCan(ch)?'<p class="muted">No open threads yet. Start one here, or from the thread button on any message.</p>':'<p class="muted">No open threads. New threads are turned off here or limited to certain people.</p>'))+(cl.length?'<div class="th-sec">Closed</div>'+cl.map(row).join(''):'')}
 $('#dcThr').addEventListener('click',()=>{drawThList();$('#thList').showModal()});
 $('#thItems').addEventListener('click',e=>{if(e.target.closest('a'))$('#thList').close()});
 $('#thNew').addEventListener('click',()=>{const ch=CH.open;$('#thList').close();openThDlg({ch})});
