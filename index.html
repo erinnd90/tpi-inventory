@@ -1266,9 +1266,9 @@ label.chk .svi,.chmem .svi,dialog label .svi{width:16px;height:16px;color:var(--
 .shome .srow.me .sgo{background:rgba(255,255,255,.22);color:#fff}
 .shome .srow.me .av{box-shadow:0 0 0 3px rgba(255,255,255,.35)}
 .shome .slist:has(.srow.me){background:none;box-shadow:0 12px 30px rgba(217,80,26,.3)}
-#setTrucks-sec>div,#setTechs-sec>div,#setH2-sec>div,#setPrices-sec>div{background:var(--card);border-radius:26px;box-shadow:var(--sh);padding:22px 20px;margin:0 0 16px!important}
-#setTrucks-sec h3,#setTechs-sec h3,#setH2-sec h3,#setPrices-sec h3{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
-#setTrucks-sec .muted,#setTechs-sec>div>.muted,#setH2-sec>div>.muted,#setPrices-sec>div>.muted{font-size:14px;line-height:1.5}
+#setTrucks-sec>div,#setTechs-sec>div,#setH2-sec>div,#setMem-sec>div,#setPrices-sec>div{background:var(--card);border-radius:26px;box-shadow:var(--sh);padding:22px 20px;margin:0 0 16px!important}
+#setTrucks-sec h3,#setTechs-sec h3,#setH2-sec h3,#setMem-sec h3,#setPrices-sec h3{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+#setTrucks-sec .muted,#setTechs-sec>div>.muted,#setH2-sec>div>.muted,#setMem-sec>div>.muted,#setPrices-sec>div>.muted{font-size:14px;line-height:1.5}
 #h2Stat,#spStat{background:var(--mist)!important;box-shadow:none!important;border-radius:18px;border:0}
 #truckAdmin,#team{background:var(--mist);border-radius:20px;padding:4px 0;margin-top:14px}
 #truckAdmin .ci,#team .ci{border-bottom:1px solid var(--line)}
@@ -1284,7 +1284,11 @@ label.chk .svi,.chmem .svi,dialog label .svi{width:16px;height:16px;color:var(--
 input:not([type]){width:100%;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 1px 2px var(--shc);min-height:50px;padding:12px 14px;font-size:16px}
 #account-sec .shome #accName{display:block;font-size:clamp(30px,8.6vw,38px)!important;margin:6px 4px 2px}
 #account-sec #accInfo{margin:0 4px 18px}
-@media(max-width:600px){#truckAdmin .ci{grid-template-columns:1fr;gap:8px}#truckAdmin .ci>span{justify-content:flex-start!important}#setTrucks-sec>div,#setTechs-sec>div,#setH2-sec>div,#setPrices-sec>div{padding:20px 16px}}
+/* H2Bro memory (page v75) */
+#memList{margin:14px 0}#memList .srow{min-height:68px}#memList .srow .av{width:44px;height:44px;font-size:17px}
+#memDlg{width:min(680px,96vw)}#memDlg textarea{width:100%;min-height:0;line-height:1.45}#memNow{min-height:220px}
+.mem-yr summary{cursor:pointer;font-weight:700;margin:14px 0 6px}.mem-cnt{font-size:13.5px;margin:10px 0 0}.mem-cnt.over{color:var(--warn);font-weight:700}
+@media(max-width:600px){#truckAdmin .ci{grid-template-columns:1fr;gap:8px}#truckAdmin .ci>span{justify-content:flex-start!important}#setTrucks-sec>div,#setTechs-sec>div,#setH2-sec>div,#setMem-sec>div,#setPrices-sec>div{padding:20px 16px}}
 .dc-cat button .svi{width:20px;height:20px;stroke-width:2.4}
 /* Fleet & Supply menu: tiles like the category grid in the samples; the first one (Log items) is the big orange one */
 .fhome{max-width:900px}
@@ -1479,6 +1483,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 </div></div>
 <div class="sgrp" data-adm hidden><h4>Tools</h4><div class="slist">
 <a class="srow" href="#settings/h2bro"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/><path d="M9.2 14.5a2.9 2.9 0 0 0 2.8 2.8"/></svg></span><span class="stx"><b>H2Bro</b><small>Connect Notion and Claude, sync the knowledge base, and set H2Bro&#39;s house style.</small></span><span class="sgo" aria-hidden="true">›</span></a>
+<a class="srow" href="#settings/h2memory"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4.5a3 3 0 0 0-5 2.6 3 3 0 0 0-1 5.2 3.2 3.2 0 0 0 2.5 5.2 3 3 0 0 0 5.5.5V5.8a2.5 2.5 0 0 0-2-1.3zM14.5 4.5a3 3 0 0 1 5 2.6 3 3 0 0 1 1 5.2 3.2 3.2 0 0 1-2.5 5.2 3 3 0 0 1-5.5.5"/></svg></span><span class="stx"><b>H2Bro memory</b><small>See and edit what H2Bro remembers about each person, and when they started at TPI.</small></span><span class="sgo" aria-hidden="true">›</span></a>
 <button type="button" class="srow" id="turnSet"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7v10l-5.5-3.5"/></svg></span><span class="stx"><b>Call relay</b><small>Lets video calls connect on cell data.</small></span><span class="sgo" aria-hidden="true">›</span></button>
 <a class="srow" href="#settings/prices"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.2V4h8.2l9.8 9.8-8.2 8.2z"/><circle cx="7.6" cy="8.6" r="1.5"/></svg></span><span class="stx"><b>Supplier prices</b><small>Keep product costs current from Heritage and SCP invoices in the office inbox.</small></span><span class="sgo" aria-hidden="true">›</span></a>
 <a class="srow" href="#settings/history"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span><span class="stx"><b>History</b><small>Every grab, use, return and delivery. Filter by action, tech or truck.</small></span><span class="sgo" aria-hidden="true">›</span></a>
@@ -1552,6 +1557,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <h3>H2Bro</h3>
 <p class="muted">H2Bro answers techs' questions from the TPI Knowledge Base in Notion. It reads the knowledge base every 6 hours, so new or edited articles show up on their own. Every question is saved in the "H2Bro questions" tab of the sheet.</p>
 <p class="muted">H2Bro lives in Messages. Techs can chat with it privately (H2Bro at the top of the channel list), or type <b>@H2Bro</b> in any channel or DM and it answers right there for everyone to see. Replying to one of its answers keeps the conversation going.</p>
+<p class="muted">H2Bro also remembers each person (their truck, strengths, weak spots and repeat problems). See and edit those notes in <a href="#settings/h2memory">Settings &gt; H2Bro memory</a>.</p>
 <div id="h2Stat" class="panel" style="padding:14px;margin:14px 0"></div>
 <form id="h2Setup">
 <label class="l" for="h2N">1. Notion key (starts with ntn_)</label><input id="h2N" type="password" autocomplete="off" placeholder="Leave blank to keep the saved key">
@@ -1564,6 +1570,14 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <textarea id="h2P" rows="6" maxlength="3000" placeholder="Example: Laid-back, upbeat pool bro from Texas. Calls techs &quot;bro&quot; or by name, keeps it real, throws in a quick pool pun now and then, but gets dead serious about chemical and electrical safety."></textarea>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn p" id="h2PSave">Save house style</button><a class="btn" href="#chat/h2bro" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">Try it in Messages</a></div>
 </form>
+</div>
+</section>
+<section id="setMem-sec" class="sec">
+<div style="max-width:640px">
+<h3>H2Bro memory</h3>
+<p class="muted">H2Bro keeps a short private note about each person: their role, truck, strengths, weak spots, repeat problems and how they like answers. It reads the note before every answer so it can fit the answer to them. About 20 minutes after someone's chat goes quiet, it adds what it learned. Only admins can see these notes, and H2Bro never quotes them back.</p>
+<p class="muted">Each note starts at 1,000 words and gets 1,000 more for every full year the person has been with TPI, so set their start date. Past 2,000 words the note splits into who they are now (read every time) and history by year (looked up only when it matters).</p>
+<div class="slist" id="memList"></div>
 </div>
 </section>
 <section id="chat-sec" class="sec">
@@ -1781,6 +1795,18 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="drow"><button class="btn" value="cancel" formnovalidate>Cancel</button><button type="button" class="btn p" id="kbSave">Save</button></div>
 </form></dialog>
 
+<dialog id="memDlg" aria-labelledby="memT"><form method="dialog" id="memForm">
+<h3 id="memT">H2Bro memory</h3>
+<p class="muted" id="memMeta" style="margin:-4px 0 10px"></p>
+<div class="row2"><div><label class="l" for="memStart">Started at TPI</label><input type="date" id="memStart"></div>
+<div style="display:flex;align-items:flex-end;padding-bottom:10px"><label class="chk"><input type="checkbox" id="memOn"> H2Bro remembers this person</label></div></div>
+<label class="l" for="memOffice">Office notes (H2Bro always reads these and never changes them)</label><textarea id="memOffice" rows="3" maxlength="3000" placeholder="e.g. Tradesman Tech. CPO certified. Likes short answers."></textarea>
+<label class="l" for="memNow" id="memNowL">What H2Bro remembers</label><textarea id="memNow" rows="10" placeholder="Nothing yet. H2Bro fills this in after their chats."></textarea>
+<div id="memYears"></div>
+<p class="muted mem-cnt" id="memCount"></p>
+<p id="memErr" hidden style="color:var(--warn);font-weight:600;margin:12px 0 0;white-space:pre-line"></p>
+<div class="drow"><button type="button" class="btn" id="memRead">Read newest chats now</button><button type="button" class="btn" id="memClear" style="color:var(--warn)">Clear memory</button><span style="flex:1"></span><button class="btn" value="cancel" formnovalidate>Cancel</button><button type="button" class="btn p" id="memSave">Save</button></div>
+</form></dialog>
 <dialog id="thList"><form method="dialog">
 <h3 id="thLTtl">Threads</h3>
 <p class="muted" style="margin:-4px 0 12px">Side conversations in this channel. Locked <svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> threads are only seen by the people in them.</p>
@@ -1885,9 +1911,9 @@ const bagsTxt=(id,u)=>isBag(id)?` (${fmt(u*10)} bags)`:'';
 const galNote=(id,q)=>QUARTER.test(((P[id]&&P[id].name)||'').trim())?` · ${fmt(q*4)} gal`:'';
 const pname=id=>(P[id]&&P[id].name)||'Removed item';
 
-const SECS=['fleetHome','setHome','dash','log','chat','setH2','setPrices','trucks','stock','history','inspect','service','chem','account','setTrucks','setTechs'];
+const SECS=['fleetHome','setHome','dash','log','chat','setH2','setMem','setPrices','trucks','stock','history','inspect','service','chem','account','setTrucks','setTechs'];
 // hash route -> section; "admin" routes are hidden from techs
-const ROUTES={'fleet':{top:'fleet',sec:'fleetHome'},'log':{top:'fleet',sec:'log'},'chat':{top:'chat',sec:'chat'},'settings/h2bro':{top:'settings',sec:'setH2',admin:1},'settings/prices':{top:'settings',sec:'setPrices',admin:1},'trucks':{top:'fleet',sec:'dash',admin:1},'trucks/inventory':{top:'fleet',sec:'trucks'},'trucks/inspections':{top:'fleet',sec:'inspect'},'trucks/service':{top:'fleet',sec:'service'},'chemicals':{top:'fleet',sec:'chem',admin:1},
+const ROUTES={'fleet':{top:'fleet',sec:'fleetHome'},'log':{top:'fleet',sec:'log'},'chat':{top:'chat',sec:'chat'},'settings/h2bro':{top:'settings',sec:'setH2',admin:1},'settings/h2memory':{top:'settings',sec:'setMem',admin:1},'settings/prices':{top:'settings',sec:'setPrices',admin:1},'trucks':{top:'fleet',sec:'dash',admin:1},'trucks/inventory':{top:'fleet',sec:'trucks'},'trucks/inspections':{top:'fleet',sec:'inspect'},'trucks/service':{top:'fleet',sec:'service'},'chemicals':{top:'fleet',sec:'chem',admin:1},
  'stock':{top:'fleet',sec:'stock',admin:1},'stock/reorder':{top:'fleet',sec:'stock',admin:1},'settings':{top:'settings',sec:'setHome'},'settings/account':{top:'settings',sec:'account'},'settings/trucks':{top:'settings',sec:'setTrucks',admin:1},'settings/techs':{top:'settings',sec:'setTechs',admin:1},'settings/history':{top:'settings',sec:'history',admin:1}};
 const isAdm=()=>D&&D.me.role==='admin';
 const canSee=v=>D&&ROUTES[v]&&(isAdm()||!ROUTES[v].admin);
@@ -1895,7 +1921,7 @@ const canSee=v=>D&&ROUTES[v]&&(isAdm()||!ROUTES[v].admin);
 const SUBS=()=>({fleet:isAdm()?[['log','Log items'],['trucks','Trucks'],['trucks/inventory','Truck inventory'],['trucks/inspections','Truck Inspections'],['trucks/service','Service'],['stock','Shop stock'],['chemicals','Chemical use']]:[['log','Log items'],['trucks/inventory','My truck'],['trucks/inspections','Truck Inspections'],['trucks/service','Service']],
  settings:[]});
 // Settings is a described list (Settings home); each page below it gets a "‹ Settings" back link instead of chips
-const SET_TTL={'settings/account':'My account','settings/trucks':'Trucks','settings/techs':'Techs & accounts','settings/h2bro':'H2Bro','settings/prices':'Supplier prices','settings/history':'History'};
+const SET_TTL={'settings/account':'My account','settings/trucks':'Trucks','settings/techs':'Techs & accounts','settings/h2bro':'H2Bro','settings/h2memory':'H2Bro memory','settings/prices':'Supplier prices','settings/history':'History'};
 // Fleet & Supply is a menu (tiles); each page below it gets a "‹ Fleet & Supply" back link like Settings
 const FL_IC={log:'<rect x="5" y="3.5" width="14" height="18" rx="2.5"/><path d="M9 3.5h6v3H9zM8.5 11h7M8.5 14.5h7M8.5 18h4"/>',
  trucks:'<path d="M2.5 6.5h11v9.5h-11zM13.5 9.5h4l3.5 3.5v3h-7.5"/><circle cx="6.5" cy="17.5" r="1.9"/><circle cx="17.5" cy="17.5" r="1.9"/>',
@@ -1947,7 +1973,7 @@ let tabSlide=()=>{};
   const m=document.querySelector('main');m.classList.remove('swl','swr');void m.offsetWidth;m.classList.add(j>i?'swl':'swr');
   const end=e=>{if(e.target!==m)return;m.classList.remove('swl','swr');m.removeEventListener('animationend',end)};m.addEventListener('animationend',end)};
 })();
-function render(sec){if(sec==='fleetHome')renderFleetHome();else if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setHome')renderSetHome();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='service')loadSvc();else if(sec==='chem')loadChem();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat();else if(sec==='setH2')renderH2Setup();else if(sec==='setPrices')renderPrices()}
+function render(sec){if(sec==='fleetHome')renderFleetHome();else if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setHome')renderSetHome();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='service')loadSvc();else if(sec==='chem')loadChem();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat();else if(sec==='setH2')renderH2Setup();else if(sec==='setMem')renderMem();else if(sec==='setPrices')renderPrices()}
 
 /* H2Bro private chat (inside Messages). Each chat is saved on this device; past chats live in the Chats panel. */
 const H2_BOT='H2Bro',h2On=()=>chatOn()&&CH.open==='h2bro';
@@ -2063,6 +2089,55 @@ $('#h2Setup').addEventListener('submit',async e=>{e.preventDefault();const b=$('
  try{const s=await call('h2SaveSetup',token,{notion:$('#h2N').value,claude:$('#h2C').value});$('#h2N').value='';$('#h2C').value='';$('#h2Stat').innerHTML=h2StatHTML(s);toast('Saved')}catch(err){fail(err)}finally{b.disabled=false;b.textContent='Save keys'}});
 $('#h2Sync').addEventListener('click',async()=>{const b=$('#h2Sync');b.disabled=true;b.textContent='Reading Notion…';
  try{const s=await call('h2SyncNow',token);$('#h2Stat').innerHTML=h2StatHTML(s);toast(`Read ${s.articles} articles`)}catch(err){fail(err)}finally{b.disabled=false;b.textContent='Sync knowledge base now'}});
+
+/* H2Bro memory (admins): Settings > H2Bro memory lists everyone; tap a person to see and edit their note */
+const MEM={list:null,cur:null,dirty:false};
+const memWords=t=>(String(t||'').match(/\S+/g)||[]).length;
+const memNum=n=>Number(n||0).toLocaleString();
+const memWhen=t=>t?new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+const memErrNew=e=>/Unknown request/.test(e.message)?new Error('H2Bro memory needs the newest server code. It goes live within 5 minutes of an update, so try again shortly.'):e;
+function memYearsIn(start){if(!start)return 0;const d=new Date(start+'T12:00:00');return isNaN(d)?0:Math.max(0,Math.floor((Date.now()-d)/(365.25*864e5)))}
+const memCap=start=>1000*(1+memYearsIn(start));
+function memSub(p){
+ const tenure=p.start?(p.yearsIn?`${p.yearsIn} yr with TPI`:'under a year with TPI'):'start date not set';
+ if(!p.on)return `Memory off · ${tenure}`;
+ return `${memNum(p.words)} of ${memNum(p.cap)} words · ${tenure} · ${p.updated?'updated '+esc(memWhen(p.updated)):'nothing yet'}`}
+async function renderMem(){if(!MEM.list)$('#memList').innerHTML='<div class="srow"><span class="muted">Loading…</span></div>';
+ try{MEM.list=await call('h2MemList',token);drawMem()}catch(e){$('#memList').innerHTML='';fail(memErrNew(e))}}
+function drawMem(){const ps=[...(MEM.list&&MEM.list.people||[])].sort((a,b)=>(!!a.gone-!!b.gone)||((b.active!==false)-(a.active!==false))||a.name.localeCompare(b.name));
+ $('#memList').innerHTML=ps.map(p=>`<button type="button" class="srow" data-mem="${esc(p.name)}"${p.active===false||p.gone?' style="opacity:.65"':''}>${av(p.name)}<span class="stx"><b>${esc(p.name)}${p.gone?' <small class="muted" style="display:inline">(removed)</small>':p.active===false?' <small class="muted" style="display:inline">(access off)</small>':''}</b><small>${memSub(p)}</small></span><span class="sgo" aria-hidden="true">›</span></button>`).join('')||'<div class="srow"><span class="muted">No people yet.</span></div>'}
+$('#memList').addEventListener('click',e=>{const b=e.target.closest('[data-mem]');if(b)openMem(b.dataset.mem)});
+async function openMem(name){const d=$('#memDlg');MEM.cur=null;MEM.dirty=false;$('#memT').textContent=name;$('#memMeta').textContent='Loading…';$('#memErr').hidden=true;
+ for(const id of ['#memNow','#memOffice'])$(id).value='';$('#memYears').innerHTML='';$('#memCount').textContent='';d.showModal();
+ try{memFill(await call('h2MemGet',token,name))}catch(e){$('#memMeta').textContent='';$('#memErr').textContent=memErrNew(e).message;$('#memErr').hidden=false}}
+function memFill(v){MEM.cur=v;MEM.dirty=false;
+ $('#memT').textContent=v.name;
+ $('#memMeta').textContent=v.updated?`Updated ${memWhen(v.updated)}${v.by?' by '+v.by:''}`:'H2Bro has not written anything about them yet.';
+ $('#memStart').value=v.start||'';$('#memOn').checked=v.on!==false;$('#memOffice').value=v.office||'';$('#memNow').value=v.now||'';
+ const ys=Object.keys(v.years||{}).sort().reverse();
+ $('#memYears').innerHTML=ys.map((y,i)=>`<details class="mem-yr"${i?'':' open'}><summary>History for ${esc(y)} (read only when it matters)</summary><textarea rows="6" data-y="${esc(y)}" aria-label="History for ${esc(y)}">${esc(v.years[y])}</textarea></details>`).join('');
+ memCount()}
+function memCount(){const start=$('#memStart').value,cap=memCap(start),split=cap>2000;
+ $('#memNowL').textContent=split||$('#memYears [data-y]')?'Who they are now (read before every answer)':'What H2Bro remembers';
+ let w=memWords($('#memNow').value);for(const t of document.querySelectorAll('#memYears [data-y]'))w+=memWords(t.value);
+ const c=$('#memCount');c.classList.toggle('over',w>cap*1.1);
+ c.textContent=`${memNum(w)} of ${memNum(cap)} words. `+(start?`${memYearsIn(start)?memYearsIn(start)+' full year'+(memYearsIn(start)>1?'s':''):'Under a year'} with TPI.`:'Set their start date to give them 1,000 more words for every full year with TPI.')+(split?' Past 2,000 words, older items move to history by year.':'')+(w>cap*1.1?' Shorten it a little before saving.':'')}
+$('#memForm').addEventListener('input',()=>{MEM.dirty=true;memCount()});
+function memVals(){const years={};for(const t of document.querySelectorAll('#memYears [data-y]'))years[t.dataset.y]=t.value;
+ return {now:$('#memNow').value,years,start:$('#memStart').value,on:$('#memOn').checked,office:$('#memOffice').value}}
+function memListPut(v){if(!MEM.list)return;const p=MEM.list.people.find(x=>x.name===v.name);if(p)Object.assign(p,{words:v.words,cap:v.cap,start:v.start,on:v.on,updated:v.updated,by:v.by,yearsIn:v.yearsIn});drawMem()}
+const memBtn=async(id,busy,fn)=>{const b=$(id),t=b.textContent;$('#memErr').hidden=true;b.disabled=true;b.textContent=busy;
+ try{await fn()}catch(e){if(/SIGNED_OUT/.test(e.message))return fail(e);$('#memErr').textContent=memErrNew(e).message;$('#memErr').hidden=false}finally{b.disabled=false;b.textContent=t}};
+$('#memSave').addEventListener('click',()=>{if(!MEM.cur)return;memBtn('#memSave','Saving…',async()=>{
+ const v=await call('h2MemSave',token,MEM.cur.name,memVals());memListPut(v);MEM.dirty=false;$('#memDlg').close();toast(`Saved ${v.name}'s memory`)})});
+$('#memRead').addEventListener('click',()=>{if(!MEM.cur)return;
+ if(MEM.dirty){$('#memErr').textContent='Save your changes first, then read their newest chats.';$('#memErr').hidden=false;return}
+ memBtn('#memRead','Reading chats…',async()=>{const r=await call('h2MemRefresh',token,MEM.cur.name);memFill(r.mem);memListPut(r.mem);
+  toast(r.result==='updated'?'Memory updated from their newest chats':r.result==='nothing new'?'No new chats since the last update':r.result==='edited meanwhile'?'Someone just edited it. Try again.':'Done')})});
+$('#memClear').addEventListener('click',()=>{if(!MEM.cur)return;const keep=MEM.cur;
+ memBtn('#memClear','Clearing…',async()=>{const v=await call('h2MemClear',token,keep.name);memFill(v);memListPut(v);
+  toast(`Cleared ${keep.name}'s memory`,async()=>{try{const b=await call('h2MemSave',token,keep.name,{now:keep.now,years:keep.years,start:keep.start,on:keep.on,office:keep.office});memListPut(b);if(MEM.cur&&MEM.cur.name===b.name&&$('#memDlg').open)memFill(b)}catch(e){fail(e)}})})});
+$('#memDlg').addEventListener('close',()=>{MEM.cur=null});
 
 /* Save to knowledge base (admins): a chat answer becomes a new page in the Notion Knowledge database */
 let kbCtx=null;
@@ -2665,7 +2740,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instShow').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 71 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 75 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
