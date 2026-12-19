@@ -1355,6 +1355,24 @@ main.swl{animation:swl .34s cubic-bezier(.22,1,.36,1)}main.swr{animation:swr .34
  html.ios .dc-comp,html.ios .h2-comp{padding-bottom:calc(max(env(safe-area-inset-bottom),22px) + 12px)!important}
  html.ios .dc-comp:focus-within,html.ios .h2-comp:focus-within{padding-bottom:10px!important}
 }
+/* link previews under messages (page v75): picture, site, title, short description */
+.dc-lp{display:flex;width:min(340px,100%);margin-top:6px;border-radius:18px;overflow:hidden;background:light-dark(#fff,#1c2330);border:1px solid var(--line);box-shadow:0 1px 2px var(--shc);color:var(--ink)!important;text-decoration:none;-webkit-touch-callout:none;transition:transform .15s ease,box-shadow .15s ease}
+.dc-lp:hover{box-shadow:0 6px 18px var(--shc)}
+.dc-lp:active{transform:scale(.985)}
+.dc-lp.big{flex-direction:column}
+.dc-lp-img{display:block;position:relative;background:var(--mist);aspect-ratio:1.91}
+.dc-lp-img img,.dc-lp-th img{display:block;width:100%;height:100%;object-fit:cover}
+.dc-lp-body{display:flex;flex-direction:column;gap:3px;padding:10px 14px 12px;min-width:0;flex:1}
+.dc-lp-site{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--mute);min-width:0}
+.dc-lp-site span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-lp-ic{flex:none;width:16px;height:16px;border-radius:4px;object-fit:contain}
+.dc-lp b{font-size:14.5px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.dc-lp-d{font-size:13px;line-height:1.38;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.dc-lp-th{flex:none;width:88px;background:var(--mist)}
+.dc-lp-play{position:absolute;inset:0;margin:auto;width:54px;height:54px;border-radius:50%;background:rgba(10,14,21,.62);display:grid;place-items:center;color:#fff;backdrop-filter:blur(4px)}
+.dc-lp-play .svi{width:24px;height:24px;margin-left:3px;fill:currentColor}
+.dc-lp.pic{display:block;width:fit-content;max-width:min(340px,100%);background:var(--mist)}
+.dc-lp.pic img{display:block;max-width:100%;max-height:320px}
 </style>
 </head>
 <body>
@@ -3540,6 +3558,49 @@ function fmtText(t){
  if(names.length)h=h.replace(new RegExp('(^|[^\\w/])(@(?:'+names.map(n=>escRe(esc(n))).join('|')+'))(?![\\w])','gi'),'$1<span class="dc-at">$2</span>');
  return h.replace(/\n/g,'<br>');
 }
+/* link previews: the first web link in a message gets a card. The server reads the page (linkPreview) and the
+   result is kept on this phone for 3 days (localStorage lpc), so redraws don't ask again. */
+const LKP={c:null,q:[],busy:false,off:false,tries:{}};
+function lkpStore(){if(!LKP.c){try{LKP.c=JSON.parse(ls.get('lpc')||'{}')||{}}catch(e){LKP.c={}}const old=Date.now()-3*864e5;for(const k in LKP.c)if(!(LKP.c[k]&&LKP.c[k].at>old))delete LKP.c[k]}return LKP.c}
+function lkpSave(){const c=lkpStore(),ks=Object.keys(c);if(ks.length>200)ks.sort((a,b)=>c[a].at-c[b].at).slice(0,ks.length-200).forEach(k=>delete c[k]);ls.set('lpc',JSON.stringify(c))}
+const firstLink=t=>{const m=/\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)\]]/.exec(String(t||''));return m&&m[0].length<=2000?m[0]:''};
+const lkpSrc=u=>/^https?:\/\//i.test(String(u||''))?String(u).replace(/^http:/i,'https:'):'';
+const lkpHost=u=>{const m=/^https?:\/\/(?:www\.)?([^\/?#:]+)/i.exec(u);return m?m[1].toLowerCase():''};
+function lkpHtml(u){
+ const c=lkpStore()[u];
+ if(!c)return LKP.off?'':`<div class="dc-lp-q" data-lpq="${esc(u)}"></div>`;
+ const p=c.p;if(!p)return '';
+ const href=esc(u),img=lkpSrc(p.img);
+ if(p.kind==='image')return img?`<a class="dc-lp pic" href="${href}" target="_blank" rel="noopener noreferrer"><img src="${esc(img)}" alt="Picture from ${esc(lkpHost(u))}" loading="lazy" referrerpolicy="no-referrer"></a>`:'';
+ if(!p.t&&!img)return '';
+ const site=p.site||lkpHost(u),ic=lkpSrc(p.icon),big=img&&p.big!==false;
+ const r=p.vid?'16/9':p.w&&p.h&&p.w/p.h>1.2&&p.w/p.h<2.4?`${p.w}/${p.h}`:'1.91';
+ const pic=big?`<span class="dc-lp-img" style="aspect-ratio:${r}"><img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">${p.vid?'<span class="dc-lp-play" aria-hidden="true"><svg class="svi" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg></span>':''}</span>`:'';
+ const th=img&&!big?`<span class="dc-lp-th"><img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`:'';
+ return `<a class="dc-lp${big?' big':''}" href="${href}" target="_blank" rel="noopener noreferrer" aria-label="${esc((p.t||site)+' · '+site)}">${pic}<span class="dc-lp-body"><span class="dc-lp-site">${ic?`<img class="dc-lp-ic" src="${esc(ic)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<span>${esc(site)}</span></span>${p.t?`<b>${esc(p.t)}</b>`:''}${p.d?`<span class="dc-lp-d">${esc(p.d)}</span>`:''}</span>${th}</a>`;
+}
+function lkpFor(m){if(!m||m.pending||m.from===H2_BOT||!m.text)return '';const u=firstLink(m.text);return u?lkpHtml(u):''}
+function lkpScan(root){if(LKP.off||!token)return;const c=lkpStore();
+ for(const el of root.querySelectorAll('[data-lpq]')){const u=el.dataset.lpq;if(!c[u]&&!LKP.q.includes(u))LKP.q.push(u)}
+ lkpRun()}
+async function lkpRun(){
+ if(LKP.busy||!LKP.q.length||LKP.off)return;LKP.busy=true;
+ const batch=LKP.q.slice(0,4),c=lkpStore();let res=null,err='';
+ try{res=await call('linkPreview',token,batch)}catch(e){err=String(e&&e.message||e)}
+ if(/unknown request/i.test(err))LKP.off=true;           // server not updated yet: quietly show no previews
+ for(const u of batch){LKP.q=LKP.q.filter(x=>x!==u);
+  if(res&&Object.prototype.hasOwnProperty.call(res,u))c[u]={p:res[u]||null,at:Date.now()};
+  else if((LKP.tries[u]=(LKP.tries[u]||0)+1)>=2)c[u]={p:null,at:Date.now()-2.9*864e5};  // try again in a couple of hours
+ }
+ lkpSave();LKP.busy=false;
+ const stick=CH.stick;
+ for(const el of document.querySelectorAll('[data-lpq]')){const u=el.dataset.lpq;if(c[u]||LKP.off){const h=LKP.off?'':lkpHtml(u);if(h)el.insertAdjacentHTML('afterend',h);el.remove()}}
+ if(stick&&$('#dcMsgs'))toBottom();
+ if(LKP.q.length&&!LKP.off)setTimeout(lkpRun,err?4000:50);
+}
+document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.closest||!t.closest('.dc-lp'))return;
+ const a=t.closest('.dc-lp');if(t.classList.contains('dc-lp-ic')){const h=lkpHost(a.href);if(h&&!t.dataset.fb){t.dataset.fb=1;t.src='https://www.google.com/s2/favicons?sz=64&domain='+encodeURIComponent(h)}else t.remove()}else if(a.classList.contains('pic'))a.remove();
+ else{const w=t.closest('.dc-lp-img,.dc-lp-th');if(w)w.remove();a.classList.remove('big')}},true);
 const bigEmoji=t=>/^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|️|‍|\s){1,20}$/u.test(t)&&[...t.replace(/\s/g,'')].filter(c=>/\p{Extended_Pictographic}/u.test(c)).length<=3;
 /* reactions on one photo of a multi-photo message. They live in the same Reactions JSON on the server;
    the key is a private-use character (U+E000 + photo position) followed by the emoji, so no server change is needed. */
@@ -3557,7 +3618,7 @@ function msgHtml(m,cont,bare,extra){
  let srcs='';if(bot&&m.text){const k=m.text.lastIndexOf('\n\n📚 ');if(k>=0){srcs=`<div class="h2-src">From: ${m.text.slice(k+4).split(' · ').map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`;m={...m,text:m.text.slice(0,k)}}}
  const rep=m.reply?`<div class="dc-rep" data-jump="${esc(m.reply.id||'')}">${m.reply.gone?'<span><i>Original message was deleted</i></span>':`${m.reply.from===H2_BOT?botAv():av(m.reply.from)}<b style="color:${avc(m.reply.from)}">${esc(m.reply.from)}</b><span>${m.reply.text?esc(m.reply.text.replace(/\s*📚.*$/s,'')):'<i>Photo or file</i>'}</span>`}</div>`:'';
  const mrTag=mr?'<span class="mr-tag"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6l-1 6.2 3.2 3.3H6.8L10 9.7z"/><path d="M12 13v8"/></svg> Must read</span>':'';
- const text=m.text?`<div class="dc-txt${bigEmoji(m.text)?' big':''}">${fmtText(m.text)}${m.edited?' <small class="dc-ed">(edited)</small>':''}</div>${srcs}${kbTag(m.kb)}`:'';
+ const text=m.text?`<div class="dc-txt${bigEmoji(m.text)?' big':''}">${fmtText(m.text)}${m.edited?' <small class="dc-ed">(edited)</small>':''}</div>${srcs}${kbTag(m.kb)}${lkpFor(m)}`:'';
  const multi=prMulti(m),psel=multi&&CH.sel===key&&CH.selP!=null?CH.selP:-1;
  const at=m.att||[],att=at.length?`<div class="dc-att n${Math.min(at.length,4)}">${at.map((a,i)=>{const t=attHtml(a,i,at.length===1);
   return multi&&prMedia(a)&&t?`<div class="dc-aw${psel===i?' on':''}" data-pi="${i}">${t}${prChips(m,i)}${bare?'':`<button type="button" class="dc-padd" data-act="pr" data-pi="${i}" title="React to this ${prWord(a)}" aria-label="React to this ${prWord(a)}"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 14.2s1.5 2.1 4 2.1 4-2.1 4-2.1"/><path d="M9 9.3h.01M15 9.3h.01"/></svg></button>`}</div>`:t}).join('')}</div>`:'';
@@ -3580,7 +3641,7 @@ function attHtml(a,i,one){
  if(a.kind==='video')return `<button type="button" class="dc-a vid" data-open="${i}"${ar(a,one)} aria-label="Play video">${a.thumb?`<img data-src="${esc(a.thumb)}" data-pub="${a.pub?1:''}"${a.turl?` data-u="${esc(a.turl)}"`:''} alt="">`:''}<span class="dc-play"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg></span></button>`;
  return `<a class="dc-a file" href="${esc(fileU(a))}" target="_blank" rel="noopener"><span><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5z"/><path d="M14 2.5v6h6"/></svg></span><div><b>${esc(a.name||'File')}</b><small>${a.size?fsize(a.size):''}</small></div></a>`;
 }
-function hydrate(root){for(const img of root.querySelectorAll('img[data-src]:not([src])'))setImg(img,img.dataset.src,img.dataset.pub==='1',900,img.dataset.u)}
+function hydrate(root){for(const img of root.querySelectorAll('img[data-src]:not([src])'))setImg(img,img.dataset.src,img.dataset.pub==='1',900,img.dataset.u);lkpScan(root)}
 function setImg(img,id,pub,w,u){
  const fb=/^fb:/.test(id)&&/^https:\/\/firebasestorage\.googleapis\.com\//.test(u||'');
  const steps=CH.src[id]?[CH.src[id]]:fb?[u,'srv']:pub?[lh3(id,w),thumbU(id,w),'srv']:['srv'];let i=0;
