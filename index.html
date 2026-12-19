@@ -137,7 +137,7 @@ label.chk input{width:18px;height:18px;accent-color:#e76f29}
 .pe-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;padding:10px 12px;background:var(--card);border:1.5px solid var(--line);border-radius:10px}
 .pe-tools input[type=text]{flex:0 1 200px;min-height:40px;padding:7px 10px}
 .pe-tools .btn{min-height:40px;padding:6px 12px}
-.pe-row{display:grid;grid-template-columns:22px minmax(170px,2.6fr) minmax(110px,1.2fr) minmax(100px,1.1fr) 76px 86px 118px 66px;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line)}
+.pe-row{display:grid;grid-template-columns:22px minmax(170px,2.6fr) minmax(110px,1.2fr) minmax(100px,1.1fr) minmax(100px,1.1fr) 76px 86px 118px 66px;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line)}
 .pe-row input[type=text],.pe-row input[type=number],.pe-row select{min-height:38px;padding:6px 8px;font-size:15px;border-radius:7px}
 .pe-row.hd{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1}
 .pe-row.ch{background:rgba(231,111,41,.09);box-shadow:inset 3px 0 0 #e76f29}
@@ -206,10 +206,10 @@ label.chk input{width:18px;height:18px;accent-color:#e76f29}
 .rc-row.tmp{background:#fff8f2;border:1.5px dashed rgba(231,111,41,.45)}
 .rc-tag{display:inline-block;font-size:11px;font-weight:700;color:#b4501a;background:rgba(231,111,41,.14);border-radius:6px;padding:1px 6px;margin-right:4px}
 @media(max-width:760px){
- .pe-row{grid-template-columns:22px repeat(4,minmax(0,1fr));grid-template-areas:"s n n n a" ". t t p p" ". m c k k";row-gap:4px;padding:10px 4px}
+ .pe-row{grid-template-columns:22px repeat(4,minmax(0,1fr));grid-template-areas:"s n n n a" ". t t p p" ". b b k k" ". m m c c";row-gap:4px;padding:10px 4px}
  .pe-row.hd{display:none}
  .pe-row>:nth-child(1){grid-area:s}.pe-row>:nth-child(2){grid-area:n}.pe-row>:nth-child(3){grid-area:t}.pe-row>:nth-child(4){grid-area:p}
- .pe-row>:nth-child(5){grid-area:m}.pe-row>:nth-child(6){grid-area:c}.pe-row>:nth-child(7){grid-area:k}.pe-row>:nth-child(8){grid-area:a}
+ .pe-row>:nth-child(5){grid-area:b}.pe-row>:nth-child(6){grid-area:m}.pe-row>:nth-child(7){grid-area:c}.pe-row>:nth-child(8){grid-area:k}.pe-row>:nth-child(9){grid-area:a}
  .pe-row input[type=text],.pe-row input[type=number],.pe-row select{font-size:16px}
  .pe-row [data-l]{display:block;font-size:11px;color:var(--mute);font-weight:600;margin-bottom:1px}
  .pe-bar{padding:10px 4px}.pe-bar span{font-size:14px}
@@ -1649,6 +1649,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <label class="l" for="pName">Name</label><input type="text" id="pName" required maxlength="150" autocomplete="off">
 <div class="row2"><div><label class="l" for="pType">Category</label><input type="text" id="pType" list="pTypes" maxlength="60" autocomplete="off" placeholder="Pick or type a new one"></div>
 <div><label class="l" for="pPart">Part #</label><input type="text" id="pPart" maxlength="60" autocomplete="off"></div></div>
+<label class="l" for="pBrand">Brand <span class="muted" style="font-weight:400">(optional, like "Pentair" or "Swimables")</span></label><input type="text" id="pBrand" list="pBrands" maxlength="60" autocomplete="off" placeholder="Pick or type a brand"><datalist id="pBrands"></datalist>
 <label class="l" for="pGroup">Same part, other brands <span class="muted" style="font-weight:400">(optional group name, like "C&amp;C air relief valve")</span></label><input type="text" id="pGroup" list="pGroups" maxlength="80" autocomplete="off" placeholder="Leave blank if there's only one brand"><datalist id="pGroups"></datalist>
 <div class="pcodes" id="pCodes" hidden><label class="l">Scan codes</label><div class="muted" style="font-size:13px">SKU <b id="pSku"></b> (on its printed label) and the barcodes from the package.</div><div class="cl" id="pCodeList"></div>
 <div class="bt"><button type="button" class="btn" id="pCodeScan"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg> Add a barcode</button><button type="button" class="btn" id="pLabel"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.2V4h8.2l9.8 9.8-8.2 8.2z"/><circle cx="7.6" cy="8.6" r="1.5"/></svg> Print label</button></div></div>
@@ -2204,7 +2205,7 @@ function renderCart(){
   const hv=u=>isBag(c.p)?fmt(u*10)+' bags':fmt(u);
   const have=(S.act==='grab'||S.act==='receive'||!S.truck||S.truck==='Shop'||!onTruck(c.p))?`Shop has ${hv(D.shop[c.p]||0)}`:`${esc(S.truck)} has ${hv(T[c.p]||0)}`;
   const sib=c.sc?0:grpOf(c.p).length;
-  return `<div class="ci"><div><div>${esc(pname(c.p))}${c.sc?'<span class="scd">✓ scanned</span>':''}</div><small class="muted">${have}${galNote(c.p,+c.q)}${isBag(c.p)?' · enter bags, 10 per box':''}${onTruck(c.p)?'':' · not tracked on truck'}</small> <button class="x" data-rm="${i}">Remove</button>${sib>1?`<div class="sc-note"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg> We stock ${sib} brands of this part.<button type="button" data-scanchk>Scan it to make sure</button></div>`:''}</div><div class="step"><button data-dec="${i}" aria-label="Less">−</button><input type="number" step="${stepOf(c.p)}" min="0" inputmode="decimal" data-qty="${i}" value="${esc(c.q)}" aria-label="Quantity"><button data-inc="${i}" aria-label="More">+</button></div></div>`}).join('');
+  return `<div class="ci"><div><div>${esc(pname(c.p))}${P[c.p]&&P[c.p].brand?` <small class="muted">· ${esc(P[c.p].brand)}</small>`:''}${c.sc?'<span class="scd">✓ scanned</span>':''}</div><small class="muted">${have}${galNote(c.p,+c.q)}${isBag(c.p)?' · enter bags, 10 per box':''}${onTruck(c.p)?'':' · not tracked on truck'}</small> <button class="x" data-rm="${i}">Remove</button>${sib>1?`<div class="sc-note"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg> We stock ${sib} brands of this part.<button type="button" data-scanchk>Scan it to make sure</button></div>`:''}</div><div class="step"><button data-dec="${i}" aria-label="Less">−</button><input type="number" step="${stepOf(c.p)}" min="0" inputmode="decimal" data-qty="${i}" value="${esc(c.q)}" aria-label="Quantity"><button data-inc="${i}" aria-label="More">+</button></div></div>`}).join('');
  updSave();
 }
 function updSave(){
@@ -2213,10 +2214,10 @@ function updSave(){
  const a=ACTS.find(a=>a.id===S.act);
  b.textContent=(need&&!S.truck)?'Pick a truck':!n?'Add at least one item':`Log ${n} item${n>1?'s':''} as ${a.name.toLowerCase()}`;
 }
-function search(q){q=q.trim().toLowerCase();if(!q)return [];const w=q.split(/\s+/);return D.products.filter(p=>w.every(x=>(p.name+' '+p.part+' '+p.type+' '+(p.group||'')+' '+(p.sku||'')).toLowerCase().includes(x))).slice(0,12)}
+function search(q){q=q.trim().toLowerCase();if(!q)return [];const w=q.split(/\s+/);return D.products.filter(p=>w.every(x=>(p.name+' '+p.part+' '+p.type+' '+(p.group||'')+' '+(p.brand||'')+' '+(p.sku||'')).toLowerCase().includes(x))).slice(0,12)}
 function showRes(inp,box,pick){
  const r=search(inp.value);box.hidden=!inp.value.trim();
- box.innerHTML=r.length?r.map(p=>`<button type="button" data-pick="${esc(p.id)}"><span>${esc(p.name)}${p.part?` <small>#${esc(p.part)}</small>`:''}${p.group&&grpOf(p.id).length>1?`<small class="pgrp">One of ${grpOf(p.id).length} brands: ${esc(p.group)}</small>`:''}</span><small>Shop ${fmt(D.shop[p.id])}</small></button>`).join(''):'<div class="muted" style="padding:12px">No match. Ask the office to add it.</div>';
+ box.innerHTML=r.length?r.map(p=>`<button type="button" data-pick="${esc(p.id)}"><span>${esc(p.name)}${bpTxt(p)?` <small>${esc(bpTxt(p))}</small>`:''}${p.group&&grpOf(p.id).length>1?`<small class="pgrp">One of ${grpOf(p.id).length} brands: ${esc(p.group)}</small>`:''}</span><small>Shop ${fmt(D.shop[p.id])}</small></button>`).join(''):'<div class="muted" style="padding:12px">No match. Ask the office to add it.</div>';
  box.onclick=e=>{const b=e.target.closest('[data-pick]');if(b){pick(b.dataset.pick);inp.value='';box.hidden=true;inp.focus()}};
 }
 $('#q').addEventListener('input',()=>showRes($('#q'),$('#res'),id=>{const c=S.cart.find(c=>c.p===id);if(c)c.q=fmt(+c.q+stepOf(id));else S.cart.push({p:id,q:1});renderCart()}));
@@ -2280,11 +2281,14 @@ S.pe={on:false,edits:{},sel:new Set()};
 const PF=['name','type','part','min','cost','onTruck','active'];
 const allProds=()=>[...D.products,...(D.hiddenProducts||[])];
 const pById=id=>allProds().find(p=>p.id===id);
-const pBase=p=>({name:p.name,type:p.type||'',part:p.part||'',min:+p.min||0,cost:+p.cost||0,onTruck:p.onTruck!==false,active:p.active!==false,group:p.group||''});
+// brand and part # on one small line, like "Pentair · #R172282" (12/19 Erinn: brand field on products)
+const bpTxt=p=>[p.brand||'',p.part?'#'+p.part:''].filter(Boolean).join(' · ');
+const pBase=p=>({name:p.name,type:p.type||'',part:p.part||'',brand:p.brand||'',min:+p.min||0,cost:+p.cost||0,onTruck:p.onTruck!==false,active:p.active!==false,group:p.group||''});
 const pCur=p=>Object.assign(pBase(p),S.pe.edits[p.id]||{});
 const peDirty=()=>Object.keys(S.pe.edits).length;
 function fillTypes(){const t=[...new Set([...allProds().map(p=>pCur(p).type),...Object.values(S.pe.edits).map(e=>e.type)].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
- $('#pTypes').innerHTML=t.map(x=>`<option value="${esc(x)}">`).join('');return t}
+ $('#pTypes').innerHTML=t.map(x=>`<option value="${esc(x)}">`).join('');
+ $('#pBrands').innerHTML=[...new Set([...allProds().map(p=>pCur(p).brand),...Object.values(S.pe.edits).map(e=>e.brand)].filter(Boolean))].sort((a,b)=>a.localeCompare(b)).map(x=>`<option value="${esc(x)}">`).join('');return t}
 function renderStock(){
  const edit=S.pe.on&&isAdm(),src=edit?allProds():D.products,typeOf=p=>edit?pCur(p).type:p.type;
  const types=[...new Set(src.map(typeOf).filter(Boolean))].sort();fillTypes();
@@ -2307,7 +2311,7 @@ function renderStock(){
  $('#slist').hidden=edit||rc;$('#pedit').hidden=!edit;$('#rcount').hidden=!rc;
  if(rc){rcDraw(all,ty,q);return}
  if(edit){
-  const list=src.filter(p=>{const c=pCur(p);return (!ty||(ty==='__none'?!c.type:c.type===ty))&&(!q||(c.name+' '+c.part+' '+p.name+' '+p.part).toLowerCase().includes(q))})
+  const list=src.filter(p=>{const c=pCur(p);return (!ty||(ty==='__none'?!c.type:c.type===ty))&&(!q||(c.name+' '+c.part+' '+c.brand+' '+p.name+' '+p.part).toLowerCase().includes(q))})
    .sort((a,b)=>(b.active!==false)-(a.active!==false)||a.name.localeCompare(b.name));
   S.pe.shown=list.map(p=>p.id);
   const row=p=>{const c=pCur(p),ch=!!S.pe.edits[p.id];return `<div class="pe-row${ch?' ch':''}${c.active?'':' off'}" data-peid="${esc(p.id)}">
@@ -2315,16 +2319,17 @@ function renderStock(){
 <div><span data-l>Name</span><input type="text" data-f="name" value="${esc(c.name)}" maxlength="150" aria-label="Name"></div>
 <div><span data-l>Category</span><input type="text" data-f="type" value="${esc(c.type)}" list="pTypes" maxlength="60" aria-label="Category"></div>
 <div><span data-l>Part #</span><input type="text" data-f="part" value="${esc(c.part)}" maxlength="60" aria-label="Part number" placeholder="—"></div>
+<div><span data-l>Brand</span><input type="text" data-f="brand" value="${esc(c.brand)}" list="pBrands" maxlength="60" aria-label="Brand" placeholder="—"></div>
 <div><span data-l>Min</span><input type="number" data-f="min" value="${c.min}" step="any" min="0" inputmode="decimal" aria-label="Min stock"></div>
 <div><span data-l>Cost $</span><input type="number" data-f="cost" value="${c.cost||''}" step="any" min="0" inputmode="decimal" aria-label="Cost" placeholder="0"></div>
 <div><span data-l>Kept on</span><select data-f="onTruck" aria-label="Kept on trucks"><option value="1"${c.onTruck?' selected':''}>Trucks</option><option value="0"${c.onTruck?'':' selected'}>Shop only</option></select></div>
 <label class="chk pe-a"><input type="checkbox" data-f="active"${c.active?' checked':''}> Show</label></div>`};
-  $('#peList').innerHTML=list.length?`<div class="pe-row hd"><span></span><span>Name</span><span>Category</span><span>Part #</span><span>Min</span><span>Cost $</span><span>Kept on</span><span>Show</span></div>`+list.map(row).join(''):'<div class="empty">No products match.</div>';
+  $('#peList').innerHTML=list.length?`<div class="pe-row hd"><span></span><span>Name</span><span>Category</span><span>Part #</span><span>Brand</span><span>Min</span><span>Cost $</span><span>Kept on</span><span>Show</span></div>`+list.map(row).join(''):'<div class="empty">No products match.</div>';
   peBar();return;
  }
  const gk=p=>(p.group||p.name).toLowerCase();
- const list=all.filter(r=>(!ty||r.p.type===ty)&&(!S.sre||r.re)&&(!q||(r.p.name+' '+r.p.part+' '+(r.p.group||'')+' '+(r.p.sku||'')).toLowerCase().includes(q))).sort((a,b)=>(b.re-a.re)||gk(a.p).localeCompare(gk(b.p))||a.p.name.localeCompare(b.p.name));
- $('#slist').innerHTML=list.length?`<table class="stack"><thead><tr><th>Product</th><th>Type</th><th class="n">In shop</th><th class="n">On trucks</th><th class="n">Min</th><th>Status</th></tr></thead><tbody>${list.map(r=>`<tr class="${adm?'click':''}" data-pid="${esc(r.p.id)}"><td><div class="pcell">${thumbHTML(r.p.id)}<div>${esc(r.p.name)}${r.p.part?`<br><small class="muted">#${esc(r.p.part)}</small>`:''}${r.p.group&&grpOf(r.p.id).length>1?`<small class="pgrp">${esc(r.p.group)}</small>`:''}</div></div></td><td>${esc(r.p.type)}</td><td class="n ${r.s<0?'neg':''}">${fmt(r.s)}</td><td class="n">${fmt(r.t)}</td><td class="n">${fmt(r.p.min)}</td><td>${r.re?'<span class="tag r">Reorder</span>':'<span class="tag">OK</span>'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No products match.</div>';
+ const list=all.filter(r=>(!ty||r.p.type===ty)&&(!S.sre||r.re)&&(!q||(r.p.name+' '+r.p.part+' '+(r.p.group||'')+' '+(r.p.brand||'')+' '+(r.p.sku||'')).toLowerCase().includes(q))).sort((a,b)=>(b.re-a.re)||gk(a.p).localeCompare(gk(b.p))||a.p.name.localeCompare(b.p.name));
+ $('#slist').innerHTML=list.length?`<table class="stack"><thead><tr><th>Product</th><th>Type</th><th class="n">In shop</th><th class="n">On trucks</th><th class="n">Min</th><th>Status</th></tr></thead><tbody>${list.map(r=>`<tr class="${adm?'click':''}" data-pid="${esc(r.p.id)}"><td><div class="pcell">${thumbHTML(r.p.id)}<div>${esc(r.p.name)}${bpTxt(r.p)?`<br><small class="muted">${esc(bpTxt(r.p))}</small>`:''}${r.p.group&&grpOf(r.p.id).length>1?`<small class="pgrp">${esc(r.p.group)}</small>`:''}</div></div></td><td>${esc(r.p.type)}</td><td class="n ${r.s<0?'neg':''}">${fmt(r.s)}</td><td class="n">${fmt(r.t)}</td><td class="n">${fmt(r.p.min)}</td><td>${r.re?'<span class="tag r">Reorder</span>':'<span class="tag">OK</span>'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No products match.</div>';
 }
 function peBar(){const n=peDirty(),k=S.pe.sel.size,shown=S.pe.shown||[];
  $('#peN').textContent=n?`${n} changed, not saved`:'No changes yet';
@@ -2332,7 +2337,7 @@ function peBar(){const n=peDirty(),k=S.pe.sel.size,shown=S.pe.shown||[];
  $('#peSelN').textContent=k?`${k} selected`:'';
  const all=$('#peAll');all.checked=shown.length>0&&shown.every(id=>S.pe.sel.has(id));all.indeterminate=!all.checked&&shown.some(id=>S.pe.sel.has(id))}
 function peSet(id,f,v){const p=pById(id);if(!p)return;const b=pBase(p),e=Object.assign({},S.pe.edits[id]||{});
- if(f==='min'||f==='cost')v=v===''?0:+v;if(f==='name'||f==='type'||f==='part')v=String(v).replace(/\s+/g,' ').trim();
+ if(f==='min'||f==='cost')v=v===''?0:+v;if(f==='name'||f==='type'||f==='part'||f==='brand')v=String(v).replace(/\s+/g,' ').trim();
  if(v===b[f])delete e[f];else e[f]=v;
  if(Object.keys(e).length)S.pe.edits[id]=e;else delete S.pe.edits[id];
  const r=$(`#peList [data-peid="${CSS.escape(id)}"]`);if(r){r.classList.toggle('ch',!!S.pe.edits[id]);r.classList.toggle('off',!pCur(p).active)}
@@ -2460,7 +2465,7 @@ function bxOpen(){const ty=p=>(p.type||'~').toLowerCase();
  SC.bx=true;bxDraw();scanOpen(bxScan,'Link barcodes','any')}
 function bxDraw(){const p=BX.list[BX.i];
  if(!p){$('#scProd').innerHTML='<div class="sc-pc"><div><b>That\'s every product without a barcode</b><small>Tap Done to finish.</small></div></div>';return}
- $('#scProd').innerHTML=`<div class="sc-pc">${thumbHTML(p.id)}<div><b>${esc(p.name)}</b><small>${p.part?'#'+esc(p.part)+' · ':''}${esc(p.type||'')} · ${BX.i+1} of ${BX.list.length}</small></div></div>
+ $('#scProd').innerHTML=`<div class="sc-pc">${thumbHTML(p.id)}<div><b>${esc(p.name)}</b><small>${bpTxt(p)?esc(bpTxt(p))+' · ':''}${esc(p.type||'')} · ${BX.i+1} of ${BX.list.length}</small></div></div>
 <div class="sc-pick"><button type="button" class="btn" data-bx="back"${BX.i?'':' disabled'}>‹ Back</button><button type="button" class="btn" data-bx="skip">Skip</button><button type="button" class="btn" data-bx="label">No barcode</button></div>`}
 function bxNext(){BX.i++;bxDraw()}
 function bxScan(code,f){const p=BX.list[BX.i];if(!p)return;const o=byCode(code);
@@ -2527,7 +2532,7 @@ $('#pLabel').addEventListener('click',()=>{const p=adjId&&pById(adjId);if(p&&p.s
 // labels: QR with the SKU, name and SKU text; Avery 5160 sheets or one per label
 const LB={sel:new Set(),nobar:true};
 function lbDraw(){const q=$('#lbQ').value.trim().toLowerCase();
- const list=D.products.filter(p=>p.sku&&(!LB.nobar||!(p.codes||[]).length)&&(!q||(p.name+' '+p.part+' '+p.sku).toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name));LB.shown=list.map(p=>p.id);
+ const list=D.products.filter(p=>p.sku&&(!LB.nobar||!(p.codes||[]).length)&&(!q||(p.name+' '+p.part+' '+(p.brand||'')+' '+p.sku).toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name));LB.shown=list.map(p=>p.id);
  $('#lbNoBar').setAttribute('aria-pressed',LB.nobar);
  $('#lbList').innerHTML=list.length?list.map(p=>`<label class="lb-row"><input type="checkbox" data-lb="${esc(p.id)}"${LB.sel.has(p.id)?' checked':''}><span>${esc(p.name)}<small>${esc(p.sku)}${p.part?' · #'+esc(p.part):''}</small></span></label>`).join(''):'<div class="empty">No products match.</div>';
  $('#lbAll').checked=list.length>0&&list.every(p=>LB.sel.has(p.id));$('#lbGo').textContent=LB.sel.size?`Print ${LB.sel.size} label${LB.sel.size===1?'':'s'}`:'Print'}
@@ -2590,7 +2595,7 @@ function openProd(id,sup){adjId=id||null;fromSup=!id&&sup?sup:null;const p=id&&p
  $('#pName').value=c.name;$('#pType').value=c.type;$('#pPart').value=c.part;$('#pMin').value=c.min;$('#pCost').value=c.cost||'';
  $('#pCount').value=p?fmt(D.shop[id]||0):'';$('#pCountL').textContent=p?'Shop count now':'Starting shop count';
  $('#pTruck').value=c.onTruck?'1':'0';$('#pHide').checked=!c.active;$('#pHideL').hidden=!p;$('#pSave').disabled=false;
- $('#pGroup').value=p?p.group||'':'';$('#pGroups').innerHTML=[...new Set(allProds().map(x=>x.group).filter(Boolean))].sort().map(g=>`<option value="${esc(g)}">`).join('');pCodesDraw(p);
+ $('#pBrand').value=c.brand||'';$('#pGroup').value=p?p.group||'':'';$('#pGroups').innerHTML=[...new Set(allProds().map(x=>x.group).filter(Boolean))].sort().map(g=>`<option value="${esc(g)}">`).join('');pCodesDraw(p);
  phShow(id);
  $('#pErr').hidden=true;$('#pdlg').showModal();if(p)document.activeElement.blur();else $('#pName').focus()}
 $('#slist').addEventListener('click',e=>{const r=e.target.closest('[data-pid]');if(!r||!isAdm())return;openProd(r.dataset.pid)});
@@ -2599,7 +2604,7 @@ $('#pCancel').addEventListener('click',()=>$('#pdlg').close());
 $('#pform').addEventListener('submit',async e=>{e.preventDefault();
  const p=adjId&&pById(adjId),cnt=$('#pCount').value.trim();
  const it={name:$('#pName').value.replace(/\s+/g,' ').trim(),type:$('#pType').value.replace(/\s+/g,' ').trim(),part:$('#pPart').value.trim(),
-  min:+$('#pMin').value||0,cost:+$('#pCost').value||0,onTruck:$('#pTruck').value==='1',active:!$('#pHide').checked,group:$('#pGroup').value.replace(/\s+/g,' ').trim()};
+  min:+$('#pMin').value||0,cost:+$('#pCost').value||0,onTruck:$('#pTruck').value==='1',active:!$('#pHide').checked,group:$('#pGroup').value.replace(/\s+/g,' ').trim(),brand:$('#pBrand').value.replace(/\s+/g,' ').trim()};
  if(p){it.id=p.id;if(cnt!==''&&+cnt!==(D.shop[p.id]||0))it.count=+cnt}else it.count=cnt===''?0:+cnt;
  if(!it.name){toast('Give the product a name');return}
  $('#pSave').disabled=true;
@@ -2633,7 +2638,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instShow').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 65 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 66 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
