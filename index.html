@@ -1355,7 +1355,7 @@ main.swl{animation:swl .34s cubic-bezier(.22,1,.36,1)}main.swr{animation:swr .34
  html.ios .dc-comp,html.ios .h2-comp{padding-bottom:calc(max(env(safe-area-inset-bottom),22px) + 12px)!important}
  html.ios .dc-comp:focus-within,html.ios .h2-comp:focus-within{padding-bottom:10px!important}
 }
-/* link previews under messages (page v75): picture, site, title, short description */
+/* link previews under messages (page v76): picture, site, title, short description */
 .dc-lp{display:flex;width:min(340px,100%);margin-top:6px;border-radius:18px;overflow:hidden;background:light-dark(#fff,#1c2330);border:1px solid var(--line);box-shadow:0 1px 2px var(--shc);color:var(--ink)!important;text-decoration:none;-webkit-touch-callout:none;transition:transform .15s ease,box-shadow .15s ease}
 .dc-lp:hover{box-shadow:0 6px 18px var(--shc)}
 .dc-lp:active{transform:scale(.985)}
@@ -2796,7 +2796,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instShow').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 75 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 76 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
