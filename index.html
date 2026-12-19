@@ -1320,6 +1320,16 @@ main.swl{animation:swl .34s cubic-bezier(.22,1,.36,1)}main.swr{animation:swr .34
 /* H2Bro idea cards: never squeeze the card row (it shrank to a sliver on shorter Android screens); smaller orb when short */
 .h2-cards{flex:none}
 @media(max-height:780px){.h2-hero{padding-top:12px}.h2-orb{width:96px;margin-bottom:8px}.h2-hero h3{font-size:clamp(24px,6.6vw,30px)}.h2-hero>p{font-size:13.5px;margin-top:4px}.h2-cards{padding-top:12px}.h2-card{min-height:104px}}
+/* H2Bro chat: small swirling orb pinned at the top while you chat; spins faster and glows while H2Bro thinks */
+.h2-pin{position:sticky;top:0;z-index:3;display:flex;justify-content:center;padding:8px 0 18px;margin-bottom:-8px;pointer-events:none;background:linear-gradient(var(--bg) 78%,transparent)}
+.h2-pin .h2-orb{width:54px;margin:0;box-shadow:0 0 22px rgba(239,108,34,.5),0 0 50px rgba(239,108,34,.18),inset -5px -7px 14px rgba(60,12,0,.45);animation:orbS 4.5s ease-in-out infinite}
+@keyframes orbS{50%{transform:scale(1.06);box-shadow:0 0 30px rgba(239,108,34,.7),0 0 64px rgba(239,108,34,.28),inset -5px -7px 14px rgba(60,12,0,.45)}}
+.h2-pin .h2-orb::after{inset:-6px;border-width:1.5px}
+.h2-pin .h2-orb.busy{animation:orbS 1.2s ease-in-out infinite}
+.h2-pin .h2-orb.busy::before{animation-duration:1.6s}
+.h2-pin .h2-orb.busy::after{animation-duration:1s}
+.h2-pin+.dc-start>.av.bot{display:none}
+@media(prefers-reduced-motion:reduce){.h2-pin .h2-orb,.h2-pin .h2-orb::before,.h2-pin .h2-orb::after{animation:none!important}}
 /* iPhone: keep the message box clear of the home bar (page v67) */
 @media(max-width:819px){
  html.ios .dc-comp,html.ios .h2-comp{padding-bottom:calc(max(env(safe-area-inset-bottom),22px) + 12px)!important}
@@ -1987,7 +1997,7 @@ function renderH2(){
  const c=h2Cur(),t=c?c.turns:[],list=$('#h2List'),pend=H2.busy&&H2.pendFor===(c?c.id:'');
  const SPARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>';
  if(!t.length&&!pend){list.innerHTML=`<div class="h2-hero"><div class="h2-orb" aria-hidden="true"></div><h3>What can I help<br>with today?</h3><p>Ask anything in the TPI Knowledge Base: water chemistry, equipment, heater codes, procedures. Tap the camera to send a photo. Only you see this chat.</p><div class="h2-cards">${H2_IDEAS.map(q=>`<button type="button" class="h2-card" data-h2q="${esc(q)}">${SPARK}<span>${esc(q)}</span></button>`).join('')}</div><p class="h2-tip">Want the team to see the answer? Type <b>@H2Bro</b> and your question in any channel.</p></div>`;h2Send();h2VoiceUI();h2LoadVoices();list.scrollTop=0;return}
- let h=`<div class="dc-start">${botAv()}<h3>${c?esc(c.title):'H2Bro'}</h3><p>${c?`Chat started ${esc(stamp(c.turns[0]&&c.turns[0].qts||c.ts).replace(/^(Today|Yesterday)/,x=>x.toLowerCase()))}. Only you see it.`:'Ask me anything in the TPI Knowledge Base: water chemistry, equipment troubleshooting, heater codes, procedures. Tap the camera to send a photo of cloudy water, an error code or a broken part. Only you see this chat.'}</p>`+
+ let h=`<div class="h2-pin" aria-hidden="true"><div class="h2-orb${pend?' busy':''}"></div></div><div class="dc-start">${botAv()}<h3>${c?esc(c.title):'H2Bro'}</h3><p>${c?`Chat started ${esc(stamp(c.turns[0]&&c.turns[0].qts||c.ts).replace(/^(Today|Yesterday)/,x=>x.toLowerCase()))}. Only you see it.`:'Ask me anything in the TPI Knowledge Base: water chemistry, equipment troubleshooting, heater codes, procedures. Tap the camera to send a photo of cloudy water, an error code or a broken part. Only you see this chat.'}</p>`+
   (t.length||pend?'':`<p class="muted" style="margin-top:8px">Want the team to see the answer? Type <b>@H2Bro</b> and your question in any channel.</p><div class="h2-ideas">${H2_IDEAS.map(q=>`<button type="button" class="chip" data-h2q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`)+'</div>';
  let pd='';for(const [i,x] of t.entries()){const d=new Date(x.qts||c.ts).toDateString();if(x.qts&&d!==pd){h+=`<div class="dc-day"><span>${esc(dayLabel(x.qts))}</span></div>`;pd=d}h+=h2Rows(x,i)}
  if(pend)h+=h2Rows({q:H2.q,img:H2.pimg,qts:Date.now()});
@@ -2662,7 +2672,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instShow').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 70 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 71 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
