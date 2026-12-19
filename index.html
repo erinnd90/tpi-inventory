@@ -1305,13 +1305,18 @@ input:not([type]){width:100%;border:1px solid var(--line);border-radius:16px;bac
 .fl-tile.main .fl-tx{flex:1}.fl-tile.main .fl-tx b{font-size:20px}.fl-tile.main small{color:rgba(255,255,255,.88);font-size:14px}
 .fl-tile.main .fl-go{position:static;width:44px;height:44px;background:#fff;color:#c2470f;font-size:24px;box-shadow:0 0 0 6px rgba(255,255,255,.18)}
 /* tab swipe: the new tab slides in from the side you swiped toward */
-main.swl{animation:swl .28s cubic-bezier(.2,.8,.2,1)}main.swr{animation:swr .28s cubic-bezier(.2,.8,.2,1)}
-@keyframes swl{from{transform:translateX(36px);opacity:.3}}@keyframes swr{from{transform:translateX(-36px);opacity:.3}}
+/* Tab slide: clip sideways overflow so Android Chrome doesn't zoom the page out while it moves */
+html,body{overflow-x:clip}
+main.swl{animation:swl .34s cubic-bezier(.22,1,.36,1)}main.swr{animation:swr .34s cubic-bezier(.22,1,.36,1)}
+@keyframes swl{from{transform:translate3d(28px,0,0);opacity:0}}@keyframes swr{from{transform:translate3d(-28px,0,0);opacity:0}}
 @media(prefers-reduced-motion:reduce){main.swl,main.swr{animation:none}}
 
 /* Messages home greeting: crisper text (thin grey type looked soft on iPhone) */
 .hi-top small{color:light-dark(#4a5466,#c5cdda);font-size:14.5px;font-weight:600}
 .hi-big{font-weight:500;color:light-dark(#5b6578,#aeb8c8)}
+/* Back button: drawn chevron, centered in its circle; idle Send matches the camera/photo buttons */
+.dc-back{font-size:0;padding:0!important}.dc-back .svi{width:24px;height:24px;stroke-width:2.4;margin-left:-1px}
+.dc-send:disabled{background:var(--mist);color:var(--ink);opacity:1}
 /* iPhone: keep the message box clear of the home bar (page v67) */
 @media(max-width:819px){
  html.ios .dc-comp,html.ios .h2-comp{padding-bottom:calc(max(env(safe-area-inset-bottom),22px) + 12px)!important}
@@ -1571,7 +1576,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="dc-me" id="dcMe"></div>
 </aside>
 <div class="dc-main" id="dcMain">
-<div class="dc-head"><button type="button" class="dc-back" id="dcBack" aria-label="Back to channels">‹</button><span id="dcHIcon"></span><b id="dcTitle"></b><span class="dc-desc" id="dcDesc"></span><button type="button" class="dc-hb dc-thb" id="dcThr" title="Threads in this channel" aria-label="Threads in this channel" aria-haspopup="dialog" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg><i id="dcThrN"></i></button><button type="button" class="dc-hb dc-callb" id="dcCall" title="Start a video call" aria-label="Start a video call" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7v10l-5.5-3.5"/></svg></button><button type="button" class="dc-hb" id="dcBell" hidden></button><button type="button" class="btn dc-newc" id="h2Hist" hidden aria-haspopup="dialog"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg> <span>Chats</span></button><button type="button" class="btn dc-newc" id="h2New" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> <span>New chat</span></button><button type="button" class="dc-hb" id="dcGear" title="Channel settings" aria-label="Channel settings" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+<div class="dc-head"><button type="button" class="dc-back" id="dcBack" aria-label="Back to channels"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><span id="dcHIcon"></span><b id="dcTitle"></b><span class="dc-desc" id="dcDesc"></span><button type="button" class="dc-hb dc-thb" id="dcThr" title="Threads in this channel" aria-label="Threads in this channel" aria-haspopup="dialog" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg><i id="dcThrN"></i></button><button type="button" class="dc-hb dc-callb" id="dcCall" title="Start a video call" aria-label="Start a video call" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7v10l-5.5-3.5"/></svg></button><button type="button" class="dc-hb" id="dcBell" hidden></button><button type="button" class="btn dc-newc" id="h2Hist" hidden aria-haspopup="dialog"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg> <span>Chats</span></button><button type="button" class="btn dc-newc" id="h2New" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> <span>New chat</span></button><button type="button" class="dc-hb" id="dcGear" title="Channel settings" aria-label="Channel settings" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
 <div id="dcCallBar"></div>
 <div class="dc-msgs" id="dcMsgs" aria-live="polite"></div>
 <div class="dc-botp" id="dcBot">
@@ -1900,7 +1905,9 @@ function renderFleetHome(){const t=FL_TXT(),subs=SUBS().fleet;
  $('#fleetTiles').innerHTML=subs.map(([h,l],i)=>`<a class="fl-tile${i===0?' main':''}" href="#${h}"><span class="fl-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${FL_IC[h]||''}</svg></span><span class="fl-tx"><b>${esc(l)}</b><small>${esc(t[h]||'')}</small></span><span class="fl-go" aria-hidden="true">›</span></a>`).join('')}
 function show(v){const r=ROUTES[v]||{};document.body.classList.toggle('chatting',r.sec==='chat'&&v!=='login');
  for(const n of ['login',...SECS])document.getElementById(n+'-sec').classList.toggle('on',v==='login'?n==='login':n===r.sec);
+ const prevTop=(document.querySelector('#nav a[aria-current]')||{dataset:{}}).dataset.top;
  for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.dataset.top===r.top);
+ if(v!=='login')tabSlide(prevTop,r.top);
  const subs=(D&&SUBS()[r.top])||[],sn=$('#subnav');
  if(D&&SET_TTL[v]){sn.hidden=false;sn.innerHTML=`<a class="sback" href="#settings"><span aria-hidden="true">‹</span> Settings</a><span class="scrumb">${esc(SET_TTL[v])}</span>`;return}
  if(D&&r.top==='fleet'){const it=subs.find(x=>x[0]===v);sn.hidden=v==='fleet';if(v!=='fleet')sn.innerHTML=`<a class="sback" href="#fleet"><span aria-hidden="true">‹</span> Fleet &amp; Supply</a><span class="scrumb">${esc(it?it[1]:'')}</span>`;return}
@@ -1913,6 +1920,7 @@ function route(){if(!D){show('login');return}let v=location.hash.slice(1);
  const legacy={dash:'trucks',inspect:'trucks/inspections',history:'settings/history',account:'settings/account'};if(legacy[v])v=legacy[v];
  if(!canSee(v))v='chat';show(v);render(ROUTES[v].sec);if(v==='stock/reorder')roOpen()}
 addEventListener('hashchange',route);
+let tabSlide=()=>{};
 /* Phones: swipe left or right to move between the three tabs (Messages, Fleet & Supply, Settings).
    Not inside a conversation, a dialog, a text box or anything that scrolls sideways, and not from the
    screen edges (Android uses those for Back). */
@@ -1925,9 +1933,13 @@ addEventListener('hashchange',route);
  addEventListener('touchend',e=>{if(!st)return;const t=e.changedTouches[0],dx=t.clientX-st.x,dy=t.clientY-st.y,ms=Date.now()-st.t;st=null;
   if(ms>700||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8)return;
   const cur=document.querySelector('#nav a[aria-current]'),i=TABS.indexOf(cur?cur.dataset.top:'chat'),j=i+(dx<0?1:-1);if(i<0||j<0||j>=TABS.length)return;
-  const m=document.querySelector('main');m.classList.remove('swl','swr');void m.offsetWidth;m.classList.add(dx<0?'swl':'swr');
   location.hash='#'+TABS[j]},{passive:true});
  addEventListener('touchcancel',()=>{st=null},{passive:true});
+ /* Slide the new tab in (swipe or tap), left or right by tab order; called from show() */
+ tabSlide=(was,t)=>{const i=TABS.indexOf(was),j=TABS.indexOf(t);
+  if(t===was||i<0||j<0||innerWidth>819||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const m=document.querySelector('main');m.classList.remove('swl','swr');void m.offsetWidth;m.classList.add(j>i?'swl':'swr');
+  const end=e=>{if(e.target!==m)return;m.classList.remove('swl','swr');m.removeEventListener('animationend',end)};m.addEventListener('animationend',end)};
 })();
 function render(sec){if(sec==='fleetHome')renderFleetHome();else if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setHome')renderSetHome();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='service')loadSvc();else if(sec==='chem')loadChem();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat();else if(sec==='setH2')renderH2Setup();else if(sec==='setPrices')renderPrices()}
 
@@ -2647,7 +2659,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instShow').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 67 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 69 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
