@@ -1309,6 +1309,9 @@ main.swl{animation:swl .28s cubic-bezier(.2,.8,.2,1)}main.swr{animation:swr .28s
 @keyframes swl{from{transform:translateX(36px);opacity:.3}}@keyframes swr{from{transform:translateX(-36px);opacity:.3}}
 @media(prefers-reduced-motion:reduce){main.swl,main.swr{animation:none}}
 
+/* Messages home greeting: crisper text (thin grey type looked soft on iPhone) */
+.hi-top small{color:light-dark(#4a5466,#c5cdda);font-size:14.5px;font-weight:600}
+.hi-big{font-weight:500;color:light-dark(#5b6578,#aeb8c8)}
 /* iPhone: keep the message box clear of the home bar (page v67) */
 @media(max-width:819px){
  html.ios .dc-comp,html.ios .h2-comp{padding-bottom:calc(max(env(safe-area-inset-bottom),22px) + 12px)!important}
