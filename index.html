@@ -1321,8 +1321,9 @@ main.swl{animation:swl .34s cubic-bezier(.22,1,.36,1)}main.swr{animation:swr .34
 .h2-cards{flex:none}
 .h2-hero{padding-top:44px}
 @media(max-height:780px){.h2-hero{padding-top:40px}.h2-orb{width:88px;margin-bottom:16px}.h2-hero h3{font-size:clamp(24px,6.6vw,30px)}.h2-hero>p{font-size:13.5px;margin-top:4px}.h2-cards{padding-top:12px}.h2-card{min-height:104px}}
-/* H2Bro chat header: the small H2 badge stays still */
-.dc-head .av.bot{animation:none!important}
+/* H2Bro: the small H2 badge stays still in the chat header and on the Messages card (no pulse, no light sweep) */
+.dc-head .av.bot,#dcBotIt .av.bot,#dcBotIt::after{animation:none!important}
+#dcBotIt::after{display:none}
 /* iPhone: keep the message box clear of the home bar (page v67) */
 @media(max-width:819px){
  html.ios .dc-comp,html.ios .h2-comp{padding-bottom:calc(max(env(safe-area-inset-bottom),22px) + 12px)!important}
