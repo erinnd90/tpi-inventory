@@ -1304,6 +1304,10 @@ input:not([type]){width:100%;border:1px solid var(--line);border-radius:16px;bac
 .fl-tile.main .fl-ic{width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.2);color:#fff}
 .fl-tile.main .fl-tx{flex:1}.fl-tile.main .fl-tx b{font-size:20px}.fl-tile.main small{color:rgba(255,255,255,.88);font-size:14px}
 .fl-tile.main .fl-go{position:static;width:44px;height:44px;background:#fff;color:#c2470f;font-size:24px;box-shadow:0 0 0 6px rgba(255,255,255,.18)}
+/* tab swipe: the new tab slides in from the side you swiped toward */
+main.swl{animation:swl .28s cubic-bezier(.2,.8,.2,1)}main.swr{animation:swr .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes swl{from{transform:translateX(36px);opacity:.3}}@keyframes swr{from{transform:translateX(-36px);opacity:.3}}
+@media(prefers-reduced-motion:reduce){main.swl,main.swr{animation:none}}
 </style>
 </head>
 <body>
@@ -1899,6 +1903,22 @@ function route(){if(!D){show('login');return}let v=location.hash.slice(1);
  const legacy={dash:'trucks',inspect:'trucks/inspections',history:'settings/history',account:'settings/account'};if(legacy[v])v=legacy[v];
  if(!canSee(v))v='chat';show(v);render(ROUTES[v].sec);if(v==='stock/reorder')roOpen()}
 addEventListener('hashchange',route);
+/* Phones: swipe left or right to move between the three tabs (Messages, Fleet & Supply, Settings).
+   Not inside a conversation, a dialog, a text box or anything that scrolls sideways, and not from the
+   screen edges (Android uses those for Back). */
+(function(){const TABS=['chat','fleet','settings'];let st=null;
+ const sideScroll=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowX)&&e.scrollWidth>e.clientWidth+2)return true}return false};
+ addEventListener('touchstart',e=>{st=null;if(e.touches.length!==1||!D||$('#nav').hidden)return;const t=e.touches[0],x=t.clientX;
+  if(x<28||x>innerWidth-28)return;
+  const el=e.target;if(el.closest('input,textarea,select,dialog,.dc.open,.call-ov,[contenteditable],video')||document.querySelector('dialog[open]')||sideScroll(el))return;
+  st={x,y:t.clientY,t:Date.now()}},{passive:true});
+ addEventListener('touchend',e=>{if(!st)return;const t=e.changedTouches[0],dx=t.clientX-st.x,dy=t.clientY-st.y,ms=Date.now()-st.t;st=null;
+  if(ms>700||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8)return;
+  const cur=document.querySelector('#nav a[aria-current]'),i=TABS.indexOf(cur?cur.dataset.top:'chat'),j=i+(dx<0?1:-1);if(i<0||j<0||j>=TABS.length)return;
+  const m=document.querySelector('main');m.classList.remove('swl','swr');void m.offsetWidth;m.classList.add(dx<0?'swl':'swr');
+  location.hash='#'+TABS[j]},{passive:true});
+ addEventListener('touchcancel',()=>{st=null},{passive:true});
+})();
 function render(sec){if(sec==='fleetHome')renderFleetHome();else if(sec==='trucks')renderTrucks();else if(sec==='stock')renderStock();else if(sec==='history')renderHistory();else if(sec==='log')renderLog();else if(sec==='account')renderAccount();else if(sec==='setHome')renderSetHome();else if(sec==='setTrucks'){renderAccount();renderTruckAdmin()}else if(sec==='setTechs')renderPeople();else if(sec==='inspect')loadInsp();else if(sec==='service')loadSvc();else if(sec==='chem')loadChem();else if(sec==='dash')renderDash();else if(sec==='chat')renderChat();else if(sec==='setH2')renderH2Setup();else if(sec==='setPrices')renderPrices()}
 
 /* H2Bro private chat (inside Messages). Each chat is saved on this device; past chats live in the Chats panel. */
