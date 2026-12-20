@@ -1,28 +1,15 @@
-# Publishes the site from the gh-pages branch:
-#   https://<owner>.github.io/<repo>/        = the live app (always the main branch)
-#   https://<owner>.github.io/<repo>/test/   = the test copy
-# The test copy shows the newest pull request into main (opened or updated), so a change can be
-# tried before it is merged. Merging the pull request is what pushes it to the live app.
-# To put something else on the test copy: Actions > "Publish live app and test copy" > Run workflow,
-# and type a PR number or a branch name (blank = same as live).
-name: Publish live app and test copy
+# Publishes the live app: copies the main branch to the gh-pages branch, which GitHub Pages serves at
+# https://<owner>.github.io/<repo>/. Runs on every merge into main (Actions > Run workflow republishes).
+# (The /test/ copy was removed 12/20; publishing still goes through gh-pages because Pages is set to it.)
+name: Publish live app
 
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened]
   workflow_dispatch:
-    inputs:
-      what:
-        description: 'Put on the test copy: a PR number (like 57), a branch name, or blank for the live code'
-        required: false
-        default: ''
 
 permissions:
   contents: write
-  pull-requests: read
 
 concurrency:
   group: publish-site
@@ -30,7 +17,6 @@ concurrency:
 
 jobs:
   publish:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Get the live app (main)
@@ -39,75 +25,22 @@ jobs:
           ref: main
           path: live
 
-      - name: Get the build tools from this run
-        uses: actions/checkout@v4
-        with:
-          path: ci
-          sparse-checkout: .github
-
-      - name: Pick what goes on the test copy
-        env:
-          EVENT: ${{ github.event_name }}
-          WHAT: ${{ github.event.inputs.what }}
-          PR_NUM: ${{ github.event.pull_request.number }}
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          cd live
-          pr_title() { gh api "repos/$REPO/pulls/$1" --jq .title 2>/dev/null || true; }
-          fetch_pr() {  # what main would look like after merging; the PR's own branch if it can't merge cleanly
-            git fetch -q origin "refs/pull/$1/merge" 2>/dev/null || git fetch -q origin "refs/pull/$1/head"
-          }
-          mode=build label=''
-          case "$EVENT" in
-            pull_request)
-              fetch_pr "$PR_NUM"; label="PR #$PR_NUM: $PR_TITLE" ;;
-            workflow_dispatch)
-              if [ -z "$WHAT" ]; then git fetch -q origin main; label='same as live'
-              elif [[ "$WHAT" =~ ^#?([0-9]+)$ ]]; then n="${BASH_REMATCH[1]}"; fetch_pr "$n"; label="PR #$n: $(pr_title "$n")"
-              elif [[ "$WHAT" =~ ^[A-Za-z0-9._/-]+$ ]]; then git fetch -q origin "refs/heads/$WHAT"; label="$WHAT"
-              else echo "Not a PR number or branch name: $WHAT"; exit 1; fi ;;
-            push)
-              if git fetch -q origin gh-pages 2>/dev/null && git cat-file -e FETCH_HEAD:test/index.html 2>/dev/null; then
-                mode=keep; mkdir -p ../old; git archive FETCH_HEAD test | tar -x -C ../old
-              else
-                git fetch -q origin main; label='same as live'
-              fi ;;
-          esac
-          if [ "$mode" = build ]; then mkdir -p ../testsrc; git archive FETCH_HEAD | tar -x -C ../testsrc; fi
-          { echo "TEST_MODE=$mode"; echo "TEST_LABEL<<__END__"; echo "$label"; echo "__END__"; } >> "$GITHUB_ENV"
-
-      - name: Build the site
-        env:
-          REPO_NAME: ${{ github.event.repository.name }}
-        run: |
-          set -euo pipefail
-          args=(live site --config ci/.github/test-site.json --base-path "/$REPO_NAME/")
-          if [ "$TEST_MODE" = build ]; then args+=(--test testsrc --label "$TEST_LABEL"); else args+=(--keep-test old); fi
-          python3 ci/.github/build_site.py "${args[@]}"
-
       - name: Publish to gh-pages
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          OWNER: ${{ github.repository_owner }}
-          REPO_NAME: ${{ github.event.repository.name }}
         run: |
           set -euo pipefail
           live_sha=$(git -C live rev-parse --short HEAD)
+          mkdir site
+          git -C live archive HEAD | tar -x -C site
+          rm -rf site/.github
+          touch site/.nojekyll
           cd site
           git init -q -b gh-pages
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          if [ "$TEST_MODE" = build ]; then msg="Publish live (main $live_sha) and test ($TEST_LABEL)"; else msg="Publish live (main $live_sha), test copy unchanged"; fi
-          git commit -qm "$msg"
+          git commit -qm "Publish live (main $live_sha)"
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" gh-pages
-          owner_lc=$(echo "$OWNER" | tr '[:upper:]' '[:lower:]')
-          {
-            echo "### Published"
-            echo "- Live app: https://$owner_lc.github.io/$REPO_NAME/ (main $live_sha)"
-            if [ "$TEST_MODE" = build ]; then echo "- Test copy: https://$owner_lc.github.io/$REPO_NAME/test/ ($TEST_LABEL)"; else echo "- Test copy: unchanged"; fi
-          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Published main $live_sha" >> "$GITHUB_STEP_SUMMARY"
