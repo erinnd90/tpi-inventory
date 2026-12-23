@@ -1376,15 +1376,13 @@ main.swl{animation:swl .34s cubic-bezier(.22,1,.36,1)}main.swr{animation:swr .34
 .dc-lp.pic img{display:block;max-width:100%;max-height:320px}
 /* Shop stock dashboard (page v77). Status colors: out / low / good, always next to a word or a number */
 :root{--s-out:#dc3c3d;--s-low:#fbb315;--s-good:#0aac23}
-.sd-tabs{margin:0 0 16px}.sd-tabs a{text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
-.sd-tabs a[aria-current]{background:var(--ink);color:var(--bg)}
 .sd-card{background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:20px 18px;min-width:0}
 .sd-card h3{font-size:18px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0}
 .sd-card h3 a{font-size:13.5px;font-weight:600;color:var(--ot);white-space:nowrap}
 .sd-sub{color:var(--mute);font-size:13.5px;margin:3px 0 12px;line-height:1.4}
-.sd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:22px}
-.sd-wide{grid-column:1/-1}
-@media(max-width:760px){.sd-grid{grid-template-columns:minmax(0,1fr)}}
+.sd-page{max-width:720px}
+#prWrap .sd-sub{margin:-6px 18px 8px}#prWrap .empty{margin:0 18px 18px}
+.fl-n{display:inline-block;margin-left:7px;padding:1px 8px;border-radius:99px;background:var(--o);color:#fff;font-size:12.5px;vertical-align:2px}
 .sd-hero{margin-bottom:16px;padding:22px 20px}
 .sd-top{display:flex;justify-content:space-between;align-items:flex-end;gap:14px 20px;flex-wrap:wrap}
 .sd-num{display:flex;align-items:center;gap:14px}.sd-num b{font-size:clamp(52px,14vw,68px);font-weight:800;letter-spacing:-.045em;line-height:.95}
@@ -1397,7 +1395,7 @@ main.swl{animation:swl .34s cubic-bezier(.22,1,.36,1)}main.swr{animation:swr .34
 .sd-dot{width:11px;height:11px;border-radius:4px;flex:none;display:inline-block}
 .s-out{background:var(--s-out)}.s-low{background:var(--s-low)}.s-good{background:var(--s-good)}.sd-bar .s-low{color:#0b0b0b}
 .sd-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);padding:12px 0;text-align:left;min-height:0;border-radius:0}
-.sd-sub+.sd-row{border-top:0}button.sd-row{cursor:pointer}button.sd-row:hover b.t{text-decoration:underline}
+.sd-sub+.sd-row,.sd-card .btn+.sd-row{border-top:0}button.sd-row{cursor:pointer}button.sd-row:hover b.t{text-decoration:underline}
 .sd-row b.t{font-weight:700;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
 .sd-row small{display:block;color:var(--mute);font-size:13px;font-weight:500;line-height:1.35}
 .sd-row .r{text-align:right;font-weight:700;font-size:15px;white-space:nowrap}
@@ -1407,7 +1405,7 @@ main.swl{animation:swl .34s cubic-bezier(.22,1,.36,1)}main.swr{animation:swr .34
 .sd-mini{grid-column:1/-1;display:flex;gap:2px;height:8px}.sd-mini i{border-radius:99px;min-width:4px}
 .sd-note{background:light-dark(#fff4d6,#33270d);color:light-dark(#5c3c00,#ffdf9a);border-radius:18px;padding:14px;font-size:14px;line-height:1.45;margin-top:10px}
 .sd-note .btn{margin-top:10px;min-height:40px;padding:8px 16px;font-size:14px}
-.sd-card .btn.more{width:100%;margin-top:8px}
+.sd-card .btn.p.wide{width:100%;margin:2px 0 10px}
 .sd-cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:150px;border-bottom:1px solid var(--line);margin-top:4px}
 .sd-cols button{border:0;background:none;padding:0;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-radius:6px 6px 0 0;cursor:pointer}
 .sd-cols span{position:relative;z-index:1;white-space:nowrap;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:3px}
@@ -1476,18 +1474,18 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 </section>
 
 <section id="stock-sec" class="sec">
-<div class="seg sd-tabs" id="sdTabs"><a class="chip" href="#stock">Dashboard</a><a class="chip" href="#stock/products">Products</a></div>
 <div id="stDash">
+<div id="stHome">
 <div class="sd-card sd-hero" id="sdHealth"></div>
 <div class="tiles" id="sfigs"></div>
-<div class="panel" id="prWrap" hidden style="margin-bottom:22px"><h3><span>Possible parts used <span class="tag r" id="prCount"></span></span><small class="muted" style="font:400 13px Raleway,sans-serif">From Skimmer work order notes. Nothing comes off a truck until you confirm.</small></h3><div id="prList"></div></div>
-<div class="sd-grid">
-<div class="sd-card" id="sdLast"></div>
-<div class="sd-card" id="sdLow"></div>
-<div class="sd-card" id="sdUse"></div>
-<div class="sd-card" id="sdCats"></div>
-<div class="sd-card sd-wide" id="sdMoves"></div>
+<div class="fl-grid" id="sdMenu"></div>
 </div>
+<div class="sd-page" data-sv="parts" hidden><div class="panel" id="prWrap"><h3>Possible parts used</h3><p class="sd-sub">From Skimmer work order notes. Nothing comes off a truck until you confirm.</p><div id="prList"></div></div></div>
+<div class="sd-page sd-card" data-sv="last" id="sdLast" hidden></div>
+<div class="sd-page sd-card" data-sv="low" id="sdLow" hidden></div>
+<div class="sd-page sd-card" data-sv="use" id="sdUse" hidden></div>
+<div class="sd-page sd-card" data-sv="category" id="sdCats" hidden></div>
+<div class="sd-page sd-card" data-sv="moves" id="sdMoves" hidden></div>
 </div>
 <div id="stList">
 <div class="tools">
@@ -2020,7 +2018,7 @@ const pname=id=>(P[id]&&P[id].name)||'Removed item';
 const SECS=['fleetHome','setHome','dash','log','chat','setH2','setMem','setPrices','trucks','stock','history','inspect','service','chem','account','setTrucks','setTechs'];
 // hash route -> section; "admin" routes are hidden from techs
 const ROUTES={'fleet':{top:'fleet',sec:'fleetHome'},'supply':{top:'supply',sec:'fleetHome',admin:1},'log':{top:'fleet',sec:'log'},'chat':{top:'chat',sec:'chat'},'settings/h2bro':{top:'settings',sec:'setH2',admin:1},'settings/h2memory':{top:'settings',sec:'setMem',admin:1},'settings/prices':{top:'settings',sec:'setPrices',admin:1},'trucks':{top:'fleet',sec:'dash',admin:1},'trucks/inventory':{top:'fleet',sec:'trucks'},'trucks/inspections':{top:'fleet',sec:'inspect'},'trucks/service':{top:'fleet',sec:'service'},'chemicals':{top:'fleet',sec:'chem',admin:1},
- 'stock':{top:'fleet',sec:'stock',admin:1},'stock/products':{top:'fleet',sec:'stock',admin:1},'stock/reorder':{top:'fleet',sec:'stock',admin:1},'settings':{top:'settings',sec:'setHome'},'settings/account':{top:'settings',sec:'account'},'settings/trucks':{top:'settings',sec:'setTrucks',admin:1},'settings/techs':{top:'settings',sec:'setTechs',admin:1},'settings/history':{top:'settings',sec:'history',admin:1}};
+ 'stock':{top:'fleet',sec:'stock',admin:1},...Object.fromEntries(['products','parts','last','low','use','category','moves'].map(v=>['stock/'+v,{top:'fleet',sec:'stock',admin:1}])),'stock/reorder':{top:'fleet',sec:'stock',admin:1},'settings':{top:'settings',sec:'setHome'},'settings/account':{top:'settings',sec:'account'},'settings/trucks':{top:'settings',sec:'setTrucks',admin:1},'settings/techs':{top:'settings',sec:'setTechs',admin:1},'settings/history':{top:'settings',sec:'history',admin:1}};
 const isAdm=()=>D&&D.me.role==='admin';
 const canSee=v=>D&&ROUTES[v]&&(isAdm()||!ROUTES[v].admin);
 // Admins get two tabs: Fleet (the trucks themselves) and Supply (parts, stock and chemicals).
@@ -2047,6 +2045,14 @@ const FL_IC={log:'<rect x="5" y="3.5" width="14" height="18" rx="2.5"/><path d="
 const FL_TXT=()=>({log:'Grab, use, return or receive parts and chemicals.',trucks:'Every truck at a glance and inspections to review.',
  'trucks/inventory':isAdm()?"What's on each truck right now.":"What's on your truck right now.",'trucks/inspections':isAdm()?'Weekly truck inspections and photos.':'Do your weekly truck inspection.',
  'trucks/service':'Oil change, tire and registration reminders.',stock:"What's low, how fast it's going, counts and products.",chemicals:'Chemical cost by tech, truck and pool.'});
+// Shop stock is a menu too (12/23 Erinn): numbers on top, then one tile per page (#stock/<id>)
+const SD_PG=[['products','Products','<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'],
+ ['parts','Possible parts used','<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.3-.4-.4-2.3z"/>'],
+ ['last','How long it will last','<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/>'],
+ ['low','Reorder','<circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/><path d="M3 4h2.6l2.3 11.2h9.8L20 7.5H6.4"/>'],
+ ['use','Used on jobs','<path d="M4 20.5h16M7 17v-5M12 17V5M17 17V9"/>'],
+ ['category','By category','<path d="M12 3.5v8.5h8.5A8.5 8.5 0 1 1 12 3.5z"/><path d="M15.5 3.8a8.5 8.5 0 0 1 4.7 4.7h-4.7z"/>'],
+ ['moves','In and out of the shop','<path d="M7 20V5M3.5 8.5 7 5l3.5 3.5M17 4v15M13.5 15.5 17 19l3.5-3.5"/>']];
 function renderFleetHome(){const top=topOf(location.hash.slice(1))==='supply'?'supply':'fleet',t=FL_TXT(),subs=SUBS()[top];
  $('#fleetTtl').textContent=TAB_TTL()[top];$('#fleetSub').textContent=TAB_SUB()[top];
  $('#fleetTiles').innerHTML=subs.map(([h,l],i)=>`<a class="fl-tile${i===0?' main':''}" href="#${h}"><span class="fl-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${FL_IC[h]||''}</svg></span><span class="fl-tx"><b>${esc(l)}</b><small>${esc(t[h]||'')}</small></span><span class="fl-go" aria-hidden="true">›</span></a>`).join('')}
@@ -2057,7 +2063,9 @@ function show(v){const r=ROUTES[v]||{},top=topOf(v);document.body.classList.togg
  if(v!=='login')tabSlide(prevTop,top);
  const subs=(D&&SUBS()[top])||[],sn=$('#subnav');
  if(D&&SET_TTL[v]){sn.hidden=false;sn.innerHTML=`<a class="sback" href="#settings"><span aria-hidden="true">‹</span> Settings</a><span class="scrumb">${esc(SET_TTL[v])}</span>`;return}
- if(D&&TAB_TTL()[top]){const it=subOf(top,v);sn.hidden=v===top;if(v!==top)sn.innerHTML=`<a class="sback" href="#${top}"><span aria-hidden="true">‹</span> ${esc(TAB_TTL()[top])}</a><span class="scrumb">${esc(it?it[1]:'')}</span>`;return}
+ if(D&&TAB_TTL()[top]){const it=subOf(top,v),sp=v.startsWith('stock/')&&SD_PG.find(x=>x[0]===v.slice(6));
+  if(sp){sn.hidden=false;sn.innerHTML=`<a class="sback" href="#stock"><span aria-hidden="true">‹</span> Shop stock</a><span class="scrumb">${esc(sp[1])}</span>`;return}
+  sn.hidden=v===top;if(v!==top)sn.innerHTML=`<a class="sback" href="#${top}"><span aria-hidden="true">‹</span> ${esc(TAB_TTL()[top])}</a><span class="scrumb">${esc(it?it[1]:'')}</span>`;return}
  sn.hidden=subs.length<2;
  sn.innerHTML=subs.map(([h,l])=>`<a class="chip" href="#${h}"${h===v?' aria-current="page"':''}>${esc(l)}</a>`).join('');}
 function route(){if(!D){show('login');return}let v=location.hash.slice(1);
@@ -2066,7 +2074,10 @@ function route(){if(!D){show('login');return}let v=location.hash.slice(1);
  if(v==='trucks'&&!isAdm())v='trucks/inventory';
  if(v==='supply'&&!isAdm()){v='fleet';history.replaceState(null,'','#fleet')}
  const legacy={dash:'trucks',inspect:'trucks/inspections',history:'settings/history',account:'settings/account'};if(legacy[v])v=legacy[v];
- if(!canSee(v))v='chat';if(ROUTES[v].sec==='stock')S.sview=v==='stock/products'?'products':'dash';show(v);render(ROUTES[v].sec);if(v==='stock/reorder')roOpen()}
+ if(!canSee(v))v='chat';const was=S.sview,wasY=scrollY;S.sview=ROUTES[v].sec!=='stock'?null:v==='stock/reorder'?'':v.slice(6);show(v);render(ROUTES[v].sec);
+ // Shop stock menu: each page opens at its top, and going back returns to where the menu was
+ if(was!==S.sview){if(was==='')S.sdY=wasY;if(S.sview)scrollTo(0,0);else if(S.sview===''&&was)scrollTo(0,S.sdY||0)}
+ if(v==='stock/reorder')roOpen()}
 addEventListener('hashchange',route);
 let tabSlide=()=>{};
 /* Phones: swipe left or right to move between the tabs (Messages, Fleet, Supply, Settings; techs have one Fleet & Supply tab).
@@ -2512,8 +2523,8 @@ function renderStock(){
  const types=[...new Set(src.map(typeOf).filter(Boolean))].sort();fillTypes();
  if(S.stype&&!(edit&&S.stype==='__none')&&!types.includes(S.stype))S.stype='';
  const sel={value:S.stype||''};
- const list0=S.sview==='products';$('#stDash').hidden=list0;$('#stList').hidden=!list0;
- for(const a of document.querySelectorAll('#sdTabs a'))a.toggleAttribute('aria-current',(a.hash==='#stock/products')===list0);
+ const list0=S.sview==='products';$('#stDash').hidden=list0;$('#stList').hidden=!list0;$('#stHome').hidden=!!S.sview;
+ for(const x of document.querySelectorAll('#stDash [data-sv]'))x.hidden=x.dataset.sv!==S.sview;
  drawStockDash();loadPR();
  const onT={};for(const t in D.truck)for(const p in D.truck[t])onT[p]=(onT[p]||0)+Math.max(0,D.truck[t][p]);
  const all=D.products.map(p=>{const s=D.shop[p.id]||0;return {p,s,t:onT[p.id]||0,re:p.min>0&&s<=p.min}});
@@ -2857,7 +2868,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instShow').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 77 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 79 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -2908,16 +2919,16 @@ $('#team').addEventListener('change',async e=>{const s=e.target.closest('[data-w
 
 /* possible parts used (from Skimmer work order notes) */
 let PR=null,prBusy=false;
-async function loadPR(){if(!isAdm()||prBusy)return;prBusy=true;try{PR=await call('getPartsReview',token)}catch(e){PR=null}prBusy=false;drawPR()}
+async function loadPR(){if(!isAdm()||prBusy)return;prBusy=true;if(!PR)drawPR();try{PR=await call('getPartsReview',token)}catch(e){PR=null}prBusy=false;drawPR()}
 const partOpts=(ids,sel)=>ids.map(id=>`<option value="${esc(id)}"${id===sel?' selected':''}>${esc(pname(id))}</option>`).join('');
 function drawPR(){
- const pend=(PR||[]).filter(x=>x.status==='Pending');$('#prWrap').hidden=!pend.length;$('#prCount').textContent=pend.length;
+ const pend=(PR||[]).filter(x=>x.status==='Pending');sdPartsTile();
  const allParts=D.products.filter(p=>!/chemical|reagent/i.test(p.type)).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>p.id);
  $('#prList').innerHTML=pend.map(x=>`<div class="pr" data-pr="${esc(x.id)}"><div class="ihead"><div><b>${esc(x.tech)}</b> <span class="muted">· ${esc(x.date)} · ${esc(x.location)}</span><small class="muted" style="display:block">${esc(x.subject)}</small></div></div>
   <blockquote>${esc(x.note)}</blockquote>
   ${x.detected.map(d=>`<div class="prrow"><select data-prp aria-label="Which part (${esc(d.term)})"><option value="">${d.best?'Not used':`Which ${esc(d.term)}? (or not used)`}</option>${partOpts(d.cands.filter(id=>P[id]),d.best)}<option disabled>──────────</option>${partOpts(allParts.filter(id=>!d.cands.includes(id)),'')}</select><input type="number" min="0" step="1" inputmode="numeric" value="${d.qty||1}" data-prq aria-label="Quantity"></div>${d.why?`<small class="muted">Picked because it was ${esc(d.why)}</small>`:''}`).join('')}
   <div class="prrow" data-extra hidden><select data-prp aria-label="Another part"><option value="">Pick a part</option>${partOpts(allParts,'')}</select><input type="number" min="0" step="1" value="1" data-prq aria-label="Quantity"></div>
-  <div class="ifoot"><button type="button" class="x" data-pradd>+ Add another part</button><span style="display:flex;gap:8px"><button type="button" class="btn" data-prdis>Dismiss</button><button type="button" class="btn p" data-prok>Take off ${esc(x.tech.split(' ')[0])}'s truck</button></span></div></div>`).join('');
+  <div class="ifoot"><button type="button" class="x" data-pradd>+ Add another part</button><span style="display:flex;gap:8px"><button type="button" class="btn" data-prdis>Dismiss</button><button type="button" class="btn p" data-prok>Take off ${esc(x.tech.split(' ')[0])}'s truck</button></span></div></div>`).join('')||`<div class="empty">${PR?'Nothing waiting. New ones show up here when a work order note mentions a part.':prBusy?'Loading…':'Could not load these. Tap reload to try again.'}</div>`;
 }
 $('#prList').addEventListener('click',async e=>{const c=e.target.closest('[data-pr]');if(!c)return;
  if(e.target.closest('[data-pradd]')){const x=c.querySelector('[data-extra][hidden]');if(x)x.hidden=false;return}
@@ -2980,7 +2991,7 @@ function drawStockDash(){
  $('#sfigs').innerHTML=`<div class="tile"><b>${money(shopV)}</b><span>In the shop (at cost)</span></div><button type="button" class="tile" data-sdro="1"><b>${money(fill)}</b><span>To restock low items (at cost)</span></button><div class="tile"><b>${money(use.last)}</b><span>Used in the last 7 days${dl==null?'':dl===0?', same as the 7 before':`, ${dl>0?'up':'down'} ${Math.abs(dl)}% from the 7 before`}</span></div><button type="button" class="tile" data-sdf="all"><b>${all.length}</b><span>Products${noMin?`, ${noMin} with no Min`:''}</span></button>`;
  // 3. how long it lasts
  const rows=Object.keys(pace.rate).map(id=>{const s=Math.max(0,D.shop[id]||0),r=pace.rate[id];return {p:P[id],s,r,d:s/r}}).sort((a,b)=>a.d-b.d);
- const soon=rows.filter(r=>r.d<56).slice(0,8),later=rows.filter(r=>r.d>=56);
+ const soon=rows.filter(r=>r.d<56),later=rows.filter(r=>r.d>=56);
  const flagged=rows.filter(r=>gap[r.p.id]);
  const ex=flagged.filter(r=>gap[r.p.id].since).sort((a,b)=>gap[b.p.id].gap*b.p.cost-gap[a.p.id].gap*a.p.cost)[0];
  const dTxt=d=>d<=0?'Out':d<1?'Under a day':d>=21?`${Math.round(d/7)} weeks`:sdN(Math.round(d),'day');
@@ -2991,7 +3002,7 @@ function drawStockDash(){
   :'<p class="sd-sub">Shows up once an item has been used on 3 different days.</p>');
  // 4. reorder first: things used every week, then out of stock, then furthest under Min
  low.sort((a,b)=>(!!pace.rate[b.p.id]-!!pace.rate[a.p.id])||((a.st==='out'?0:1)-(b.st==='out'?0:1))||((b.p.min-b.s)-(a.p.min-a.s))||a.p.name.localeCompare(b.p.name));
- $('#sdLow').innerHTML=`<h3>Reorder first</h3><p class="sd-sub">Items you use on jobs come first, then what's out</p>`+(low.length?low.slice(0,7).map(r=>`<button type="button" class="sd-row" data-sdp="${esc(r.p.id)}"><span class="cell">${thumbHTML(r.p.id)}<span><b class="t">${esc(r.p.name)}</b><small>${fmt(r.s)} in shop · Min ${fmt(r.p.min)}${bpTxt(r.p)?' · '+esc(bpTxt(r.p)):''}</small></span></span><span class="sd-st"><span class="sd-dot s-${r.st}"></span>${SD_ST[r.st]}</span></button>`).join('')+(low.length>7?`<button type="button" class="btn more" data-sdf="re">See all ${low.length}</button>`:''):'<p class="ok">✓ Nothing to reorder</p>');
+ $('#sdLow').innerHTML=`<h3>Reorder</h3><p class="sd-sub">Items you use on jobs come first, then what's out</p>`+(low.length?'<button type="button" class="btn p wide" data-sdro="1">Make reorder list</button>'+low.map(r=>`<button type="button" class="sd-row" data-sdp="${esc(r.p.id)}"><span class="cell">${thumbHTML(r.p.id)}<span><b class="t">${esc(r.p.name)}</b><small>${fmt(r.s)} in shop · Min ${fmt(r.p.min)}${bpTxt(r.p)?' · '+esc(bpTxt(r.p)):''}</small></span></span><span class="sd-st"><span class="sd-dot s-${r.st}"></span>${SD_ST[r.st]}</span></button>`).join(''):'<p class="ok">✓ Nothing to reorder</p>');
  // 5. used per day
  const ds=Object.keys(use.by),mx=Math.max(...ds.map(d=>use.by[d].cost));if(!use.by[SD.day])SD.day=[...ds].reverse().find(d=>use.by[d].cost>0)||'';const top=ds.find(d=>use.by[d].cost===mx);
  $('#sdUse').innerHTML=`<h3>Used on jobs <a href="#chemicals">Chemical use</a></h3><p class="sd-sub">Cost per day, last 14 days. Tap a day for details.</p>`+(mx>0?`<div class="sd-cols">${ds.map(d=>`<button type="button" data-sdd="${d}" aria-pressed="${d===SD.day}" aria-label="${esc(sdDate(d,{weekday:'long',month:'long',day:'numeric'}))}: ${money(use.by[d].cost)}">${d===top?`<span>${money(mx)}</span>`:''}<i style="height:${use.by[d].cost?Math.max(2,use.by[d].cost/mx*122).toFixed(0):0}px"></i></button>`).join('')}</div><div class="sd-days" aria-hidden="true">${ds.map(d=>`<span>${esc(sdDate(d,{weekday:'narrow'}))}<br>${+d.slice(8)}</span>`).join('')}</div><div class="sd-tip" id="sdTip" aria-live="polite"></div>`:'<p class="sd-sub">Nothing used on jobs in the last 14 days.</p>');
@@ -3003,8 +3014,18 @@ function drawStockDash(){
  const g=[],gi={};for(const h of D.history||[]){if(!['Received','Grabbed','Returned','Shop count'].includes(h.action)&&!(h.action==='Used'&&h.truck==='Shop'))continue;
   const k=[h.date,h.action,h.tech,h.truck].join('|');if(!gi[k])g.push(gi[k]={h,it:{}});for(const i of h.items){const o=gi[k].it[i.p]=gi[k].it[i.p]||{n:pById(i.p)?pById(i.p).name:i.n,q:0};o.q+=i.q}}
  g.sort((a,b)=>a.h.date<b.h.date?1:a.h.date>b.h.date?-1:0);
- $('#sdMoves').innerHTML=`<h3>In and out of the shop <a href="#settings/history">Full history</a></h3><p class="sd-sub">Deliveries, grabs, returns and shop counts</p>`+(g.length?g.slice(0,6).map(x=>{const it=Object.values(x.it),c=x.h.action==='Shop count';return `<div class="sd-row"><span><b class="t">${esc(x.h.action)}${x.h.truck&&x.h.truck!=='Shop'?' for '+esc(x.h.truck):''}</b><small>${esc(x.h.tech)} · ${it.slice(0,3).map(i=>c?esc(i.n):`${fmt(i.q)} × ${esc(i.n)}`).join(', ')}${it.length>3?` and ${it.length-3} more`:''}</small></span><small>${esc(sdDate(x.h.date))}</small></div>`}).join(''):'<p class="sd-sub">Nothing logged yet.</p>');
+ $('#sdMoves').innerHTML=`<h3>In and out of the shop <a href="#settings/history">Full history</a></h3><p class="sd-sub">Deliveries, grabs, returns and shop counts</p>`+(g.length?g.slice(0,30).map(x=>{const it=Object.values(x.it),c=x.h.action==='Shop count';return `<div class="sd-row"><span><b class="t">${esc(x.h.action)}${x.h.truck&&x.h.truck!=='Shop'?' for '+esc(x.h.truck):''}</b><small>${esc(x.h.tech)} · ${it.slice(0,3).map(i=>c?esc(i.n):`${fmt(i.q)} × ${esc(i.n)}`).join(', ')}${it.length>3?` and ${it.length-3} more`:''}</small></span><small>${esc(sdDate(x.h.date))}</small></div>`}).join(''):'<p class="sd-sub">Nothing logged yet.</p>');
+ // 8. menu: each tile says what's inside right now
+ const topCat=Object.keys(cat).sort((a,b)=>cat[b].v-cat[a].v)[0],mv=g[0];
+ const tx={products:`Search, scan, recount and edit all ${all.length}.`,parts:'',last:rows.length?(rows[0].d<=0?`${rows[0].p.name} is out.`:`${rows[0].p.name} runs out first: ${dTxt(rows[0].d).toLowerCase()}.`):'Days left at the pace you use it.',
+  low:need?[n.out&&n.out+' out',n.low&&n.low+' low'].filter(Boolean).join(', ')+'.':'Nothing to reorder.',use:mx>0?`Cost per day. Highest: ${money(mx)} on ${sdDate(top)}.`:'Nothing in the last 14 days.',
+  category:topCat!==undefined?`Most money is in ${topCat||'no category'}: ${money(cat[topCat].v)}.`:'What each category is worth.',moves:mv?`Last: ${mv.h.action.toLowerCase()}${mv.h.truck&&mv.h.truck!=='Shop'?' for '+mv.h.truck:''}, ${sdDate(mv.h.date)}.`:'Deliveries, grabs and counts.'};
+ $('#sdMenu').innerHTML=SD_PG.map(([id,l,ic],i)=>`<a class="fl-tile${i?'':' main'}" href="#stock/${id}"><span class="fl-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></span><span class="fl-tx"><b>${esc(l)}</b><small data-sdx="${id}">${esc(tx[id])}</small></span><span class="fl-go" aria-hidden="true">›</span></a>`).join('');
+ sdPartsTile();
 }
+function sdPartsTile(){const t=$('#sdMenu [data-sdx="parts"]');if(!t)return;const n=(PR||[]).filter(x=>x.status==='Pending').length;
+ t.textContent=n?`${n} waiting for you to confirm.`:PR?'Nothing waiting right now.':'From Skimmer work order notes.';
+ t.previousElementSibling.innerHTML='Possible parts used'+(n?`<span class="fl-n" aria-hidden="true">${n}</span>`:'')}
 function sdTip(use){const t=$('#sdTip'),o=use.by[SD.day];if(!t||!o)return;const it=Object.values(o.items).sort((a,b)=>b.c-a.c);
  t.innerHTML=`<b>${esc(sdDate(SD.day,{weekday:'short',month:'short',day:'numeric'}))} · ${money(o.cost)}</b><small>${it.length?it.slice(0,4).map(i=>`${fmt(i.q)} × ${esc(i.n)}`).join(', ')+(it.length>4?` and ${it.length-4} more`:''):'Nothing used'}</small>`}
 function sdGo(set){Object.assign(S,{sre:false,sst:'',stype:''},set);$('#sq').value='';if(S.rc.on&&!set.rc){S.rc.on=false}location.hash='#stock/products'}
