@@ -1373,6 +1373,47 @@ main.swl{animation:swl .34s cubic-bezier(.22,1,.36,1)}main.swr{animation:swr .34
 .dc-lp-play .svi{width:24px;height:24px;margin-left:3px;fill:currentColor}
 .dc-lp.pic{display:block;width:fit-content;max-width:min(340px,100%);background:var(--mist)}
 .dc-lp.pic img{display:block;max-width:100%;max-height:320px}
+/* Shop stock dashboard (page v77). Status colors: out / low / good, always next to a word or a number */
+:root{--s-out:#dc3c3d;--s-low:#fbb315;--s-good:#0aac23}
+.sd-tabs{margin:0 0 16px}.sd-tabs a{text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
+.sd-tabs a[aria-current]{background:var(--ink);color:var(--bg)}
+.sd-card{background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:20px 18px;min-width:0}
+.sd-card h3{font-size:18px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0}
+.sd-card h3 a{font-size:13.5px;font-weight:600;color:var(--ot);white-space:nowrap}
+.sd-sub{color:var(--mute);font-size:13.5px;margin:3px 0 12px;line-height:1.4}
+.sd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.sd-wide{grid-column:1/-1}
+@media(max-width:760px){.sd-grid{grid-template-columns:minmax(0,1fr)}}
+.sd-hero{margin-bottom:16px;padding:22px 20px}
+.sd-top{display:flex;justify-content:space-between;align-items:flex-end;gap:14px 20px;flex-wrap:wrap}
+.sd-num{display:flex;align-items:center;gap:14px}.sd-num b{font-size:clamp(52px,14vw,68px);font-weight:800;letter-spacing:-.045em;line-height:.95}
+.sd-num span{font-weight:700;font-size:17px;line-height:1.25}.sd-num small{display:block;color:var(--mute);font-weight:500;font-size:13.5px;margin-top:2px}
+.sd-bar{display:flex;gap:2px;height:28px;margin:18px 0 12px}
+.sd-bar button{border:0;padding:0 8px;min-width:4px;min-height:0;border-radius:4px;font-weight:700;font-size:13.5px;text-align:left;color:#fff;cursor:pointer;overflow:visible;white-space:nowrap}
+.sd-bar .n0{padding:0}
+.sd-key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;font-weight:600}
+.sd-key button{border:0;background:none;padding:4px 0;min-height:32px;display:inline-flex;align-items:center;gap:7px;color:var(--ink);font-weight:600}
+.sd-dot{width:11px;height:11px;border-radius:4px;flex:none;display:inline-block}
+.s-out{background:var(--s-out)}.s-low{background:var(--s-low)}.s-good{background:var(--s-good)}.sd-bar .s-low{color:#0b0b0b}
+.sd-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);padding:12px 0;text-align:left;min-height:0;border-radius:0}
+.sd-sub+.sd-row{border-top:0}button.sd-row{cursor:pointer}button.sd-row:hover b.t{text-decoration:underline}
+.sd-row b.t{font-weight:700;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.sd-row small{display:block;color:var(--mute);font-size:13px;font-weight:500;line-height:1.35}
+.sd-row .r{text-align:right;font-weight:700;font-size:15px;white-space:nowrap}
+.sd-row .cell{display:flex;gap:10px;align-items:center;min-width:0}
+.sd-st{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700}
+.sd-meter{grid-column:1/-1;height:8px;border-radius:99px;background:var(--mist);overflow:hidden}.sd-meter i{display:block;height:100%;border-radius:99px;min-width:6px}
+.sd-mini{grid-column:1/-1;display:flex;gap:2px;height:8px}.sd-mini i{border-radius:99px;min-width:4px}
+.sd-note{background:light-dark(#fff4d6,#33270d);color:light-dark(#5c3c00,#ffdf9a);border-radius:18px;padding:14px;font-size:14px;line-height:1.45;margin-top:10px}
+.sd-note .btn{margin-top:10px;min-height:40px;padding:8px 16px;font-size:14px}
+.sd-card .btn.more{width:100%;margin-top:8px}
+.sd-cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:150px;border-bottom:1px solid var(--line);margin-top:4px}
+.sd-cols button{border:0;background:none;padding:0;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-radius:6px 6px 0 0;cursor:pointer}
+.sd-cols span{position:relative;z-index:1;white-space:nowrap;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:3px}
+.sd-cols i{display:block;width:min(24px,68%);border-radius:4px 4px 0 0;background:var(--o)}
+.sd-cols button[aria-pressed=true],.sd-cols button:hover{background:var(--mist)}
+.sd-days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);text-align:center;color:var(--mute);font-size:12px;font-weight:600;margin-top:6px;line-height:1.25}
+.sd-tip{background:var(--mist);border-radius:16px;padding:11px 14px;font-size:14px;margin-top:12px;min-height:62px;line-height:1.4}.sd-tip small{display:block;color:var(--mute);font-size:13px}
 </style>
 </head>
 <body>
@@ -1434,13 +1475,20 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 </section>
 
 <section id="stock-sec" class="sec">
+<div class="seg sd-tabs" id="sdTabs"><a class="chip" href="#stock">Dashboard</a><a class="chip" href="#stock/products">Products</a></div>
+<div id="stDash">
+<div class="sd-card sd-hero" id="sdHealth"></div>
 <div class="tiles" id="sfigs"></div>
 <div class="panel" id="prWrap" hidden style="margin-bottom:22px"><h3><span>Possible parts used <span class="tag r" id="prCount"></span></span><small class="muted" style="font:400 13px Raleway,sans-serif">From Skimmer work order notes. Nothing comes off a truck until you confirm.</small></h3><div id="prList"></div></div>
-<div class="panels" style="margin-bottom:22px">
-<div class="panel"><h3>Needs reorder <span><a href="#stock" id="dReAll">Show in list</a> · <a href="#stock/reorder" id="dReList">Make reorder list</a></span></h3><div id="dReorder"></div></div>
-<div class="panel"><h3>Recent activity <a href="#settings/history">Full history</a></h3><div id="dAct"></div></div>
+<div class="sd-grid">
+<div class="sd-card" id="sdLast"></div>
+<div class="sd-card" id="sdLow"></div>
+<div class="sd-card" id="sdUse"></div>
+<div class="sd-card" id="sdCats"></div>
+<div class="sd-card sd-wide" id="sdMoves"></div>
 </div>
-<h3 style="margin-bottom:10px">All products</h3>
+</div>
+<div id="stList">
 <div class="tools">
 <input type="search" id="sq" placeholder="Search products or part #">
 <button class="btn scanb" id="sScan" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg> Scan</button><button class="btn p" id="bxBtn" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg> Link barcodes</button><button class="btn" id="lblBtn" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.2V4h8.2l9.8 9.8-8.2 8.2z"/><circle cx="7.6" cy="8.6" r="1.5"/></svg> Labels</button><button class="btn" id="pAdd" hidden><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add product</button><button class="btn" id="peToggle" hidden>Edit all products</button><button class="btn p" id="rcToggle" hidden>Recount</button>
@@ -1459,6 +1507,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 </div>
 <datalist id="pTypes"></datalist>
 <p class="muted" id="adminHint" hidden>Tap a product to edit it or set its shop count after a physical count. Use Edit all products to change many at once, like adding part numbers or moving products to new categories.</p>
+</div>
 </section>
 
 <section id="history-sec" class="sec">
@@ -1970,7 +2019,7 @@ const pname=id=>(P[id]&&P[id].name)||'Removed item';
 const SECS=['fleetHome','setHome','dash','log','chat','setH2','setMem','setPrices','trucks','stock','history','inspect','service','chem','account','setTrucks','setTechs'];
 // hash route -> section; "admin" routes are hidden from techs
 const ROUTES={'fleet':{top:'fleet',sec:'fleetHome'},'log':{top:'fleet',sec:'log'},'chat':{top:'chat',sec:'chat'},'settings/h2bro':{top:'settings',sec:'setH2',admin:1},'settings/h2memory':{top:'settings',sec:'setMem',admin:1},'settings/prices':{top:'settings',sec:'setPrices',admin:1},'trucks':{top:'fleet',sec:'dash',admin:1},'trucks/inventory':{top:'fleet',sec:'trucks'},'trucks/inspections':{top:'fleet',sec:'inspect'},'trucks/service':{top:'fleet',sec:'service'},'chemicals':{top:'fleet',sec:'chem',admin:1},
- 'stock':{top:'fleet',sec:'stock',admin:1},'stock/reorder':{top:'fleet',sec:'stock',admin:1},'settings':{top:'settings',sec:'setHome'},'settings/account':{top:'settings',sec:'account'},'settings/trucks':{top:'settings',sec:'setTrucks',admin:1},'settings/techs':{top:'settings',sec:'setTechs',admin:1},'settings/history':{top:'settings',sec:'history',admin:1}};
+ 'stock':{top:'fleet',sec:'stock',admin:1},'stock/products':{top:'fleet',sec:'stock',admin:1},'stock/reorder':{top:'fleet',sec:'stock',admin:1},'settings':{top:'settings',sec:'setHome'},'settings/account':{top:'settings',sec:'account'},'settings/trucks':{top:'settings',sec:'setTrucks',admin:1},'settings/techs':{top:'settings',sec:'setTechs',admin:1},'settings/history':{top:'settings',sec:'history',admin:1}};
 const isAdm=()=>D&&D.me.role==='admin';
 const canSee=v=>D&&ROUTES[v]&&(isAdm()||!ROUTES[v].admin);
 // Fleet & Supply holds everything inventory: logging, trucks, inspections and shop stock
@@ -1988,7 +2037,7 @@ const FL_IC={log:'<rect x="5" y="3.5" width="14" height="18" rx="2.5"/><path d="
  chemicals:'<path d="M9 3h6M10 3v6l-5.5 9.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7.5 15h9"/>'};
 const FL_TXT=()=>({log:'Grab, use, return or receive parts and chemicals.',trucks:'Every truck at a glance and inspections to review.',
  'trucks/inventory':isAdm()?"What's on each truck right now.":"What's on your truck right now.",'trucks/inspections':isAdm()?'Weekly truck inspections and photos.':'Do your weekly truck inspection.',
- 'trucks/service':'Oil change, tire and registration reminders.',stock:'Products, shop counts, barcodes and the reorder list.',chemicals:'Chemical cost by tech, truck and pool.'});
+ 'trucks/service':'Oil change, tire and registration reminders.',stock:"What's low, how fast it's going, counts and products.",chemicals:'Chemical cost by tech, truck and pool.'});
 function renderFleetHome(){const t=FL_TXT(),subs=SUBS().fleet;
  $('#fleetTiles').innerHTML=subs.map(([h,l],i)=>`<a class="fl-tile${i===0?' main':''}" href="#${h}"><span class="fl-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${FL_IC[h]||''}</svg></span><span class="fl-tx"><b>${esc(l)}</b><small>${esc(t[h]||'')}</small></span><span class="fl-go" aria-hidden="true">›</span></a>`).join('')}
 function show(v){const r=ROUTES[v]||{};document.body.classList.toggle('chatting',r.sec==='chat'&&v!=='login');
@@ -1998,7 +2047,7 @@ function show(v){const r=ROUTES[v]||{};document.body.classList.toggle('chatting'
  if(v!=='login')tabSlide(prevTop,r.top);
  const subs=(D&&SUBS()[r.top])||[],sn=$('#subnav');
  if(D&&SET_TTL[v]){sn.hidden=false;sn.innerHTML=`<a class="sback" href="#settings"><span aria-hidden="true">‹</span> Settings</a><span class="scrumb">${esc(SET_TTL[v])}</span>`;return}
- if(D&&r.top==='fleet'){const it=subs.find(x=>x[0]===v);sn.hidden=v==='fleet';if(v!=='fleet')sn.innerHTML=`<a class="sback" href="#fleet"><span aria-hidden="true">‹</span> Fleet &amp; Supply</a><span class="scrumb">${esc(it?it[1]:'')}</span>`;return}
+ if(D&&r.top==='fleet'){const it=subs.find(x=>x[0]===v)||subs.find(x=>v.startsWith(x[0]+'/'));sn.hidden=v==='fleet';if(v!=='fleet')sn.innerHTML=`<a class="sback" href="#fleet"><span aria-hidden="true">‹</span> Fleet &amp; Supply</a><span class="scrumb">${esc(it?it[1]:'')}</span>`;return}
  sn.hidden=subs.length<2;
  sn.innerHTML=subs.map(([h,l])=>`<a class="chip" href="#${h}"${h===v?' aria-current="page"':''}>${esc(l)}</a>`).join('');}
 function route(){if(!D){show('login');return}let v=location.hash.slice(1);
@@ -2006,7 +2055,7 @@ function route(){if(!D){show('login');return}let v=location.hash.slice(1);
  if(v.startsWith('chat/')){try{CH.want=decodeURIComponent(v.slice(5))}catch(e){CH.want=''}v='chat'}else if(v==='chat')CH.want='';
  if(v==='trucks'&&!isAdm())v='trucks/inventory';
  const legacy={dash:'trucks',inspect:'trucks/inspections',history:'settings/history',account:'settings/account'};if(legacy[v])v=legacy[v];
- if(!canSee(v))v='chat';show(v);render(ROUTES[v].sec);if(v==='stock/reorder')roOpen()}
+ if(!canSee(v))v='chat';if(ROUTES[v].sec==='stock')S.sview=v==='stock/products'?'products':'dash';show(v);render(ROUTES[v].sec);if(v==='stock/reorder')roOpen()}
 addEventListener('hashchange',route);
 let tabSlide=()=>{};
 /* Phones: swipe left or right to move between the three tabs (Messages, Fleet & Supply, Settings).
@@ -2452,17 +2501,18 @@ function renderStock(){
  const types=[...new Set(src.map(typeOf).filter(Boolean))].sort();fillTypes();
  if(S.stype&&!(edit&&S.stype==='__none')&&!types.includes(S.stype))S.stype='';
  const sel={value:S.stype||''};
- drawDash();loadPR();
+ const list0=S.sview==='products';$('#stDash').hidden=list0;$('#stList').hidden=!list0;
+ for(const a of document.querySelectorAll('#sdTabs a'))a.toggleAttribute('aria-current',(a.hash==='#stock/products')===list0);
+ drawStockDash();loadPR();
  const onT={};for(const t in D.truck)for(const p in D.truck[t])onT[p]=(onT[p]||0)+Math.max(0,D.truck[t][p]);
  const all=D.products.map(p=>{const s=D.shop[p.id]||0;return {p,s,t:onT[p.id]||0,re:p.min>0&&s<=p.min}});
- const val=all.reduce((a,r)=>a+Math.max(0,r.s+r.t)*r.p.cost,0),nre=all.filter(r=>r.re).length;
- const shopV=all.reduce((a,r)=>a+Math.max(0,r.s)*r.p.cost,0);
- $('#sfigs').innerHTML=`<button class="tile${nre?' w':''}" data-sre="1"><b>${nre}</b><span>Need reorder${S.sre?' · showing only these':''}</span></button><div class="tile"><b>${all.length}</b><span>Products</span></div><div class="tile"><b>${money(shopV)}</b><span>In the shop (at cost)</span></div><div class="tile"><b>${money(val-shopV)}</b><span>On trucks (at cost)</span></div>`;
+ const nre=all.filter(r=>r.re).length;
  const cnt=t=>src.filter(p=>!t||typeOf(p)===t).length;
  const noType=edit&&src.some(p=>!typeOf(p));
  $('#stypes').innerHTML=['',...types].map(t=>`<button class="chip" data-st="${esc(t)}" aria-pressed="${(S.stype||'')===t}">${esc(t||'All')} <small class="muted">${cnt(t)}</small></button>`).join('')
   +(noType?`<button class="chip" data-st="__none" aria-pressed="${S.stype==='__none'}">No category <small class="muted">${src.filter(p=>!typeOf(p)).length}</small></button>`:'')
-  +(edit||(S.rc.on&&isAdm())?'':`<button class="chip" data-st="__re" aria-pressed="${!!S.sre}" style="margin-left:auto">Needs reorder <small class="muted">${nre}</small></button>`);
+  +(edit||(S.rc.on&&isAdm())?'':`<button class="chip" data-st="__re" aria-pressed="${!!S.sre}" style="margin-left:auto">Needs reorder <small class="muted">${nre}</small></button>`)
+  +(S.sst&&!edit&&!(S.rc.on&&isAdm())?`<button class="chip" data-st="__sst" aria-pressed="true" title="Tap to clear">Only ${{out:'out of stock',low:'low',good:'good'}[S.sst]} ✕</button>`:'');
  const q=$('#sq').value.trim().toLowerCase(),ty=sel.value,adm=isAdm();
  $('#peToggle').textContent=edit?'Done editing':'Edit all products';
  const rc=S.rc.on&&!edit&&isAdm();$('#rcToggle').textContent=rc?'Done counting':'Recount';$('#peToggle').hidden=rc||!isAdm();$('#pAdd').hidden=rc||!isAdm();$('#lblBtn').hidden=$('#bxBtn').hidden=rc||edit||!isAdm();$('#adminHint').hidden=rc||!isAdm();
@@ -2486,8 +2536,8 @@ function renderStock(){
   peBar();return;
  }
  const gk=p=>(p.group||p.name).toLowerCase();
- const list=all.filter(r=>(!ty||r.p.type===ty)&&(!S.sre||r.re)&&(!q||(r.p.name+' '+r.p.part+' '+(r.p.group||'')+' '+(r.p.brand||'')+' '+(r.p.sku||'')).toLowerCase().includes(q))).sort((a,b)=>(b.re-a.re)||gk(a.p).localeCompare(gk(b.p))||a.p.name.localeCompare(b.p.name));
- $('#slist').innerHTML=list.length?`<table class="stack"><thead><tr><th>Product</th><th>Type</th><th class="n">In shop</th><th class="n">On trucks</th><th class="n">Min</th><th>Status</th></tr></thead><tbody>${list.map(r=>`<tr class="${adm?'click':''}" data-pid="${esc(r.p.id)}"><td><div class="pcell">${thumbHTML(r.p.id)}<div>${esc(r.p.name)}${bpTxt(r.p)?`<br><small class="muted">${esc(bpTxt(r.p))}</small>`:''}${r.p.group&&grpOf(r.p.id).length>1?`<small class="pgrp">${esc(r.p.group)}</small>`:''}</div></div></td><td>${esc(r.p.type)}</td><td class="n ${r.s<0?'neg':''}">${fmt(r.s)}</td><td class="n">${fmt(r.t)}</td><td class="n">${fmt(r.p.min)}</td><td>${r.re?'<span class="tag r">Reorder</span>':'<span class="tag">OK</span>'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No products match.</div>';
+ const list=all.filter(r=>(!ty||r.p.type===ty)&&(!S.sre||r.re)&&(!S.sst||sdState(r.p,r.s)===S.sst)&&(!q||(r.p.name+' '+r.p.part+' '+(r.p.group||'')+' '+(r.p.brand||'')+' '+(r.p.sku||'')).toLowerCase().includes(q))).sort((a,b)=>(b.re-a.re)||gk(a.p).localeCompare(gk(b.p))||a.p.name.localeCompare(b.p.name));
+ $('#slist').innerHTML=list.length?`<table class="stack"><thead><tr><th>Product</th><th>Type</th><th class="n">In shop</th><th class="n">On trucks</th><th class="n">Min</th><th>Status</th></tr></thead><tbody>${list.map(r=>`<tr class="${adm?'click':''}" data-pid="${esc(r.p.id)}"><td data-l="Product"><div class="pcell">${thumbHTML(r.p.id)}<div>${esc(r.p.name)}${bpTxt(r.p)?`<br><small class="muted">${esc(bpTxt(r.p))}</small>`:''}${r.p.group&&grpOf(r.p.id).length>1?`<small class="pgrp">${esc(r.p.group)}</small>`:''}</div></div></td><td data-l="Type">${esc(r.p.type)}</td><td class="n ${r.s<0?'neg':''}" data-l="In shop">${fmt(r.s)}</td><td class="n" data-l="On trucks">${fmt(r.t)}</td><td class="n" data-l="Min">${fmt(r.p.min)}</td><td data-l="Status">${r.re?'<span class="tag r">Reorder</span>':'<span class="tag">OK</span>'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No products match.</div>';
 }
 function peBar(){const n=peDirty(),k=S.pe.sel.size,shown=S.pe.shown||[];
  $('#peN').textContent=n?`${n} changed, not saved`:'No changes yet';
@@ -2524,7 +2574,7 @@ $('#peToggle').addEventListener('click',()=>{if(S.pe.on&&peDirty()){toast('Save 
  S.pe.on=!S.pe.on;S.pe.sel.clear();if(!S.pe.on&&S.stype==='__none')S.stype='';renderStock()});
 addEventListener('beforeunload',e=>{if(S.pe.on&&peDirty()){e.preventDefault();e.returnValue=''}});
 $('#sq').addEventListener('input',renderStock);
-$('#stypes').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const v=b.dataset.st;if(v==='__re')S.sre=!S.sre;else S.stype=v;renderStock()});
+$('#stypes').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const v=b.dataset.st;if(v==='__sst')S.sst='';else if(v==='__re'){S.sre=!S.sre;S.sst=''}else S.stype=v;renderStock()});
 // Recount: type a shop count next to each product. Draft numbers live in localStorage ('recount') until saved;
 // 'rcDone' remembers which products were counted and when, so the "Not counted yet" chip works across visits.
 S.rc={on:false,todo:false,inv:null,only:false};
@@ -2796,7 +2846,7 @@ function renderHistory(){
 function renderAccount(){try{drawAccAv()}catch(e){}
  $('#instShow').hidden=standalone;
  $('#accInfo').textContent=(isAdm()?'Admin':'Tech')+(D.me.truck?' · '+D.me.truck:'');
- $('#ver').textContent='Page version 76 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
+ $('#ver').textContent='Page version 77 · Server '+(D.me.truck===undefined?'old (needs New version)':D.server?'version '+D.server:'up to date');
  const w=$('#teamWrap');w.hidden=D.me.role!=='admin'||!D.team;if(w.hidden)return;
  const opts=t=>['<option value="">No truck</option>',...D.trucks.map(x=>`<option${x===t?' selected':''}>${esc(x)}</option>`)].join('');
  $('#team').innerHTML=(D.team||[]).filter(u=>u.active!==false).map(u=>`<div class="ci"><div>${esc(u.name)}<br><small class="muted">${u.role==='admin'?'Admin':'Tech'}</small></div><select data-who="${esc(u.name)}" aria-label="Truck for ${esc(u.name)}">${opts(u.truck)}</select></div>`).join('')||'<div class="empty">No active people in the Users tab.</div>';
@@ -2867,6 +2917,95 @@ $('#prList').addEventListener('click',async e=>{const c=e.target.closest('[data-
  try{const r=await call('resolvePartsReview',token,c.dataset.pr,ok?items:[],!!dis);toast(dis?'Dismissed':`Logged ${r.logged} part${r.logged>1?'s':''} as used`);status('');await load(true)}
  catch(err){(ok||dis).disabled=false;fail(/Unknown request/.test(err.message)?new Error('This needs the new server code. Paste Code.gs and deploy a New version.'):err)}});
 
+/* Shop stock dashboard (admins): what's low, how long it lasts, what it's worth, what moved. Built only from
+   getState (products, shop counts, last 400 log entries), so it needs nothing extra from the server. */
+const SD={day:''};
+const sdYmd=d=>d.toLocaleDateString('en-CA');
+const sdAgo=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return sdYmd(d)};
+const sdDate=(y,o)=>new Date(y+'T12:00').toLocaleDateString(undefined,o||{month:'short',day:'numeric'});
+const sdN=(n,w)=>`${fmt(n)} ${w}${n===1?'':'s'}`;
+const SD_ST={out:'Out',low:'Low',good:'Good'};
+const sdState=(p,s)=>!(p.min>0)?'':s<=0?'out':s<=p.min?'low':'good';
+// Pace of use: jobs (Skimmer reports and techs) plus grabs of shop-only items, over up to 28 days.
+// Needs at least 3 different days of use, so a one-off part doesn't get a "days left".
+function sdPace(){
+ const H=D.history||[],today=sdAgo(0),isUse=(h,i)=>h.action==='Used'?(onTruck(i.p)||h.truck==='Shop'):h.action==='Grabbed'&&!onTruck(i.p);
+ let from=sdAgo(27);const used=H.filter(h=>h.action==='Used'&&h.date).map(h=>h.date).sort()[0];
+ if(used&&used>from)from=used;
+ // the app only gets the newest 400 entries: don't count days older than what we can see
+ if(H.length>=400){const o=H[H.length-1].date;if(o>from)from=o}
+ const days=Math.max(7,Math.round((new Date(today+'T12:00')-new Date(from+'T12:00'))/864e5)+1),u={};
+ for(const h of H){if(h.date<from||h.date>today)continue;for(const i of h.items)if(isUse(h,i)){const o=u[i.p]=u[i.p]||{q:0,d:new Set()};o.q+=i.q;o.d.add(h.date)}}
+ const out={};for(const id in u)if(P[id]&&u[id].d.size>=3)out[id]=u[id].q/days;return {rate:out,from,days}}
+// Used on trucks but never logged as grabbed since the last shop count: the shelf is probably lower than the app says.
+function sdGap(){
+ const H=D.history||[],out={};
+ const cnt={};H.forEach((h,n)=>{if(h.action==='Shop count')for(const i of h.items)if(!cnt[i.p])cnt[i.p]={n,date:h.date}});
+ const t={};H.forEach((h,n)=>{const sg=h.action==='Used'?1:h.action==='Grabbed'?-1:h.action==='Returned'?1:0;if(!sg||!h.truck||h.truck==='Shop')return;
+  for(const i of h.items){const c=cnt[i.p];if(!onTruck(i.p)||(c&&(n>c.n||h.date<c.date)))continue;
+   const o=t[i.p]=t[i.p]||{used:0,grab:0,by:{}};if(h.action==='Used')o.used+=i.q;else o.grab-=sg*i.q;o.by[h.truck]=(o.by[h.truck]||0)+sg*i.q}});
+ for(const p in t){const g=Object.values(t[p].by).reduce((a,v)=>a+Math.max(0,v),0);if(P[p]&&g>=1&&(D.shop[p]||0)>0)out[p]={gap:g,used:t[p].used,grab:t[p].grab,since:cnt[p]?cnt[p].date:''}}
+ return out}
+function sdUseDays(){const by={};for(let n=13;n>=0;n--)by[sdAgo(n)]={cost:0,items:{}};
+ let prev=0;const a=sdAgo(13),b=sdAgo(6);let last=0;
+ for(const h of D.history||[])if(h.action==='Used'&&by[h.date])for(const i of h.items){const p=pById(i.p),c=i.q*((p&&p.cost)||0),o=by[h.date];o.cost+=c;const it=o.items[i.p]=o.items[i.p]||{n:p?p.name:i.n,q:0,c:0};it.q+=i.q;it.c+=c;if(h.date>=b)last+=c;else prev+=c}
+ const H=D.history||[],full=H.some(h=>h.date&&h.date<=a);return {by,last,prev,full}}
+function drawStockDash(){
+ if(!isAdm())return;
+ const all=D.products.map(p=>{const s=D.shop[p.id]||0;return {p,s,st:sdState(p,s)}}),tr=all.filter(r=>r.st);
+ const n={out:0,low:0,good:0};tr.forEach(r=>n[r.st]++);
+ const need=n.out+n.low,pace=sdPace(),gap=sdGap();
+ const shopV=all.reduce((a,r)=>a+Math.max(0,r.s)*r.p.cost,0);
+ // same target as the reorder list: back up to twice the Min
+ const low=tr.filter(r=>r.st!=='good'),fill=low.reduce((a,r)=>a+Math.max(0,r.p.min*2-Math.max(0,r.s))*r.p.cost,0);
+ const noMin=all.length-tr.length,use=sdUseDays();
+ // 1. health
+ $('#sdHealth').innerHTML=tr.length?`<div class="sd-top"><div class="sd-num"><b>${need}</b><span>${need===1?'item needs':'items need'} reordering<small>At or under Min, out of ${tr.length} tracked</small></span></div>${need?'<button type="button" class="btn p" data-sdro="1">Make reorder list</button>':''}</div>
+ <div class="sd-bar" role="group" aria-label="Stock health">${Object.keys(n).filter(k=>n[k]).map(k=>{const w=n[k]/tr.length;return `<button type="button" class="s-${k}${w<.09?' n0':''}" style="flex:${n[k]} 1 0" data-sdf="${k}" aria-label="${SD_ST[k]}: ${n[k]} of ${tr.length}" title="${SD_ST[k]}: ${n[k]}">${w<.09?'':n[k]}</button>`}).join('')}</div>
+ <div class="sd-key">${[['out','Out of stock'],['low','Low'],['good','Good']].map(([k,l])=>`<button type="button" data-sdf="${k}"><span class="sd-dot s-${k}"></span>${l}${n[k]/tr.length<.09?' · '+n[k]:''}</button>`).join('')}</div>`
+  :'<h3>Set a Min to track stock</h3><p class="sd-sub">Open a product and set "Min stock (reorder at)". Anything at or under its Min shows up here.</p>';
+ // 2. tiles
+ const dl=use.full&&use.prev>0?Math.round((use.last/use.prev-1)*100):null;
+ $('#sfigs').innerHTML=`<div class="tile"><b>${money(shopV)}</b><span>In the shop (at cost)</span></div><button type="button" class="tile" data-sdro="1"><b>${money(fill)}</b><span>To restock low items (at cost)</span></button><div class="tile"><b>${money(use.last)}</b><span>Used in the last 7 days${dl==null?'':dl===0?', same as the 7 before':`, ${dl>0?'up':'down'} ${Math.abs(dl)}% from the 7 before`}</span></div><button type="button" class="tile" data-sdf="all"><b>${all.length}</b><span>Products${noMin?`, ${noMin} with no Min`:''}</span></button>`;
+ // 3. how long it lasts
+ const rows=Object.keys(pace.rate).map(id=>{const s=Math.max(0,D.shop[id]||0),r=pace.rate[id];return {p:P[id],s,r,d:s/r}}).sort((a,b)=>a.d-b.d);
+ const soon=rows.filter(r=>r.d<56).slice(0,8),later=rows.filter(r=>r.d>=56);
+ const flagged=rows.filter(r=>gap[r.p.id]);
+ const ex=flagged.filter(r=>gap[r.p.id].since).sort((a,b)=>gap[b.p.id].gap*b.p.cost-gap[a.p.id].gap*a.p.cost)[0];
+ const dTxt=d=>d<=0?'Out':d<1?'Under a day':d>=21?`${Math.round(d/7)} weeks`:sdN(Math.round(d),'day');
+ $('#sdLast').innerHTML=`<h3>How long it will last</h3><p class="sd-sub">Shop count ÷ how fast it's used on jobs, ${pace.days>=28?'last 4 weeks':'since '+esc(sdDate(pace.from))}</p>`+(rows.length?soon.map(r=>{const k=r.d<7?'out':r.d<14?'low':'good';
+   return `<button type="button" class="sd-row" data-sdp="${esc(r.p.id)}"><span><b class="t">${esc(r.p.name)}</b><small>${fmt(r.s)} in shop · uses about ${fmt(r.r*7>=10?Math.round(r.r*7):Math.round(r.r*70)/10)} a week</small></span><span class="r">${dTxt(r.d)}${gap[r.p.id]?'<small>if count is right</small>':''}</span><span class="sd-meter"><i class="s-${k}" style="width:${Math.min(100,r.d/28*100).toFixed(1)}%"></i></span></button>`}).join('')
+   +(later.length?`<div class="sd-row"><span><b class="t">8 weeks or more</b><small>${later.map(r=>esc(r.p.name)).join(', ')}</small></span><span class="sd-st"><span class="sd-dot s-good"></span>Good</span></div>`:'')
+   +(flagged.length?`<div class="sd-note"><b>${flagged.length===1?'1 shop count may be':flagged.length+' shop counts may be'} too high${flagged.length>1?` (${flagged.map(r=>esc(r.p.name)).join(', ')})`:''}.</b> Jobs used more than anyone logged grabbing from the shop.${ex?` ${esc(ex.p.name)}: ${fmt(gap[ex.p.id].used)} used since the ${esc(sdDate(gap[ex.p.id].since))} count, ${fmt(Math.max(0,gap[ex.p.id].grab))} logged as grabbed.`:''}<br><button type="button" class="btn" data-sdrc="1">Recount the shop</button></div>`:'')
+  :'<p class="sd-sub">Shows up once an item has been used on 3 different days.</p>');
+ // 4. reorder first: things used every week, then out of stock, then furthest under Min
+ low.sort((a,b)=>(!!pace.rate[b.p.id]-!!pace.rate[a.p.id])||((a.st==='out'?0:1)-(b.st==='out'?0:1))||((b.p.min-b.s)-(a.p.min-a.s))||a.p.name.localeCompare(b.p.name));
+ $('#sdLow').innerHTML=`<h3>Reorder first</h3><p class="sd-sub">Items you use on jobs come first, then what's out</p>`+(low.length?low.slice(0,7).map(r=>`<button type="button" class="sd-row" data-sdp="${esc(r.p.id)}"><span class="cell">${thumbHTML(r.p.id)}<span><b class="t">${esc(r.p.name)}</b><small>${fmt(r.s)} in shop · Min ${fmt(r.p.min)}${bpTxt(r.p)?' · '+esc(bpTxt(r.p)):''}</small></span></span><span class="sd-st"><span class="sd-dot s-${r.st}"></span>${SD_ST[r.st]}</span></button>`).join('')+(low.length>7?`<button type="button" class="btn more" data-sdf="re">See all ${low.length}</button>`:''):'<p class="ok">✓ Nothing to reorder</p>');
+ // 5. used per day
+ const ds=Object.keys(use.by),mx=Math.max(...ds.map(d=>use.by[d].cost));if(!use.by[SD.day])SD.day=[...ds].reverse().find(d=>use.by[d].cost>0)||'';const top=ds.find(d=>use.by[d].cost===mx);
+ $('#sdUse').innerHTML=`<h3>Used on jobs <a href="#chemicals">Chemical use</a></h3><p class="sd-sub">Cost per day, last 14 days. Tap a day for details.</p>`+(mx>0?`<div class="sd-cols">${ds.map(d=>`<button type="button" data-sdd="${d}" aria-pressed="${d===SD.day}" aria-label="${esc(sdDate(d,{weekday:'long',month:'long',day:'numeric'}))}: ${money(use.by[d].cost)}">${d===top?`<span>${money(mx)}</span>`:''}<i style="height:${use.by[d].cost?Math.max(2,use.by[d].cost/mx*122).toFixed(0):0}px"></i></button>`).join('')}</div><div class="sd-days" aria-hidden="true">${ds.map(d=>`<span>${esc(sdDate(d,{weekday:'narrow'}))}<br>${+d.slice(8)}</span>`).join('')}</div><div class="sd-tip" id="sdTip" aria-live="polite"></div>`:'<p class="sd-sub">Nothing used on jobs in the last 14 days.</p>');
+ sdTip(use);SD.use=use;
+ // 6. categories
+ const cat={};all.forEach(r=>{const o=cat[r.p.type||'']=cat[r.p.type||'']||{v:0,n:0,out:0,low:0,good:0};o.n++;o.v+=Math.max(0,r.s)*r.p.cost;if(r.st)o[r.st]++});
+ $('#sdCats').innerHTML=`<h3>By category</h3><p class="sd-sub">What's on the shelf, at cost</p>`+Object.keys(cat).sort((a,b)=>cat[b].v-cat[a].v).map(t=>{const c=cat[t],w=c.out+c.low;return `<button type="button" class="sd-row" data-sdt="${esc(t)}"><span><b class="t">${esc(t||'No category')}</b><small>${c.n} product${c.n===1?'':'s'}${w?` · ${[c.out&&c.out+' out',c.low&&c.low+' low'].filter(Boolean).join(', ')}`:c.good?' · all good':''}</small></span><span class="r">${money(c.v)}</span>${w+c.good?`<span class="sd-mini">${['out','low','good'].filter(k=>c[k]).map(k=>`<i class="s-${k}" style="flex:${c[k]} 1 0"></i>`).join('')}</span>`:''}</button>`}).join('');
+ // 7. shop moves: one line per day, person and action (jobs are in the chart above)
+ const g=[],gi={};for(const h of D.history||[]){if(!['Received','Grabbed','Returned','Shop count'].includes(h.action)&&!(h.action==='Used'&&h.truck==='Shop'))continue;
+  const k=[h.date,h.action,h.tech,h.truck].join('|');if(!gi[k])g.push(gi[k]={h,it:{}});for(const i of h.items){const o=gi[k].it[i.p]=gi[k].it[i.p]||{n:pById(i.p)?pById(i.p).name:i.n,q:0};o.q+=i.q}}
+ g.sort((a,b)=>a.h.date<b.h.date?1:a.h.date>b.h.date?-1:0);
+ $('#sdMoves').innerHTML=`<h3>In and out of the shop <a href="#settings/history">Full history</a></h3><p class="sd-sub">Deliveries, grabs, returns and shop counts</p>`+(g.length?g.slice(0,6).map(x=>{const it=Object.values(x.it),c=x.h.action==='Shop count';return `<div class="sd-row"><span><b class="t">${esc(x.h.action)}${x.h.truck&&x.h.truck!=='Shop'?' for '+esc(x.h.truck):''}</b><small>${esc(x.h.tech)} · ${it.slice(0,3).map(i=>c?esc(i.n):`${fmt(i.q)} × ${esc(i.n)}`).join(', ')}${it.length>3?` and ${it.length-3} more`:''}</small></span><small>${esc(sdDate(x.h.date))}</small></div>`}).join(''):'<p class="sd-sub">Nothing logged yet.</p>');
+}
+function sdTip(use){const t=$('#sdTip'),o=use.by[SD.day];if(!t||!o)return;const it=Object.values(o.items).sort((a,b)=>b.c-a.c);
+ t.innerHTML=`<b>${esc(sdDate(SD.day,{weekday:'short',month:'short',day:'numeric'}))} · ${money(o.cost)}</b><small>${it.length?it.slice(0,4).map(i=>`${fmt(i.q)} × ${esc(i.n)}`).join(', ')+(it.length>4?` and ${it.length-4} more`:''):'Nothing used'}</small>`}
+function sdGo(set){Object.assign(S,{sre:false,sst:'',stype:''},set);$('#sq').value='';if(S.rc.on&&!set.rc){S.rc.on=false}location.hash='#stock/products'}
+function sdPick(b){SD.day=b.dataset.sdd;for(const x of document.querySelectorAll('#sdUse [data-sdd]'))x.setAttribute('aria-pressed',x===b);sdTip(SD.use)}
+$('#sdUse').addEventListener('pointerover',e=>{const b=e.pointerType==='mouse'&&e.target.closest('[data-sdd]');if(b)sdPick(b)});
+$('#stDash').addEventListener('click',e=>{const q=k=>e.target.closest(`[data-${k}]`);let b;
+ if((b=q('sdd')))return sdPick(b);
+ if(q('sdro'))return roOpen();
+ if((b=q('sdp')))return openProd(b.dataset.sdp);
+ if((b=q('sdt')))return sdGo({stype:b.dataset.sdt});
+ if((b=q('sdf'))){const f=b.dataset.sdf;return sdGo(f==='re'?{sre:true}:f==='all'?{}:{sst:f})}
+ if(q('sdrc')){if(S.pe.on){toast('Finish editing products first');return}sdGo({rc:S.rc});S.rc.on=true;rcInv()}});
 /* admin dashboard */
 async function renderDash(){
  drawDash();
@@ -2875,9 +3014,7 @@ async function renderDash(){
 }
 function drawDash(){
  const onT={};for(const t in D.truck)for(const p in D.truck[t])if(onTruck(p))onT[p]=(onT[p]||0)+Math.max(0,D.truck[t][p]);
- const all=D.products.map(p=>({p,s:D.shop[p.id]||0}));
- const re=all.filter(r=>r.p.min>0&&r.s<=r.p.min).sort((a,b)=>(a.s-a.p.min)-(b.s-b.p.min));
- const shopVal=all.reduce((a,r)=>a+Math.max(0,r.s)*r.p.cost,0),truckVal=D.products.reduce((a,p)=>a+(onT[p.id]||0)*p.cost,0);
+ const truckVal=D.products.reduce((a,p)=>a+(onT[p.id]||0)*p.cost,0);
  const lastFor=t=>I&&I.list.find(x=>x.truck===t);
  const open=I?I.list.filter(x=>['Flagged','Reviewed','Repair in Progress'].includes(x.status)):[];
  const dueTrucks=I?D.trucks.filter(t=>{const l=lastFor(t);return !l||daysAgo(l.date)>7}):[];
@@ -2890,20 +3027,14 @@ function drawDash(){
   if(I){if(!l)flags.push('Never inspected');else{if(daysAgo(l.date)>7)flags.push('Inspection over a week old');if(['Flagged','Repair in Progress'].includes(l.status))flags.push(l.status)}}
   const m=M&&M.trucks.find(x=>x.truck===t);if(m)for(const x of svItems(m))if(x.s.state==='due'||x.s.state==='soon')flags.push(x.label+(x.s.state==='due'?' due':' soon'));
   return `<div class="prow" data-go="trucks/inventory" data-truck="${esc(t)}"><div><b>${esc(t)}</b>${tech(t)?` <span class="muted">· ${esc(tech(t))}</span>`:''}<small>${n} item${n===1?'':'s'} · ${money(v)}${l?` · inspected ${esc(l.date)}`:''}</small>${flags.length?`<div class="pills" style="margin-top:4px">${flags.map(f=>`<span class="pill${/ soon$/.test(f)?' y':''}">${esc(f)}</span>`).join('')}</div>`:''}</div><span class="muted">›</span></div>`}).join('');
- $('#dReorder').innerHTML=re.length?re.slice(0,8).map(r=>`<div class="prow" data-go="stock"><div>${esc(r.p.name)}<small>${esc(r.p.type)}${r.p.part?' · #'+esc(r.p.part):''}</small></div><div style="text-align:right"><b class="bd">${fmt(r.s)}</b><small>min ${fmt(r.p.min)}</small></div></div>`).join('')+(re.length>8?`<div class="prow" data-go="stock"><span class="muted">+ ${re.length-8} more</span><span class="muted">›</span></div>`:''):'<div class="prow"><span class="ok">✓ Nothing to reorder</span><span></span></div>';
  $('#dInsp').innerHTML=!I?'<div class="prow"><span class="muted">Loading…</span><span></span></div>':open.length?open.slice(0,6).map(x=>`<div class="prow" data-go="trucks/inspections" data-insp="${esc(x.id)}"><div><b>${esc(x.truck)}</b> <span class="muted">· ${esc(x.date)} · ${esc(x.tech)}</span><small>${esc(x.problems.split('; ').slice(0,3).join(', '))}${x.problems.split('; ').length>3?'…':''}</small></div>${statusTag(x.status)}</div>`).join(''):'<div class="prow"><span class="ok">✓ Nothing to review</span><span></span></div>';
- $('#dAct').innerHTML=D.history.length?D.history.slice(0,8).map(h=>`<div class="prow" data-go="settings/history"><div>${esc(h.action)}${h.truck?' · '+esc(h.truck):''} <span class="muted">· ${esc(h.tech)}</span><small>${esc(h.items.slice(0,3).map(i=>fmt(i.q)+' × '+i.n).join(', '))}${h.items.length>3?'…':''}</small></div><small>${esc(h.date)}</small></div>`).join(''):'<div class="prow"><span class="muted">Nothing logged yet</span><span></span></div>';
 }
 document.querySelector('main').addEventListener('click',e=>{
- const sr=e.target.closest('[data-sre]');if(sr){S.sre=!S.sre;S.stype='';renderStock();return}
- const t=e.target.closest('[data-re]');if(t){S.sre=true;S.stype=''}
  const r=e.target.closest('[data-go]');if(!r)return;
  if(r.dataset.truck){S.tview=r.dataset.truck;ls.set('tview',S.tview)}
- if(r.dataset.go==='stock'){S.sre=true;S.stype=''}
  if(location.hash==='#'+r.dataset.go)route();else location.hash='#'+r.dataset.go;
  if(r.dataset.insp)setTimeout(()=>{if(I)openInsp(r.dataset.insp)},50);
 });
-$('#dReAll').addEventListener('click',e=>{e.preventDefault();S.sre=true;S.stype='';renderStock();$('#slist').scrollIntoView({behavior:'smooth'})});
 /* reorder list: low items grouped by supplier, priced from the newest Heritage/SCP invoice */
 const RO={sup:null,lines:[]};
 const money2=n=>'$'+(Math.round((+n||0)*100)/100).toFixed(2);
@@ -2944,7 +3075,6 @@ async function roOpen(){
  try{const r=await call('getReorder',token);RO.sup=r.items||{}}catch(e){RO.sup={};if(!/Unknown request/.test(e.message))toast(e.message)}
  roBuild();roDraw();
 }
-$('#dReList').addEventListener('click',e=>{e.preventDefault();roOpen()});
 $('#roBody').addEventListener('input',e=>{const q=e.target.closest('[data-roq]');if(!q)return;const l=RO.lines[+q.dataset.roq];l.qty=Math.max(0,+q.value||0);
  const g=q.closest('.ro-grp'),gi=+g.querySelector('[data-rocopy]').dataset.rocopy,gr=roGroups()[gi];
  g.querySelector('.ro-ft b').textContent=gr&&gr.k?'≈ '+money2(gr.rows.reduce((a,[x])=>a+(x.opts[x.pick]?x.opts[x.pick].price*x.qty:0),0)):''});
