@@ -940,6 +940,7 @@ main{padding-top:14px}
  .askbar{bottom:calc(env(safe-area-inset-bottom) + 92px)}
 }
 @media(max-width:380px){#nav a,#nav a:hover{width:50px;height:50px;min-height:50px}}
+@media(max-width:350px){#nav{padding:5px;gap:4px}#nav a,#nav a:hover{width:44px;height:44px;min-height:44px}#nav a[aria-current],:root:not([data-theme=light]) #nav a[aria-current]{padding:0 14px 0 12px}}
 
 /* buttons, chips, inputs */
 .btn{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 18px;font-weight:600;box-shadow:0 1px 2px var(--shc)}
@@ -1428,7 +1429,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 <div class="brand"><img src="logo.png" alt="TPI, The Pool Initiative" width="135" height="56"><div><h1>tpiOS</h1>
 <p id="who">Team chat, H2Bro and truck supplies.</p></div></div>
 <nav id="nav" hidden>
-<a href="#chat" id="navChat" data-top="chat" title="Messages"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/></svg><span class="nl">Messages</span><span class="nbadge" id="chatBadge" hidden></span></a><a href="#fleet" data-top="fleet" title="Fleet &amp; Supply"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5h11v9.5h-11zM13.5 9.5h4l3.5 3.5v3h-7.5"/><circle cx="6.5" cy="17.5" r="1.9"/><circle cx="17.5" cy="17.5" r="1.9"/></svg><span class="nl">Fleet &amp; Supply</span></a><a href="#settings" data-top="settings" title="Settings"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="nl">Settings</span></a>
+<a href="#chat" id="navChat" data-top="chat" title="Messages"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/></svg><span class="nl">Messages</span><span class="nbadge" id="chatBadge" hidden></span></a><a href="#fleet" id="navFleet" data-top="fleet" title="Fleet &amp; Supply"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5h11v9.5h-11zM13.5 9.5h4l3.5 3.5v3h-7.5"/><circle cx="6.5" cy="17.5" r="1.9"/><circle cx="17.5" cy="17.5" r="1.9"/></svg><span class="nl" id="navFleetL">Fleet &amp; Supply</span></a><a href="#supply" id="navSupply" data-top="supply" title="Supply" hidden><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span class="nl">Supply</span></a><a href="#settings" data-top="settings" title="Settings"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="nl">Settings</span></a>
 <button type="button" id="reloadBtn" title="Reload to get the newest version" aria-label="Reload app"><svg class="svi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg><span> Reload</span></button>
 </nav>
 </div></header>
@@ -1557,7 +1558,7 @@ setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('sl
 </section>
 
 <section id="fleetHome-sec" class="sec">
-<div class="fhome"><p class="pg-big">Fleet &amp; Supply</p><p class="pg-sub">Parts, trucks, inspections and shop stock.</p>
+<div class="fhome"><p class="pg-big" id="fleetTtl">Fleet &amp; Supply</p><p class="pg-sub" id="fleetSub"></p>
 <div class="fl-grid" id="fleetTiles"></div></div>
 </section>
 
@@ -2000,7 +2001,7 @@ async function load(quiet){
  if(!token){show('login');tpiBootDone();return}
  if(!quiet)status('Loading…');
  try{D=await call('getState',token);P={};for(const p of D.products)P[p.id]=p;
-  $('#nav').hidden=false;$('#who').textContent='Signed in as '+D.me.name;$('#accName').textContent=D.me.name;$('#adminHint').hidden=$('#pAdd').hidden=$('#peToggle').hidden=$('#rcToggle').hidden=$('#sScan').hidden=$('#lblBtn').hidden=$('#bxBtn').hidden=D.me.role!=='admin';
+  navTabs();$('#nav').hidden=false;$('#who').textContent='Signed in as '+D.me.name;$('#accName').textContent=D.me.name;$('#adminHint').hidden=$('#pAdd').hidden=$('#peToggle').hidden=$('#rcToggle').hidden=$('#sScan').hidden=$('#lblBtn').hidden=$('#bxBtn').hidden=D.me.role!=='admin';
   status('');route();chatTick();pushSync();thumbSync();maybeInstallGuide(load.fresh);load.fresh=false}catch(e){fail(e)}
  tpiBootDone()
 }
@@ -2018,16 +2019,24 @@ const pname=id=>(P[id]&&P[id].name)||'Removed item';
 
 const SECS=['fleetHome','setHome','dash','log','chat','setH2','setMem','setPrices','trucks','stock','history','inspect','service','chem','account','setTrucks','setTechs'];
 // hash route -> section; "admin" routes are hidden from techs
-const ROUTES={'fleet':{top:'fleet',sec:'fleetHome'},'log':{top:'fleet',sec:'log'},'chat':{top:'chat',sec:'chat'},'settings/h2bro':{top:'settings',sec:'setH2',admin:1},'settings/h2memory':{top:'settings',sec:'setMem',admin:1},'settings/prices':{top:'settings',sec:'setPrices',admin:1},'trucks':{top:'fleet',sec:'dash',admin:1},'trucks/inventory':{top:'fleet',sec:'trucks'},'trucks/inspections':{top:'fleet',sec:'inspect'},'trucks/service':{top:'fleet',sec:'service'},'chemicals':{top:'fleet',sec:'chem',admin:1},
+const ROUTES={'fleet':{top:'fleet',sec:'fleetHome'},'supply':{top:'supply',sec:'fleetHome',admin:1},'log':{top:'fleet',sec:'log'},'chat':{top:'chat',sec:'chat'},'settings/h2bro':{top:'settings',sec:'setH2',admin:1},'settings/h2memory':{top:'settings',sec:'setMem',admin:1},'settings/prices':{top:'settings',sec:'setPrices',admin:1},'trucks':{top:'fleet',sec:'dash',admin:1},'trucks/inventory':{top:'fleet',sec:'trucks'},'trucks/inspections':{top:'fleet',sec:'inspect'},'trucks/service':{top:'fleet',sec:'service'},'chemicals':{top:'fleet',sec:'chem',admin:1},
  'stock':{top:'fleet',sec:'stock',admin:1},'stock/products':{top:'fleet',sec:'stock',admin:1},'stock/reorder':{top:'fleet',sec:'stock',admin:1},'settings':{top:'settings',sec:'setHome'},'settings/account':{top:'settings',sec:'account'},'settings/trucks':{top:'settings',sec:'setTrucks',admin:1},'settings/techs':{top:'settings',sec:'setTechs',admin:1},'settings/history':{top:'settings',sec:'history',admin:1}};
 const isAdm=()=>D&&D.me.role==='admin';
 const canSee=v=>D&&ROUTES[v]&&(isAdm()||!ROUTES[v].admin);
-// Fleet & Supply holds everything inventory: logging, trucks, inspections and shop stock
-const SUBS=()=>({fleet:isAdm()?[['log','Log items'],['trucks','Trucks'],['trucks/inventory','Truck inventory'],['trucks/inspections','Truck Inspections'],['trucks/service','Service'],['stock','Shop stock'],['chemicals','Chemical use']]:[['log','Log items'],['trucks/inventory','My truck'],['trucks/inspections','Truck Inspections'],['trucks/service','Service']],
- settings:[]});
+// Admins get two tabs: Fleet (the trucks themselves) and Supply (parts, stock and chemicals).
+// Techs have fewer pages, so theirs stay together in one Fleet & Supply tab.
+const SUBS=()=>isAdm()?{fleet:[['trucks','Trucks'],['trucks/inspections','Truck Inspections'],['trucks/service','Service']],
+ supply:[['log','Log items'],['stock','Shop stock'],['trucks/inventory','Truck inventory'],['chemicals','Chemical use']],settings:[]}
+ :{fleet:[['log','Log items'],['trucks/inventory','My truck'],['trucks/inspections','Truck Inspections'],['trucks/service','Service']],settings:[]};
+const subOf=(top,v)=>{const l=SUBS()[top]||[];return l.find(x=>x[0]===v)||l.find(x=>v.startsWith(x[0]+'/'))};
+// which tab a page sits under for this person: an admin's supply pages move from Fleet to Supply
+const topOf=v=>{const t=(ROUTES[v]||{}).top;return t==='fleet'&&isAdm()&&(SUBS().supply.some(x=>v===x[0]||v.startsWith(x[0]+'/')))?'supply':t};
+const TAB_TTL=()=>({fleet:isAdm()?'Fleet':'Fleet & Supply',supply:'Supply'});
+const TAB_SUB=()=>({fleet:isAdm()?'Trucks, inspections and service.':'Parts, trucks, inspections and shop stock.',supply:'Parts, shop stock, truck inventory and chemicals.'});
+function navTabs(){const t=TAB_TTL().fleet;$('#navSupply').hidden=!isAdm();$('#navFleetL').textContent=$('#navFleet').title=t}
 // Settings is a described list (Settings home); each page below it gets a "‹ Settings" back link instead of chips
 const SET_TTL={'settings/account':'My account','settings/trucks':'Trucks','settings/techs':'Techs & accounts','settings/h2bro':'H2Bro','settings/h2memory':'H2Bro memory','settings/prices':'Supplier prices','settings/history':'History'};
-// Fleet & Supply is a menu (tiles); each page below it gets a "‹ Fleet & Supply" back link like Settings
+// Fleet and Supply are menus (tiles); each page below them gets a back link to its menu, like Settings
 const FL_IC={log:'<rect x="5" y="3.5" width="14" height="18" rx="2.5"/><path d="M9 3.5h6v3H9zM8.5 11h7M8.5 14.5h7M8.5 18h4"/>',
  trucks:'<path d="M2.5 6.5h11v9.5h-11zM13.5 9.5h4l3.5 3.5v3h-7.5"/><circle cx="6.5" cy="17.5" r="1.9"/><circle cx="17.5" cy="17.5" r="1.9"/>',
  'trucks/inventory':'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
@@ -2038,30 +2047,32 @@ const FL_IC={log:'<rect x="5" y="3.5" width="14" height="18" rx="2.5"/><path d="
 const FL_TXT=()=>({log:'Grab, use, return or receive parts and chemicals.',trucks:'Every truck at a glance and inspections to review.',
  'trucks/inventory':isAdm()?"What's on each truck right now.":"What's on your truck right now.",'trucks/inspections':isAdm()?'Weekly truck inspections and photos.':'Do your weekly truck inspection.',
  'trucks/service':'Oil change, tire and registration reminders.',stock:"What's low, how fast it's going, counts and products.",chemicals:'Chemical cost by tech, truck and pool.'});
-function renderFleetHome(){const t=FL_TXT(),subs=SUBS().fleet;
+function renderFleetHome(){const top=topOf(location.hash.slice(1))==='supply'?'supply':'fleet',t=FL_TXT(),subs=SUBS()[top];
+ $('#fleetTtl').textContent=TAB_TTL()[top];$('#fleetSub').textContent=TAB_SUB()[top];
  $('#fleetTiles').innerHTML=subs.map(([h,l],i)=>`<a class="fl-tile${i===0?' main':''}" href="#${h}"><span class="fl-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${FL_IC[h]||''}</svg></span><span class="fl-tx"><b>${esc(l)}</b><small>${esc(t[h]||'')}</small></span><span class="fl-go" aria-hidden="true">›</span></a>`).join('')}
-function show(v){const r=ROUTES[v]||{};document.body.classList.toggle('chatting',r.sec==='chat'&&v!=='login');
+function show(v){const r=ROUTES[v]||{},top=topOf(v);document.body.classList.toggle('chatting',r.sec==='chat'&&v!=='login');
  for(const n of ['login',...SECS])document.getElementById(n+'-sec').classList.toggle('on',v==='login'?n==='login':n===r.sec);
  const prevTop=(document.querySelector('#nav a[aria-current]')||{dataset:{}}).dataset.top;
- for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.dataset.top===r.top);
- if(v!=='login')tabSlide(prevTop,r.top);
- const subs=(D&&SUBS()[r.top])||[],sn=$('#subnav');
+ for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.dataset.top===top);
+ if(v!=='login')tabSlide(prevTop,top);
+ const subs=(D&&SUBS()[top])||[],sn=$('#subnav');
  if(D&&SET_TTL[v]){sn.hidden=false;sn.innerHTML=`<a class="sback" href="#settings"><span aria-hidden="true">‹</span> Settings</a><span class="scrumb">${esc(SET_TTL[v])}</span>`;return}
- if(D&&r.top==='fleet'){const it=subs.find(x=>x[0]===v)||subs.find(x=>v.startsWith(x[0]+'/'));sn.hidden=v==='fleet';if(v!=='fleet')sn.innerHTML=`<a class="sback" href="#fleet"><span aria-hidden="true">‹</span> Fleet &amp; Supply</a><span class="scrumb">${esc(it?it[1]:'')}</span>`;return}
+ if(D&&TAB_TTL()[top]){const it=subOf(top,v);sn.hidden=v===top;if(v!==top)sn.innerHTML=`<a class="sback" href="#${top}"><span aria-hidden="true">‹</span> ${esc(TAB_TTL()[top])}</a><span class="scrumb">${esc(it?it[1]:'')}</span>`;return}
  sn.hidden=subs.length<2;
  sn.innerHTML=subs.map(([h,l])=>`<a class="chip" href="#${h}"${h===v?' aria-current="page"':''}>${esc(l)}</a>`).join('');}
 function route(){if(!D){show('login');return}let v=location.hash.slice(1);
  if(v==='h2bro'){v='chat/h2bro';history.replaceState(null,'','#chat/h2bro')}   // old Ask H2Bro tab now lives in Messages
  if(v.startsWith('chat/')){try{CH.want=decodeURIComponent(v.slice(5))}catch(e){CH.want=''}v='chat'}else if(v==='chat')CH.want='';
  if(v==='trucks'&&!isAdm())v='trucks/inventory';
+ if(v==='supply'&&!isAdm()){v='fleet';history.replaceState(null,'','#fleet')}
  const legacy={dash:'trucks',inspect:'trucks/inspections',history:'settings/history',account:'settings/account'};if(legacy[v])v=legacy[v];
  if(!canSee(v))v='chat';if(ROUTES[v].sec==='stock')S.sview=v==='stock/products'?'products':'dash';show(v);render(ROUTES[v].sec);if(v==='stock/reorder')roOpen()}
 addEventListener('hashchange',route);
 let tabSlide=()=>{};
-/* Phones: swipe left or right to move between the three tabs (Messages, Fleet & Supply, Settings).
+/* Phones: swipe left or right to move between the tabs (Messages, Fleet, Supply, Settings; techs have one Fleet & Supply tab).
    Not inside a conversation, a dialog, a text box or anything that scrolls sideways, and not from the
    screen edges (Android uses those for Back). */
-(function(){const TABS=['chat','fleet','settings'];let st=null;
+(function(){const tabs=()=>isAdm()?['chat','fleet','supply','settings']:['chat','fleet','settings'];let st=null;
  const sideScroll=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowX)&&e.scrollWidth>e.clientWidth+2)return true}return false};
  addEventListener('touchstart',e=>{st=null;if(e.touches.length!==1||!D||$('#nav').hidden)return;const t=e.touches[0],x=t.clientX;
   if(x<28||x>innerWidth-28)return;
@@ -2069,11 +2080,11 @@ let tabSlide=()=>{};
   st={x,y:t.clientY,t:Date.now()}},{passive:true});
  addEventListener('touchend',e=>{if(!st)return;const t=e.changedTouches[0],dx=t.clientX-st.x,dy=t.clientY-st.y,ms=Date.now()-st.t;st=null;
   if(ms>700||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8)return;
-  const cur=document.querySelector('#nav a[aria-current]'),i=TABS.indexOf(cur?cur.dataset.top:'chat'),j=i+(dx<0?1:-1);if(i<0||j<0||j>=TABS.length)return;
+  const TABS=tabs(),cur=document.querySelector('#nav a[aria-current]'),i=TABS.indexOf(cur?cur.dataset.top:'chat'),j=i+(dx<0?1:-1);if(i<0||j<0||j>=TABS.length)return;
   location.hash='#'+TABS[j]},{passive:true});
  addEventListener('touchcancel',()=>{st=null},{passive:true});
  /* Slide the new tab in (swipe or tap), left or right by tab order; called from show() */
- tabSlide=(was,t)=>{const i=TABS.indexOf(was),j=TABS.indexOf(t);
+ tabSlide=(was,t)=>{const TABS=tabs(),i=TABS.indexOf(was),j=TABS.indexOf(t);
   if(t===was||i<0||j<0||innerWidth>819||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const m=document.querySelector('main');m.classList.remove('swl','swr');void m.offsetWidth;m.classList.add(j>i?'swl':'swr');
   const end=e=>{if(e.target!==m)return;m.classList.remove('swl','swr');m.removeEventListener('animationend',end)};m.addEventListener('animationend',end)};
